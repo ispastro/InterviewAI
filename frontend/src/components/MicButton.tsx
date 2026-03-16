@@ -1,7 +1,8 @@
 'use client';
 
+import { useCallback } from 'react';
 import { motion } from 'framer-motion';
-import { Mic, MicOff } from 'lucide-react';
+import { useCallback } from 'react';
 import { cn } from '@/lib/utils';
 
 interface MicButtonProps {
@@ -11,9 +12,12 @@ interface MicButtonProps {
 }
 
 export function MicButton({ isRecording, onClick, disabled = false }: MicButtonProps) {
+    const handleClick = useCallback(() => {
+        onClick();
+    }, [onClick]);
     return (
         <button
-            onClick={onClick}
+            onClick={handleClick}
             disabled={disabled}
             className={cn(
                 'relative w-14 h-14 rounded-full flex items-center justify-center',

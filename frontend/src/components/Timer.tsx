@@ -1,6 +1,6 @@
 'use client';
 
-import { useEffect, useMemo } from 'react';
+import React, { useEffect, useMemo, useCallback } from 'react';
 import { motion } from 'framer-motion';
 import { formatTime } from '@/lib/utils';
 
@@ -10,7 +10,7 @@ interface TimerProps {
     onTick?: () => void;
 }
 
-export function Timer({ seconds, totalSeconds, onTick }: TimerProps) {
+export const Timer = React.memo(function Timer({ seconds, totalSeconds, onTick }: TimerProps) {
     const percentage = (seconds / totalSeconds) * 100;
     const circumference = 2 * Math.PI * 45;
     const strokeDashoffset = circumference - (percentage / 100) * circumference;
@@ -21,12 +21,16 @@ export function Timer({ seconds, totalSeconds, onTick }: TimerProps) {
         return '#EF4444';
     }, [percentage]);
 
+    const handleTick = useCallback(() => {
+        onTick?.();
+    }, [onTick]);
+
     useEffect(() => {
         if (seconds > 0 && onTick) {
-            const interval = setInterval(onTick, 1000);
+            const interval = setInterval(handleTick, 1000);
             return () => clearInterval(interval);
         }
-    }, [seconds, onTick]);
+    }, [seconds, handleTick, onTick]);
 
     return (
         <div className="relative w-20 h-20">
@@ -63,4 +67,6 @@ export function Timer({ seconds, totalSeconds, onTick }: TimerProps) {
             </div>
         </div>
     );
-}
+});
+
+Timer.displayName = 'Timer';

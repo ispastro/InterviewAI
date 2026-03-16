@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, useRef, useEffect } from 'react';
+import { useState, useRef, useEffect, useCallback } from 'react';
 import { Send } from 'lucide-react';
 import { cn } from '@/lib/utils';
 
@@ -23,7 +23,7 @@ export function ChatInput({ onSend, disabled = false, placeholder = 'Type your a
         }
     }, [message]);
 
-    const handleSubmit = (e: React.FormEvent) => {
+    const handleSubmit = useCallback((e: React.FormEvent) => {
         e.preventDefault();
         if (message.trim() && !disabled) {
             onSend(message.trim());
@@ -32,14 +32,14 @@ export function ChatInput({ onSend, disabled = false, placeholder = 'Type your a
                 textareaRef.current.style.height = 'auto';
             }
         }
-    };
+    }, [message, onSend, disabled]);
 
-    const handleKeyDown = (e: React.KeyboardEvent) => {
+    const handleKeyDown = useCallback((e: React.KeyboardEvent) => {
         if (e.key === 'Enter' && !e.shiftKey) {
             e.preventDefault();
-            handleSubmit(e);
+            handleSubmit(e as any);
         }
-    };
+    }, [handleSubmit]);
 
     return (
         <form onSubmit={handleSubmit} className="relative">

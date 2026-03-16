@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 import type { ChatMessage as ChatMessageType } from '@/types';
@@ -9,7 +10,7 @@ interface ChatMessageProps {
     message: ChatMessageType;
 }
 
-export function ChatMessage({ message }: ChatMessageProps) {
+export const ChatMessage = React.memo(function ChatMessage({ message }: ChatMessageProps) {
     const isUser = message.sender === 'user';
 
     return (
@@ -62,4 +63,6 @@ export function ChatMessage({ message }: ChatMessageProps) {
             </div>
         </motion.div>
     );
-}
+});
+
+ChatMessage.displayName = 'ChatMessage';

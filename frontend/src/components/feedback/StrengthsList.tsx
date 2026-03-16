@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
 import { CheckCircle } from 'lucide-react';
 
@@ -7,7 +8,7 @@ interface StrengthsListProps {
     items: string[];
 }
 
-export function StrengthsList({ items }: StrengthsListProps) {
+export const StrengthsList = React.memo(function StrengthsList({ items }: StrengthsListProps) {
     // Handle undefined, null, or empty arrays
     if (!items || !Array.isArray(items) || items.length === 0) {
         return null;
@@ -35,4 +36,6 @@ export function StrengthsList({ items }: StrengthsListProps) {
             </ul>
         </div>
     );
-}
+});
+
+StrengthsList.displayName = 'StrengthsList';

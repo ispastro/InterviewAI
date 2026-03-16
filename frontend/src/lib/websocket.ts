@@ -47,24 +47,47 @@ export interface Feedback {
   follow_up_suggestions?: string[];
 }
 
+// Connection state machine
+enum ConnectionState {
+  DISCONNECTED = 'disconnected',
+  CONNECTING = 'connecting',
+  CONNECTED = 'connected',
+  RECONNECTING = 'reconnecting',
+  FAILED = 'failed',
+}
+
 class WebSocketService {
   private socket: WebSocket | null = null;
   private messageHandlers: ((message: ChatMessage) => void)[] = [];
   private feedbackHandlers: ((feedback: Feedback) => void)[] = [];
   private statusHandlers: ((status: 'connected' | 'disconnected') => void)[] = [];
+  
+  // Connection state
+  private connectionState: ConnectionState = ConnectionState.DISCONNECTED;
   private reconnectAttempts = 0;
-  private maxReconnectAttempts = 3;
-  private reconnectDelay = 2000;
+  private maxReconnectAttempts = 5; // Increased from 3
+  private baseReconnectDelay = 1000; // Base delay for exponential backoff
+  private maxReconnectDelay = 30000; // Max 30 seconds
   private sessionId: string | null = null;
   private reconnectTimeout: NodeJS.Timeout | null = null;
-  private isConnecting = false;
   private shouldReconnect = true;
   private currentInterviewId: string | null = null;
   private currentUserId: string | null = null;
+  
+  // Message batching
+  private messageQueue: WebSocketMessage[] = [];
+  private batchTimeout: NodeJS.Timeout | null = null;
+  private readonly BATCH_DELAY = 50; // Batch messages within 50ms
+  
+  // Health check
+  private pingInterval: NodeJS.Timeout | null = null;
+  private readonly PING_INTERVAL = 30000; // 30 seconds
+  private lastPongTime: number = Date.now();
+  private readonly PONG_TIMEOUT = 10000; // 10 seconds
 
   async connect(interviewId: string, userId: string): Promise<string> {
     // Prevent multiple simultaneous connection attempts
-    if (this.isConnecting) {
+    if (this.connectionState === ConnectionState.CONNECTING) {
       console.warn('⚠️ Connection already in progress, skipping...');
       throw new Error('Connection already in progress');
     }
@@ -83,7 +106,7 @@ class WebSocketService {
       this.cleanup();
     }
 
-    this.isConnecting = true;
+    this.connectionState = ConnectionState.CONNECTING;
     this.shouldReconnect = true;
     this.currentInterviewId = interviewId;
     this.currentUserId = userId;
@@ -92,16 +115,16 @@ class WebSocketService {
       // Get JWT token for authentication
       const token = localStorage.getItem(config.JWT_STORAGE_KEY);
       if (!token) {
-        this.isConnecting = false;
+        this.connectionState = ConnectionState.FAILED;
         reject(new Error('No authentication token found'));
         return;
       }
 
-      // Build WebSocket URL to match backend route: /ws/interview/{interview_id}?token=...
+      // Build WebSocket URL
       const wsUrl = config.WS_BASE_URL.replace('http', 'ws');
       const url = `${wsUrl}/ws/interview/${encodeURIComponent(interviewId)}?token=${encodeURIComponent(token)}`;
 
-      console.log('Connecting to WebSocket:', url.replace(/token=[^&]+/, 'token=***'));
+      console.log('🔌 Connecting to WebSocket:', url.replace(/token=[^&]+/, 'token=***'));
 
       try {
         this.socket = new WebSocket(url);
@@ -109,18 +132,20 @@ class WebSocketService {
         // Connection timeout
         const connectionTimeout = setTimeout(() => {
           if (this.socket?.readyState !== WebSocket.OPEN) {
-            console.error('WebSocket connection timeout');
+            console.error('⏱️ WebSocket connection timeout');
             this.socket?.close();
-            this.isConnecting = false;
+            this.connectionState = ConnectionState.FAILED;
             reject(new Error('Connection timeout'));
           }
-        }, 10000); // 10 second timeout
+        }, 10000);
 
         this.socket.onopen = () => {
           clearTimeout(connectionTimeout);
           console.log('✅ WebSocket connected successfully');
-          this.isConnecting = false;
+          this.connectionState = ConnectionState.CONNECTED;
           this.reconnectAttempts = 0;
+          this.lastPongTime = Date.now();
+          this.startHealthCheck();
           this.notifyStatus('connected');
         };
 
@@ -129,54 +154,56 @@ class WebSocketService {
             const message: WebSocketMessage = JSON.parse(event.data);
             this.handleMessage(message, resolve);
           } catch (error) {
-            console.error('Failed to parse WebSocket message:', error);
+            console.error('❌ Failed to parse WebSocket message:', error);
           }
         };
 
         this.socket.onclose = (event) => {
           clearTimeout(connectionTimeout);
-          this.isConnecting = false;
-          console.log(`WebSocket closed: code=${event.code}, reason=${event.reason || 'none'}, clean=${event.wasClean}`);
+          this.stopHealthCheck();
+          
+          const wasConnected = this.connectionState === ConnectionState.CONNECTED;
+          this.connectionState = ConnectionState.DISCONNECTED;
+          
+          console.log(`🔌 WebSocket closed: code=${event.code}, reason=${event.reason || 'none'}, clean=${event.wasClean}`);
           this.notifyStatus('disconnected');
           
-          // Only attempt reconnection if:
-          // 1. Not a clean close (code 1000)
-          // 2. Not intentionally disconnected (shouldReconnect = true)
-          // 3. Haven't exceeded max attempts
-          // 4. Not authentication failure (code 4001)
+          // Determine if we should reconnect
           const shouldAttemptReconnect = 
-            event.code !== 1000 && 
-            event.code !== 4001 && 
+            event.code !== 1000 && // Not a clean close
+            event.code !== 4001 && // Not authentication failure
             this.shouldReconnect && 
-            this.reconnectAttempts < this.maxReconnectAttempts;
+            this.reconnectAttempts < this.maxReconnectAttempts &&
+            wasConnected; // Only reconnect if we were previously connected
 
           if (shouldAttemptReconnect) {
-            console.log(`Will attempt reconnection (${this.reconnectAttempts + 1}/${this.maxReconnectAttempts})`);
+            console.log(`🔄 Will attempt reconnection (${this.reconnectAttempts + 1}/${this.maxReconnectAttempts})`);
             this.attemptReconnect();
           } else {
             if (event.code === 4001) {
-              console.error('Authentication failed - not reconnecting');
+              console.error('🔒 Authentication failed - not reconnecting');
             } else if (this.reconnectAttempts >= this.maxReconnectAttempts) {
-              console.error('Max reconnection attempts reached');
+              console.error('❌ Max reconnection attempts reached');
             }
+            this.connectionState = ConnectionState.FAILED;
             this.cleanup();
           }
         };
 
         this.socket.onerror = (error) => {
           clearTimeout(connectionTimeout);
-          this.isConnecting = false;
-          console.error('WebSocket error:', error);
-          // Don't reject here - let onclose handle reconnection
+          console.error('❌ WebSocket error:', error);
+          
           // Only reject if we haven't resolved yet (initial connection)
-          if (!this.sessionId) {
+          if (this.connectionState === ConnectionState.CONNECTING) {
+            this.connectionState = ConnectionState.FAILED;
             reject(new Error('WebSocket connection failed'));
           }
         };
 
       } catch (error) {
-        this.isConnecting = false;
-        console.error('Failed to create WebSocket:', error);
+        this.connectionState = ConnectionState.FAILED;
+        console.error('❌ Failed to create WebSocket:', error);
         reject(error);
       }
     });
@@ -224,19 +251,19 @@ class WebSocketService {
         break;
 
       case 'session_status':
-        console.log('Session status:', message.data);
+        console.log('📊 Session status:', message.data);
         break;
 
       case 'error':
-        console.error('Server error:', message.data.message);
+        console.error('❌ Server error:', message.data.message);
         break;
 
       case 'pong':
-        // Handle ping/pong for connection health
+        this.lastPongTime = Date.now();
         break;
 
       default:
-        console.log('Unhandled message type:', message.type);
+        console.log('❓ Unhandled message type:', message.type);
     }
   }
 
@@ -249,18 +276,27 @@ class WebSocketService {
 
     // Don't reconnect if we don't have the necessary info
     if (!this.currentInterviewId || !this.currentUserId) {
-      console.error('Cannot reconnect: missing interview or user ID');
+      console.error('❌ Cannot reconnect: missing interview or user ID');
+      this.connectionState = ConnectionState.FAILED;
       return;
     }
 
+    this.connectionState = ConnectionState.RECONNECTING;
     this.reconnectAttempts++;
-    const delay = this.reconnectDelay * Math.pow(2, this.reconnectAttempts - 1);
     
-    console.log(`⏳ Reconnecting in ${delay}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
+    // Exponential backoff with jitter
+    const exponentialDelay = Math.min(
+      this.baseReconnectDelay * Math.pow(2, this.reconnectAttempts - 1),
+      this.maxReconnectDelay
+    );
+    const jitter = Math.random() * 1000; // Add random jitter to prevent thundering herd
+    const delay = exponentialDelay + jitter;
+    
+    console.log(`⏳ Reconnecting in ${Math.round(delay)}ms (attempt ${this.reconnectAttempts}/${this.maxReconnectAttempts})`);
     
     this.reconnectTimeout = setTimeout(() => {
       if (!this.shouldReconnect) {
-        console.log('Reconnection cancelled');
+        console.log('🛑 Reconnection cancelled');
         return;
       }
 
@@ -277,6 +313,36 @@ class WebSocketService {
     }, delay);
   }
 
+  private startHealthCheck() {
+    this.stopHealthCheck();
+    
+    this.pingInterval = setInterval(() => {
+      if (this.socket?.readyState === WebSocket.OPEN) {
+        // Check if we received a pong recently
+        const timeSinceLastPong = Date.now() - this.lastPongTime;
+        
+        if (timeSinceLastPong > this.PONG_TIMEOUT) {
+          console.warn('⚠️ No pong received, connection may be dead');
+          this.socket.close(1000, 'Health check failed');
+          return;
+        }
+        
+        // Send ping
+        this.sendMessage({
+          type: 'ping',
+          data: { timestamp: Date.now() }
+        });
+      }
+    }, this.PING_INTERVAL);
+  }
+
+  private stopHealthCheck() {
+    if (this.pingInterval) {
+      clearInterval(this.pingInterval);
+      this.pingInterval = null;
+    }
+  }
+
   startInterview(): void {
     this.sendMessage({
       type: 'start_interview',
@@ -285,7 +351,7 @@ class WebSocketService {
   }
 
   sendAnswer(text: string): void {
-    // Add user message to chat immediately with unique ID
+    // Add user message to chat immediately
     const userMessage: ChatMessage = {
       id: `u-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`,
       sender: 'user',
@@ -328,15 +394,47 @@ class WebSocketService {
 
   private sendMessage(message: WebSocketMessage): void {
     if (this.socket && this.socket.readyState === WebSocket.OPEN) {
-      this.socket.send(JSON.stringify(message));
+      // For critical messages, send immediately
+      if (['start_interview', 'end_interview', 'pause_interview', 'resume_interview'].includes(message.type)) {
+        this.socket.send(JSON.stringify(message));
+      } else {
+        // Batch other messages
+        this.batchSend(message);
+      }
     } else {
-      console.warn('WebSocket not connected, message not sent:', message);
+      console.warn('⚠️ WebSocket not connected, message not sent:', message.type);
     }
+  }
+
+  private batchSend(message: WebSocketMessage): void {
+    this.messageQueue.push(message);
+    
+    if (!this.batchTimeout) {
+      this.batchTimeout = setTimeout(() => {
+        this.flushQueue();
+      }, this.BATCH_DELAY);
+    }
+  }
+
+  private flushQueue(): void {
+    if (this.messageQueue.length > 0 && this.socket?.readyState === WebSocket.OPEN) {
+      // If only one message, send it directly
+      if (this.messageQueue.length === 1) {
+        this.socket.send(JSON.stringify(this.messageQueue[0]));
+      } else {
+        // Send as batch
+        this.messageQueue.forEach(msg => {
+          this.socket!.send(JSON.stringify(msg));
+        });
+      }
+      this.messageQueue = [];
+    }
+    this.batchTimeout = null;
   }
 
   disconnect(): void {
     console.log('🔌 Disconnecting WebSocket...');
-    this.shouldReconnect = false; // Prevent reconnection
+    this.shouldReconnect = false;
     this.cleanup();
   }
 
@@ -347,6 +445,15 @@ class WebSocketService {
       this.reconnectTimeout = null;
     }
 
+    // Clear batch timeout
+    if (this.batchTimeout) {
+      clearTimeout(this.batchTimeout);
+      this.batchTimeout = null;
+    }
+
+    // Stop health check
+    this.stopHealthCheck();
+
     // Close socket if open
     if (this.socket) {
       try {
@@ -355,15 +462,16 @@ class WebSocketService {
           this.socket.close(1000, 'Client disconnect');
         }
       } catch (error) {
-        console.error('Error closing WebSocket:', error);
+        console.error('❌ Error closing WebSocket:', error);
       }
       this.socket = null;
     }
 
     // Reset state
     this.sessionId = null;
-    this.isConnecting = false;
+    this.connectionState = ConnectionState.DISCONNECTED;
     this.reconnectAttempts = 0;
+    this.messageQueue = [];
   }
 
   // Event handlers
@@ -393,14 +501,18 @@ class WebSocketService {
   }
 
   isConnected(): boolean {
-    return this.socket?.readyState === WebSocket.OPEN;
+    return this.socket?.readyState === WebSocket.OPEN && 
+           this.connectionState === ConnectionState.CONNECTED;
+  }
+
+  getConnectionState(): ConnectionState {
+    return this.connectionState;
   }
 
   getSessionId(): string | null {
     return this.sessionId;
   }
 
-  // Health check
   ping(): void {
     this.sendMessage({
       type: 'ping',

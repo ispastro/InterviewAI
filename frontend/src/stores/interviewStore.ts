@@ -1,5 +1,6 @@
 import { create } from 'zustand';
-import { devtools } from 'zustand/middleware';
+import { devtools, subscribeWithSelector } from 'zustand/middleware';
+import { shallow } from 'zustand/shallow';
 import type { 
   ChatMessage, 
   UIFeedback, 
@@ -70,174 +71,252 @@ const initialState = {
 };
 
 export const useInterviewStore = create<InterviewState>()(
-  devtools(
-    (set, get) => ({
-      ...initialState,
+  subscribeWithSelector(
+    devtools(
+      (set, get) => ({
+        ...initialState,
 
-      // Interview data setters
-      setInterview: (interview) => 
-        set({ interview }, false, 'setInterview'),
+        // Interview data setters
+        setInterview: (interview) => 
+          set({ interview }, false, 'setInterview'),
 
-      setCVAnalysis: (analysis) => 
-        set({ cvAnalysis: analysis }, false, 'setCVAnalysis'),
+        setCVAnalysis: (analysis) => 
+          set({ cvAnalysis: analysis }, false, 'setCVAnalysis'),
 
-      setJDAnalysis: (analysis) => 
-        set({ jdAnalysis: analysis }, false, 'setJDAnalysis'),
+        setJDAnalysis: (analysis) => 
+          set({ jdAnalysis: analysis }, false, 'setJDAnalysis'),
 
-      // Session management
-      setSessionId: (id) => 
-        set({ sessionId: id }, false, 'setSessionId'),
+        // Session management
+        setSessionId: (id) => 
+          set({ sessionId: id }, false, 'setSessionId'),
 
-      setInterviewId: (id) => 
-        set({ interviewId: id }, false, 'setInterviewId'),
+        setInterviewId: (id) => 
+          set({ interviewId: id }, false, 'setInterviewId'),
 
-      setUserId: (id) => 
-        set({ userId: id }, false, 'setUserId'),
+        setUserId: (id) => 
+          set({ userId: id }, false, 'setUserId'),
 
-      // Message management
-      addMessage: (message) =>
-        set((state) => ({
-          messages: [...state.messages, message],
-          // Update current turn if it's a new question
-          currentTurn: message.sender === 'interviewer' 
-            ? state.currentTurn + 1 
-            : state.currentTurn
-        }), false, 'addMessage'),
+        // Message management
+        addMessage: (message) =>
+          set((state) => ({
+            messages: [...state.messages, message],
+            currentTurn: message.sender === 'interviewer' 
+              ? state.currentTurn + 1 
+              : state.currentTurn
+          }), false, 'addMessage'),
 
-      updateMessage: (id, updates) =>
-        set((state) => ({
-          messages: state.messages.map((msg) =>
-            msg.id === id ? { ...msg, ...updates } : msg
-          ),
-        }), false, 'updateMessage'),
+        updateMessage: (id, updates) =>
+          set((state) => ({
+            messages: state.messages.map((msg) =>
+              msg.id === id ? { ...msg, ...updates } : msg
+            ),
+          }), false, 'updateMessage'),
 
-      setCurrentQuestion: (question) => 
-        set({ currentQuestion: question }, false, 'setCurrentQuestion'),
+        setCurrentQuestion: (question) => 
+          set({ currentQuestion: question }, false, 'setCurrentQuestion'),
 
-      // Feedback management
-      setFeedback: (feedback) =>
-        set((state) => ({
-          feedback,
-          allFeedbacks: [...state.allFeedbacks, feedback],
-          isEvaluating: false,
-        }), false, 'setFeedback'),
+        // Feedback management
+        setFeedback: (feedback) =>
+          set((state) => ({
+            feedback,
+            allFeedbacks: [...state.allFeedbacks, feedback],
+            isEvaluating: false,
+          }), false, 'setFeedback'),
 
-      // Recording state
-      setRecording: (recording) => 
-        set({ recording }, false, 'setRecording'),
+        // Recording state
+        setRecording: (recording) => 
+          set({ recording }, false, 'setRecording'),
 
-      // WebSocket connection
-      setWebsocketConnected: (connected) => 
-        set({ 
-          websocketConnected: connected,
-          status: connected ? 'active' : 'disconnected'
-        }, false, 'setWebsocketConnected'),
+        // WebSocket connection
+        setWebsocketConnected: (connected) => 
+          set({ 
+            websocketConnected: connected,
+            status: connected ? 'active' : 'disconnected'
+          }, false, 'setWebsocketConnected'),
 
-      // Timer management
-      setTimer: (seconds) => 
-        set({ timer: seconds }, false, 'setTimer'),
+        // Timer management
+        setTimer: (seconds) => 
+          set({ timer: seconds }, false, 'setTimer'),
 
-      decrementTimer: () =>
-        set((state) => ({ 
-          timer: Math.max(0, state.timer - 1) 
-        }), false, 'decrementTimer'),
+        decrementTimer: () =>
+          set((state) => ({ 
+            timer: Math.max(0, state.timer - 1) 
+          }), false, 'decrementTimer'),
 
-      // Evaluation state
-      setIsEvaluating: (evaluating) => 
-        set({ isEvaluating: evaluating }, false, 'setIsEvaluating'),
+        // Evaluation state
+        setIsEvaluating: (evaluating) => 
+          set({ isEvaluating: evaluating }, false, 'setIsEvaluating'),
 
-      // Turn management
-      setCurrentTurn: (turn) => 
-        set({ currentTurn: turn }, false, 'setCurrentTurn'),
+        // Turn management
+        setCurrentTurn: (turn) => 
+          set({ currentTurn: turn }, false, 'setCurrentTurn'),
 
-      incrementTurn: () =>
-        set((state) => ({ 
-          currentTurn: state.currentTurn + 1 
-        }), false, 'incrementTurn'),
+        incrementTurn: () =>
+          set((state) => ({ 
+            currentTurn: state.currentTurn + 1 
+          }), false, 'incrementTurn'),
 
-      // Loading and error states
-      setLoading: (loading) => 
-        set({ isLoading: loading }, false, 'setLoading'),
+        // Loading and error states
+        setLoading: (loading) => 
+          set({ isLoading: loading }, false, 'setLoading'),
 
-      setError: (error) => 
-        set({ error }, false, 'setError'),
+        setError: (error) => 
+          set({ error }, false, 'setError'),
 
-      // Reset functions
-      reset: () => 
-        set(initialState, false, 'reset'),
+        // Reset functions
+        reset: () => 
+          set(initialState, false, 'reset'),
 
-      resetSession: () => 
-        set((state) => ({
-          ...initialSessionState,
-          // Keep interview data
+        resetSession: () => 
+          set((state) => ({
+            ...initialSessionState,
+            interview: state.interview,
+            cvAnalysis: state.cvAnalysis,
+            jdAnalysis: state.jdAnalysis,
+            isLoading: state.isLoading,
+            error: state.error,
+          }), false, 'resetSession'),
+      }),
+      {
+        name: 'interview-store',
+        partialize: (state: any) => ({
+          interviewId: state.interviewId,
+          userId: state.userId,
           interview: state.interview,
           cvAnalysis: state.cvAnalysis,
           jdAnalysis: state.jdAnalysis,
-          isLoading: state.isLoading,
-          error: state.error,
-        }), false, 'resetSession'),
-    }),
-    {
-      name: 'interview-store',
-      // Only serialize essential data
-      partialize: (state: any) => ({
-        interviewId: state.interviewId,
-        userId: state.userId,
-        interview: state.interview,
-        cvAnalysis: state.cvAnalysis,
-        jdAnalysis: state.jdAnalysis,
-      }),
-    }
+        }),
+      }
+    )
   )
 );
 
-// Selectors for computed values
+// ============================================================
+// OPTIMIZED GRANULAR SELECTORS
+// ============================================================
+
+// Connection state
+export const useIsConnected = () => 
+  useInterviewStore(state => state.websocketConnected);
+
+export const useSessionId = () => 
+  useInterviewStore(state => state.sessionId);
+
+// Messages
+export const useMessages = () => 
+  useInterviewStore(state => state.messages);
+
+export const useLastMessage = () => 
+  useInterviewStore(state => state.messages[state.messages.length - 1]);
+
+export const useMessageCount = () => 
+  useInterviewStore(state => state.messages.length);
+
+// Feedback
+export const useFeedback = () => 
+  useInterviewStore(state => state.feedback);
+
+export const useAllFeedbacks = () => 
+  useInterviewStore(state => state.allFeedbacks);
+
+export const useLatestFeedback = () => 
+  useInterviewStore(state => state.allFeedbacks[state.allFeedbacks.length - 1]);
+
+// Timer
+export const useTimer = () => 
+  useInterviewStore(state => state.timer);
+
+export const useFormattedTimer = () => 
+  useInterviewStore(state => {
+    const minutes = Math.floor(state.timer / 60);
+    const seconds = state.timer % 60;
+    return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+  });
+
+// Status
+export const useIsEvaluating = () => 
+  useInterviewStore(state => state.isEvaluating);
+
+export const useIsRecording = () => 
+  useInterviewStore(state => state.recording);
+
+export const useCurrentTurn = () => 
+  useInterviewStore(state => state.currentTurn);
+
+// Interview data
+export const useInterview = () => 
+  useInterviewStore(state => state.interview);
+
+export const useCVAnalysis = () => 
+  useInterviewStore(state => state.cvAnalysis);
+
+export const useJDAnalysis = () => 
+  useInterviewStore(state => state.jdAnalysis);
+
+// Loading states
+export const useIsLoading = () => 
+  useInterviewStore(state => state.isLoading);
+
+export const useError = () => 
+  useInterviewStore(state => state.error);
+
+// ============================================================
+// COMPUTED SELECTORS (with shallow comparison)
+// ============================================================
+
 export const useInterviewSelectors = () => {
-  const store = useInterviewStore();
-  
-  return {
-    // Computed properties
-    hasInterview: !!store.interview,
-    hasCVAnalysis: !!store.cvAnalysis,
-    hasJDAnalysis: !!store.jdAnalysis,
-    isReady: !!store.interview && !!store.cvAnalysis && !!store.jdAnalysis,
-    messageCount: store.messages.length,
-    feedbackCount: store.allFeedbacks.length,
-    averageScore: store.allFeedbacks.length > 0 
-      ? store.allFeedbacks.reduce((sum, f) => sum + f.overall_score, 0) / store.allFeedbacks.length 
-      : 0,
-    
-    // Status checks
-    isConnected: store.websocketConnected,
-    isActive: store.status === 'active',
-    isPaused: store.status === 'paused',
-    isCompleted: store.status === 'completed',
-    
-    // Progress tracking
-    progressPercentage: store.totalTurns > 0 
-      ? (store.currentTurn / store.totalTurns) * 100 
-      : 0,
-    
-    // Time formatting
-    formattedTimer: () => {
-      const minutes = Math.floor(store.timer / 60);
-      const seconds = store.timer % 60;
-      return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
-    },
-    
-    // Latest feedback
-    latestFeedback: store.allFeedbacks[store.allFeedbacks.length - 1] || null,
-    
-    // Message filtering
-    userMessages: store.messages.filter(m => m.sender === 'user'),
-    interviewerMessages: store.messages.filter(m => m.sender === 'interviewer'),
-    
-    // Skills analysis
-    cvSkills: store.cvAnalysis?.skills.technical || [],
-    jdRequiredSkills: store.jdAnalysis?.required_skills || [],
-    skillsMatch: () => {
-      const cvSkills = store.cvAnalysis?.skills.technical || [];
-      const jdSkills = store.jdAnalysis?.required_skills || [];
+  return useInterviewStore(
+    state => ({
+      // Computed properties
+      hasInterview: !!state.interview,
+      hasCVAnalysis: !!state.cvAnalysis,
+      hasJDAnalysis: !!state.jdAnalysis,
+      isReady: !!state.interview && !!state.cvAnalysis && !!state.jdAnalysis,
+      messageCount: state.messages.length,
+      feedbackCount: state.allFeedbacks.length,
+      averageScore: state.allFeedbacks.length > 0 
+        ? state.allFeedbacks.reduce((sum, f) => sum + f.overall_score, 0) / state.allFeedbacks.length 
+        : 0,
+      
+      // Status checks
+      isConnected: state.websocketConnected,
+      isActive: state.status === 'active',
+      isPaused: state.status === 'paused',
+      isCompleted: state.status === 'completed',
+      
+      // Progress tracking
+      progressPercentage: state.totalTurns > 0 
+        ? (state.currentTurn / state.totalTurns) * 100 
+        : 0,
+      
+      // Time formatting
+      formattedTimer: () => {
+        const minutes = Math.floor(state.timer / 60);
+        const seconds = state.timer % 60;
+        return `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+      },
+      
+      // Latest feedback
+      latestFeedback: state.allFeedbacks[state.allFeedbacks.length - 1] || null,
+      
+      // Message filtering
+      userMessages: state.messages.filter(m => m.sender === 'user'),
+      interviewerMessages: state.messages.filter(m => m.sender === 'interviewer'),
+      
+      // Skills analysis
+      cvSkills: state.cvAnalysis?.skills.technical || [],
+      jdRequiredSkills: state.jdAnalysis?.required_skills || [],
+    }),
+    shallow
+  );
+};
+
+// Skills matching selector (memoized)
+export const useSkillsMatch = () => {
+  return useInterviewStore(
+    state => {
+      const cvSkills = state.cvAnalysis?.skills.technical || [];
+      const jdSkills = state.jdAnalysis?.required_skills || [];
       const cvSkillsLower = cvSkills.map(s => s.toLowerCase());
       const jdSkillsLower = jdSkills.map(s => s.toLowerCase());
       
@@ -253,5 +332,26 @@ export const useInterviewSelectors = () => {
         ),
       };
     },
-  };
+    shallow
+  );
 };
+
+// ============================================================
+// PERFORMANCE MONITORING (Development only)
+// ============================================================
+
+if (process.env.NODE_ENV === 'development') {
+  // Subscribe to all state changes and log performance
+  useInterviewStore.subscribe(
+    (state) => state,
+    (state, prevState) => {
+      const changedKeys = Object.keys(state).filter(
+        key => state[key as keyof typeof state] !== prevState[key as keyof typeof prevState]
+      );
+      
+      if (changedKeys.length > 0) {
+        console.log('🔄 Store updated:', changedKeys);
+      }
+    }
+  );
+}

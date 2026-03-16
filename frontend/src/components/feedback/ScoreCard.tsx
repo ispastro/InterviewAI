@@ -1,5 +1,6 @@
 'use client';
 
+import React, { useMemo } from 'react';
 import { motion } from 'framer-motion';
 import { cn } from '@/lib/utils';
 
@@ -10,16 +11,16 @@ interface ScoreCardProps {
     color?: 'blue' | 'green' | 'amber' | 'purple' | 'rose';
 }
 
-export function ScoreCard({ label, score, maxScore = 5, color = 'blue' }: ScoreCardProps) {
+export const ScoreCard = React.memo(function ScoreCard({ label, score, maxScore = 5, color = 'blue' }: ScoreCardProps) {
     const percentage = (score / maxScore) * 100;
 
-    const colors = {
+    const colors = useMemo(() => ({
         blue: 'bg-[#0D9488]',
         green: 'bg-[#10B981]',
         amber: 'bg-[#F59E0B]',
         purple: 'bg-[#8B5CF6]',
         rose: 'bg-[#F43F5E]',
-    };
+    }), []);
 
     return (
         <div className="space-y-2">
@@ -39,4 +40,6 @@ export function ScoreCard({ label, score, maxScore = 5, color = 'blue' }: ScoreC
             </div>
         </div>
     );
-}
+});
+
+ScoreCard.displayName = 'ScoreCard';

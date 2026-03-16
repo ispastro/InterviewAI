@@ -1,5 +1,6 @@
 'use client';
 
+import React from 'react';
 import { motion } from 'framer-motion';
 import { AlertTriangle } from 'lucide-react';
 
@@ -7,7 +8,7 @@ interface ImprovementsListProps {
     items: string[];
 }
 
-export function ImprovementsList({ items }: ImprovementsListProps) {
+export const ImprovementsList = React.memo(function ImprovementsList({ items }: ImprovementsListProps) {
     // Handle undefined, null, or empty arrays
     if (!items || !Array.isArray(items) || items.length === 0) {
         return null;
@@ -35,4 +36,6 @@ export function ImprovementsList({ items }: ImprovementsListProps) {
             </ul>
         </div>
     );
-}
+});
+
+ImprovementsList.displayName = 'ImprovementsList';
