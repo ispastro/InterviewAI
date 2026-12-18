@@ -1,0 +1,124 @@
+'use client';
+
+import Link from 'next/link';
+import { useEffect, useState } from 'react';
+import { Menu, X } from 'lucide-react';
+import { AnimatePresence, motion } from 'framer-motion';
+import { Logo, PrimaryButton, focusRing } from './ui';
+
+const links = [
+  { label: 'Platform', href: '#platform' },
+  { label: 'How it works', href: '#how-it-works' },
+  { label: 'Why us', href: '#why' },
+  { label: 'FAQ', href: '#faq' },
+];
+
+export function SiteHeader() {
+  const [scrolled, setScrolled] = useState(false);
+  const [open, setOpen] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 8);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  useEffect(() => {
+    if (!open) return;
+    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    window.addEventListener('keydown', onKey);
+    return () => window.removeEventListener('keydown', onKey);
+  }, [open]);
+
+  return (
+    <header
+      className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300 ${
+        scrolled || open
+          ? 'border-b border-brand-line/80 bg-white/80 shadow-[0_8px_30px_-20px_rgba(11,26,30,0.25)] backdrop-blur-xl'
+          : 'border-b border-transparent bg-transparent'
+      }`}
+    >
+      <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
+        <Link href="/" aria-label="InterviewMe home" className={`rounded-lg ${focusRing}`}>
+          <Logo />
+        </Link>
+
+        <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
+          {links.map((link) => (
+            <a
+              key={link.href}
+              href={link.href}
+              className={`rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition duration-200 hover:bg-brand-mist/70 hover:text-brand-deep ${focusRing}`}
+            >
+              {link.label}
+            </a>
+          ))}
+        </nav>
+
+        <div className="flex items-center gap-2 sm:gap-4">
+          <Link
+            href="/login"
+            className={`hidden rounded-lg px-2 py-2 text-sm font-semibold text-brand-ink transition hover:text-brand-deep sm:block ${focusRing}`}
+          >
+            Log in
+          </Link>
+          <div className="hidden sm:block">
+            <PrimaryButton href="/register" size="sm">
+              Get started
+            </PrimaryButton>
+          </div>
+          <button
+            type="button"
+            onClick={() => setOpen((v) => !v)}
+            aria-expanded={open}
+            aria-controls="mobile-menu"
+            aria-label={open ? 'Close menu' : 'Open menu'}
+            className={`flex h-11 w-11 items-center justify-center rounded-xl text-brand-ink transition hover:bg-brand-mist md:hidden ${focusRing}`}
+          >
+            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+          </button>
+        </div>
+      </div>
+
+      <AnimatePresence>
+        {open && (
+          <motion.nav
+            id="mobile-menu"
+            aria-label="Mobile"
+            initial={{ opacity: 0, y: -8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
+            transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
+            className="border-t border-brand-line bg-white px-5 pb-6 pt-3 md:hidden"
+          >
+            <ul className="space-y-1">
+              {links.map((link) => (
+                <li key={link.href}>
+                  <a
+                    href={link.href}
+                    onClick={() => setOpen(false)}
+                    className={`flex min-h-[48px] items-center rounded-xl px-3 text-base font-medium text-brand-ink hover:bg-brand-mist ${focusRing}`}
+                  >
+                    {link.label}
+                  </a>
+                </li>
+              ))}
+            </ul>
+            <div className="mt-4 flex items-center gap-3 border-t border-brand-line pt-4">
+              <Link
+                href="/login"
+                className={`flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold ${focusRing}`}
+              >
+                Log in
+              </Link>
+              <PrimaryButton href="/register" size="sm">
+                Get started
+              </PrimaryButton>
+            </div>
+          </motion.nav>
+        )}
+      </AnimatePresence>
+    </header>
+  );
+}
