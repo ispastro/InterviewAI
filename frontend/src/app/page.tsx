@@ -472,7 +472,7 @@ export default function LandingPage() {
             ))}
           </Container>
           <Container className="pointer-events-none select-none overflow-hidden">
-            <p aria-hidden className="translate-y-[18%] bg-gradient-to-b from-brand-deep/[0.13] to-brand-deep/0 bg-clip-text text-center text-[17vw] font-extrabold leading-[0.8] tracking-[-0.06em] text-transparent lg:text-[188px]">
+            <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] pt-4 text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">
               InterviewMe
             </p>
           </Container>
