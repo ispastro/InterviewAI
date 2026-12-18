@@ -3,7 +3,6 @@ import {
   ClipboardCheck,
   FileText,
   LayoutDashboard,
-  Lock,
   Radio,
   Plus,
   ScrollText,
@@ -61,22 +60,9 @@ export function DashboardMockup() {
     <div
       role="img"
       aria-label="Recruiter dashboard with sample data: open roles, completed interviews, average rubric score, a review queue, competency coverage and recent candidates."
-      className="overflow-hidden rounded-2xl bg-white shadow-[0_40px_100px_-30px_rgba(8,54,64,0.55),0_0_0_1px_rgba(255,255,255,0.6)]"
+      className="overflow-hidden rounded-[18px] bg-white shadow-[0_50px_100px_-40px_rgba(8,54,64,0.6),0_20px_40px_-20px_rgba(8,54,64,0.25)] ring-1 ring-black/[0.04]"
     >
       <div aria-hidden className="select-none">
-        {/* Browser chrome */}
-        <div className="flex items-center gap-3 border-b border-slate-100 bg-[#FBFCFC] px-4 py-2.5">
-          <div className="flex gap-1.5">
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
-            <span className="h-2.5 w-2.5 rounded-full bg-slate-200" />
-          </div>
-          <div className="mx-auto flex items-center gap-1.5 rounded-md bg-white px-3 py-1 text-[10.5px] text-slate-400 ring-1 ring-slate-100">
-            <Lock className="h-2.5 w-2.5" /> app.interviewme.ai/acme
-          </div>
-          <span className="w-10" />
-        </div>
-
         <div className="flex">
           {/* Sidebar */}
           <aside className="hidden w-52 shrink-0 flex-col border-r border-slate-100 bg-[#FBFCFC] p-4 md:flex">

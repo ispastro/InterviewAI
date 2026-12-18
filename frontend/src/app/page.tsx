@@ -167,22 +167,32 @@ export default function LandingPage() {
               </Reveal>
             </Container>
 
-            {/* Product showcase */}
-            <Container className="relative">
-              <TiltIn>
-                <div id="platform" className="relative scroll-mt-24">
-                  <div className="relative rounded-[1.4rem] bg-gradient-to-b from-white/70 to-white/30 p-2 ring-1 ring-brand-ink/[0.07] backdrop-blur-sm [mask-image:linear-gradient(to_bottom,black_70%,transparent)]">
-                    <div className="rounded-2xl bg-gradient-to-b from-brand/30 via-brand-line to-transparent p-px">
-                      <DashboardMockup />
-                    </div>
+            {/* Product showcase: dashboard floating on a white-to-teal band with fine diagonal lines */}
+            <div id="platform" className="relative scroll-mt-24 overflow-hidden">
+              <div aria-hidden className="pointer-events-none absolute inset-0">
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0)_28%,#CFF2EF_52%,#6FD3CC_74%,#21A79F_92%,#138A84_100%)]" />
+                <div
+                  className="absolute inset-0 [mask-image:linear-gradient(180deg,transparent_30%,black_75%)]"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(118deg, rgba(255,255,255,0.55) 0 1px, transparent 1px 13px)',
+                  }}
+                />
+                <div className="absolute -left-[10%] bottom-[-30%] h-[70%] w-[60%] rotate-[-12deg] rounded-[100%] bg-white/25 blur-3xl" />
+                <div className="absolute -right-[5%] bottom-[-20%] h-[60%] w-[45%] rounded-[100%] bg-[#0E4F5C]/30 blur-3xl" />
+              </div>
+              <Container className="relative pb-24 sm:pb-32">
+                <TiltIn>
+                  <div className="mx-auto max-w-5xl">
+                    <DashboardMockup />
                   </div>
-                </div>
-              </TiltIn>
-            </Container>
+                </TiltIn>
+              </Container>
+            </div>
           </section>
 
           {/* Guarantees */}
-          <section aria-label="Product guarantees" className="pb-8 pt-4">
+          <section aria-label="Product guarantees" className="pb-8 pt-20">
             <Container>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-brand-line ring-1 ring-brand-line lg:grid-cols-4">
                 {guarantees.map((g, i) => (
