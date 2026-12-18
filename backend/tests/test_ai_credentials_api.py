@@ -71,7 +71,7 @@ class FakeProvider:
             raise self.world.list_error
         return self.world.models
 
-    async def complete(self, messages, *, max_tokens):
+    async def complete(self, messages, *, max_tokens, json_output=False):
         self.world.calls.append(("probe", self.api_key, self.model, max_tokens))
         if "bad" in self.api_key:
             raise ProviderAuthError("rejected this API key")

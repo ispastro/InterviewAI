@@ -26,6 +26,7 @@ from app.modules.ai_providers.base import (
     ProviderContextTooLarge,
     ProviderListingUnavailable,
     ProviderModelError,
+    ProviderOutputLimit,
     ProviderPermissionError,
     ProviderQuotaExceeded,
     ProviderRateLimited,
@@ -711,3 +712,48 @@ async def test_anthropic_refusal_is_raised_not_returned_as_an_answer():
 
     with pytest.raises(ProviderRefusal):
         await anthropic_provider(handler).complete(CHAT, max_tokens=50)
+
+
+# --- JSON replies and output limits ---------------------------------------------
+
+
+@pytest.mark.parametrize("provider_id, json_mode", [("openai", True), ("groq", True), ("openrouter", False)])
+async def test_json_mode_is_requested_only_where_the_provider_supports_it(provider_id, json_mode):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return reply('{"ok": true}')
+
+    await openai_provider(provider_id, handler).complete(CHAT, max_tokens=100, json_output=True)
+    await openai_provider(provider_id, handler).complete(CHAT, max_tokens=100)
+    assert ("response_format" in bodies[0]) is json_mode
+    if json_mode:
+        assert bodies[0]["response_format"] == {"type": "json_object"}
+    assert "response_format" not in bodies[1]
+
+
+@pytest.mark.parametrize("message", [
+    "max_tokens is too large: 20000. This model supports at most 8192 completion tokens",
+    "Invalid 'max_completion_tokens': integer above maximum value",
+])
+async def test_asking_for_a_longer_reply_than_the_model_allows_is_its_own_error(message):
+    def handler(request):
+        return httpx.Response(400, json={"error": {"message": message}})
+
+    with pytest.raises(ProviderOutputLimit):
+        await openai_provider("openai", handler).complete(CHAT, max_tokens=20000)
+
+
+async def test_anthropic_output_limit_is_its_own_error():
+    response = anthropic_error(
+        400, "invalid_request_error",
+        "max_tokens: 200000 > 128000, which is the maximum allowed number of output tokens")
+    with pytest.raises(ProviderOutputLimit):
+        await anthropic_provider(lambda request: response).complete(CHAT, max_tokens=200000)
+
+
+async def test_anthropic_accepts_the_json_hint_and_answers_normally():
+    result = await anthropic_provider(lambda r: message_stream(['{"a": 1}'])).complete(
+        CHAT, max_tokens=100, json_output=True)
+    assert result.text == '{"a": 1}'

@@ -5,6 +5,7 @@ from app.models.candidate import Candidate
 from app.models.audit_log import AuditLog
 from app.models.interview_plan import CompanyProfile, InterviewPlan, PlanStatus
 from app.models.ai_credential import AICredential, CredentialStatus
+from app.models.practice_plan import PracticePlan
 from app.models.interview import Interview, Turn, InterviewStatus, InterviewPhase
 from app.models.feedback import Feedback
 
@@ -23,6 +24,7 @@ __all__ = [
     "PlanStatus",
     "AICredential",
     "CredentialStatus",
+    "PracticePlan",
     "Interview",
     "Turn",
     "Feedback",

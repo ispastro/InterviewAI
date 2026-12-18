@@ -26,6 +26,7 @@ from app.modules.ai_providers.base import (
     ProviderAuthError,
     ProviderContextTooLarge,
     ProviderModelError,
+    ProviderOutputLimit,
     ProviderPermissionError,
     ProviderQuotaExceeded,
     ProviderRateLimited,
@@ -34,6 +35,7 @@ from app.modules.ai_providers.base import (
     StreamEvent,
     Usage,
     looks_like_context,
+    looks_like_output_limit,
     looks_like_quota,
     normalize_messages,
     scrub,
@@ -106,6 +108,8 @@ class AnthropicProvider:
             return ProviderAuthError("Anthropic rejected this API key", detail)
         if isinstance(exc, anthropic.PermissionDeniedError):
             return ProviderPermissionError("This Anthropic key is not allowed to do that", detail)
+        if isinstance(exc, anthropic.BadRequestError) and looks_like_output_limit(message):
+            return ProviderOutputLimit("This Claude model cannot write a reply that long", detail)
         if isinstance(exc, _TOO_LARGE_ERRORS) or looks_like_context(message):
             return ProviderContextTooLarge("The request is too long for this Claude model", detail)
         if isinstance(exc, anthropic.NotFoundError):
@@ -156,7 +160,9 @@ class AnthropicProvider:
             return None
         return Usage(input_tokens=usage.input_tokens, output_tokens=usage.output_tokens)
 
-    async def complete(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> ChatResult:
+    async def complete(
+        self, messages: Sequence[ChatMessage], *, max_tokens: int, json_output: bool = False
+    ) -> ChatResult:
         async with self._client() as client:
             async with client.messages.stream(**self._request(messages, max_tokens)) as stream:
                 message = await stream.get_final_message()
