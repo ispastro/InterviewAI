@@ -394,61 +394,36 @@ export default function LandingPage() {
         </main>
 
         <footer className="border-t border-brand-line bg-brand-surface">
-          <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-              <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
-                <Logo />
-              </a>
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
-                Structured AI interviews for hiring teams, with a person in the loop.
-              </p>
-            </div>
-            {[
-              {
-                title: 'Product',
-                links: [
+          <Container className="flex flex-col items-center justify-between gap-6 py-10 sm:flex-row">
+            <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
+              <Logo />
+            </a>
+            <nav aria-label="Footer">
+              <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-slate-600">
+                {[
                   ['Platform', '#platform'],
                   ['How it works', '#how-it-works'],
-                  ['Why us', '#why'],
-                ],
-              },
-              {
-                title: 'Trust',
-                links: [
-                  ['Fairness', '#why'],
-                  ['Privacy', '#faq'],
                   ['FAQ', '#faq'],
-                ],
-              },
-              {
-                title: 'Account',
-                links: [
-                  ['Log in', '/login'],
-                  ['Get started', '/register'],
-                  ['GitHub', 'https://github.com/ispastro/InterviewAI'],
-                ],
-              },
-            ].map((col) => (
-              <nav key={col.title} aria-label={col.title}>
-                <h3 className="text-sm font-semibold text-brand-ink">{col.title}</h3>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map(([label, href]) => (
-                    <li key={label}>
-                      <a
-                        href={href}
-                        {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        className={`rounded text-sm text-slate-600 transition hover:text-brand-deep ${focusRing}`}
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          {label === 'GitHub' && <GitHubMark className="h-3.5 w-3.5" />}
-                          {label}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
+                ].map(([label, href]) => (
+                  <li key={label}>
+                    <a href={href} className={`rounded transition hover:text-brand-deep ${focusRing}`}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="https://github.com/ispastro/InterviewAI"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="InterviewMe on GitHub"
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white hover:text-brand-deep ${focusRing}`}
+                  >
+                    <GitHubMark className="h-[18px] w-[18px]" />
+                  </a>
+                </li>
+              </ul>
+            </nav>
           </Container>
           <Container className="pointer-events-none select-none overflow-hidden">
             <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] pt-4 text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">
