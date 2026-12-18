@@ -302,6 +302,17 @@ NEXT_PUBLIC_WS_URL=your_backend_websocket_url
 - `GET /api/interviews/stats/summary` — Get user statistics
 - `GET /api/interviews/health` — Interview service health check
 
+**Company profile and interview plans** (all under `/api/organizations/{organization_id}`)
+
+- `GET /profile` — Company profile: about, values, interview guidelines, tone (viewer)
+- `PUT /profile` — Replace the company profile (admin)
+- `POST /jobs/{job_id}/plan/generate` — AI drafts the job's interview plan from its requirements and the company profile (recruiter)
+- `GET /jobs/{job_id}/plan` — Get the plan: competencies, 1–4 rubrics, questions and follow-ups (viewer)
+- `PUT /jobs/{job_id}/plan` — Replace the plan with an edited version; it returns to draft (recruiter)
+- `POST /jobs/{job_id}/plan/approve` — A person approves the plan before candidates are interviewed with it (recruiter)
+
+Every stored plan is validated: each question assesses a competency in the plan, each competency cites a requirement or value the company stated, rubrics have four behaviour-anchored levels, and questions about protected characteristics (age, family, religion, origin, health and similar) are rejected.
+
 **Health Checks**
 
 - `GET /health` — Basic health check
