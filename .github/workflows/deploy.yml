@@ -12,11 +12,37 @@ jobs:
   test-backend:
     name: Test Backend
     runs-on: ubuntu-latest
-    
+
+    # Row-level security tests need real Postgres.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: interviewme
+          POSTGRES_PASSWORD: ci_owner_password
+          POSTGRES_DB: interviewme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U interviewme -d interviewme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
     - name: Checkout code
       uses: actions/checkout@v4
-    
+
+    - name: Create the restricted app database role
+      env:
+        PGHOST: localhost
+        PGPASSWORD: ci_owner_password
+        POSTGRES_USER: interviewme
+        POSTGRES_DB: interviewme
+        APP_DB_USER: interviewme_app
+        APP_DB_PASSWORD: ci_app_password
+      run: sh backend/db/init/01-create-app-role.sh
+
     - name: Set up Python 3.12
       uses: actions/setup-python@v5
       with:
@@ -43,6 +69,8 @@ jobs:
         # Tests never call the live AI API; a placeholder keeps settings valid.
         GROQ_API_KEY: test-placeholder-not-used
         REDIS_ENABLED: false
+        TEST_DATABASE_URL: postgresql+asyncpg://interviewme_app:ci_app_password@localhost:5432/interviewme
+        TEST_MIGRATION_DATABASE_URL: postgresql+asyncpg://interviewme:ci_owner_password@localhost:5432/interviewme
       run: |
         cd backend
         python -m pytest -v --tb=short

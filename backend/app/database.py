@@ -2,10 +2,10 @@ import uuid
 from datetime import datetime, timezone
 from typing import AsyncGenerator
 
-from sqlalchemy import DateTime
+from sqlalchemy import DateTime, event, text
 from sqlalchemy.dialects.postgresql import UUID
-from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
-from sqlalchemy.orm import DeclarativeBase, Mapped, mapped_column
+from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker, create_async_engine
+from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from app.config import settings
 
@@ -30,13 +30,51 @@ else:
         future=True,
     )
 
-AsyncSessionLocal = async_sessionmaker(
-    bind=engine,
-    class_=AsyncSession,
-    expire_on_commit=False,
-    autoflush=True,
-    autocommit=False,
-)
+class TenantSession(Session):
+    """Session that carries the current user and organization.
+
+    The values live in ``session.info`` and are applied to Postgres at the
+    start of every transaction (see ``_apply_tenant_context``), so row-level
+    security policies see them even after a mid-request commit.
+    """
+
+
+# Keys in session.info and the matching Postgres settings read by RLS policies.
+TENANT_SETTINGS = {
+    "tenant_user_id": "app.current_user_id",
+    "tenant_organization_id": "app.current_organization_id",
+}
+
+
+def apply_tenant_settings(connection, info: dict) -> None:
+    """Set the RLS context for the current transaction (transaction-local)."""
+    if connection.dialect.name != "postgresql":
+        return
+    for info_key, setting in TENANT_SETTINGS.items():
+        value = info.get(info_key)
+        connection.execute(
+            text("SELECT set_config(:setting, :value, true)"),
+            {"setting": setting, "value": str(value) if value else ""},
+        )
+
+
+@event.listens_for(TenantSession, "after_begin")
+def _apply_tenant_context(session, transaction, connection) -> None:
+    apply_tenant_settings(connection, session.info)
+
+
+def make_sessionmaker(bind: AsyncEngine) -> async_sessionmaker[AsyncSession]:
+    return async_sessionmaker(
+        bind=bind,
+        class_=AsyncSession,
+        sync_session_class=TenantSession,
+        expire_on_commit=False,
+        autoflush=True,
+        autocommit=False,
+    )
+
+
+AsyncSessionLocal = make_sessionmaker(engine)
 
 
 class Base(DeclarativeBase):

@@ -166,6 +166,17 @@ python -m pytest
 python scripts/production_validation.py
 ```
 
+The multi-tenancy tests need Postgres, because row-level security only exists there.
+They are skipped unless two database URLs are set. To run them against the local database:
+
+```bash
+docker compose up -d postgres
+
+export TEST_DATABASE_URL=postgresql+asyncpg://interviewme_app:interviewme_app_dev_password@localhost:5432/interviewme
+export TEST_MIGRATION_DATABASE_URL=postgresql+asyncpg://interviewme:interviewme_dev_password@localhost:5432/interviewme
+python -m pytest tests/test_multi_tenancy.py
+```
+
 | Test module | Covers |
 |---|---|
 | `tests/test_models_interview.py` | Interview model fields, constraints and relationships |
@@ -175,6 +186,7 @@ python scripts/production_validation.py
 | `tests/test_prompt_compression.py` | Prompt compression |
 | `tests/test_auth.py` | JWT validation and deactivated accounts |
 | `tests/test_evaluation_fallbacks.py` | No fabricated scores when the AI is unavailable |
+| `tests/test_multi_tenancy.py` | Organization isolation (row-level security), roles, audit log (Postgres) |
 
 ### Frontend Tests
 
@@ -226,8 +238,10 @@ npm run test:e2e
 ```env
 # Database
 DATABASE_URL=sqlite+aiosqlite:///./interviewme.db
-# For PostgreSQL:
-# DATABASE_URL=postgresql+asyncpg://user:pass@localhost/interviewme
+# For PostgreSQL, connect as the restricted app role (row-level security
+# does not apply to superusers) and run migrations as the schema owner:
+# DATABASE_URL=postgresql+asyncpg://interviewme_app:pass@localhost/interviewme
+# MIGRATION_DATABASE_URL=postgresql+asyncpg://interviewme:pass@localhost/interviewme
 
 # Authentication
 JWT_SECRET=your_32_character_minimum_secret_key_here
