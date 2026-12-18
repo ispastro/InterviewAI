@@ -165,7 +165,7 @@ export default function AnalyticsPage() {
                         {statsLoading ? (
                             <InterviewCardSkeleton />
                         ) : Object.entries(stats?.role_distribution || {}).length > 0 ? (
-                            Object.entries(stats.role_distribution).map(([role, count]) => (
+                            Object.entries(stats?.role_distribution ?? {}).map(([role, count]) => (
                                 <div key={role} className="flex items-center justify-between">
                                     <span className="text-sm text-[#0F172A] font-[Lexend]">{role}</span>
                                     <div className="flex items-center gap-3">

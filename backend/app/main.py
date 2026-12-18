@@ -8,7 +8,6 @@ from app.core.error_handlers import register_exception_handlers
 from app.modules.auth.router import router as auth_router
 from app.modules.interviews.router import router as interviews_router
 from app.modules.websocket.routes import router as websocket_router
-from app.modules.webhooks import router as webhooks_router
 
 
 @asynccontextmanager
@@ -83,7 +82,6 @@ register_exception_handlers(app)
 app.include_router(auth_router)
 app.include_router(interviews_router)
 app.include_router(websocket_router)
-app.include_router(webhooks_router)
 
 
 @app.get("/health")

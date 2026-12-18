@@ -11,7 +11,7 @@ import sys
 import os
 
 # Add app to path
-sys.path.append(os.path.join(os.path.dirname(__file__), 'app'))
+sys.path.insert(0, os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # backend/
 
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select, text
@@ -439,7 +439,7 @@ class ProductionValidationSuite:
         
         print(f"\\nNEXT STEPS:")
         if passed == total:
-            print("   1. [READY] Proceed with Frontend Development (Phase 4)")
+            print("   1. [READY] Proceed with frontend development")
             print("   2. [READY] Begin React/Next.js integration")
             print("   3. [READY] Implement WebSocket client connections")
             print("   4. [READY] Build interview UI components")

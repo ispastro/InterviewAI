@@ -48,8 +48,11 @@ class PerformanceMetrics:
     confidence_level: str = "medium"  # low, medium, high
     
     def update(self, evaluation: Dict[str, Any], response_text: str):
-        overall_score = evaluation.get("overall_score", 0.0)
-        
+        overall_score = evaluation.get("overall_score")
+        if not isinstance(overall_score, (int, float)):
+            # Unevaluated answer: don't let a missing score skew the metrics.
+            return
+
         # Update recent scores (keep last 5)
         self.recent_scores.append(overall_score)
         if len(self.recent_scores) > 5:
@@ -155,8 +158,10 @@ class ConversationMemory:
         evaluation = turn_data.get("evaluation", {})
         response = turn_data.get("response", "")
         turn_number = turn_data.get("turn_number", 0)
-        overall_score = evaluation.get("overall_score", 0.0)
-        
+        overall_score = evaluation.get("overall_score")
+        if not isinstance(overall_score, (int, float)):
+            return  # No score, so no score-based insights.
+
         # Extract strengths (score > 7.5)
         if overall_score > 7.5:
             strengths = evaluation.get("strengths", [])
@@ -351,7 +356,7 @@ class ConversationMemory:
         # Check for missing specifics
         specific_indicators = ["example", "specifically", "instance", "case", "project"]
         if not any(indicator in response.lower() for indicator in specific_indicators):
-            if overall_score < 7.0:
+            if isinstance(overall_score, (int, float)) and overall_score < 7.0:
                 return True, "Lacks specific examples - request concrete instance"
         
         # Check for red flags

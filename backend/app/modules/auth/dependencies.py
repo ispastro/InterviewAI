@@ -1,7 +1,7 @@
 from typing import Optional
 from fastapi import Depends, HTTPException, status
 from fastapi.security import HTTPBearer, HTTPAuthorizationCredentials
-from jose import JWTError, jwt
+import jwt
 from sqlalchemy import select
 from sqlalchemy.ext.asyncio import AsyncSession
 
@@ -19,14 +19,13 @@ def decode_jwt_token(token: str) -> dict:
             token,
             settings.JWT_SECRET,
             algorithms=[settings.JWT_ALGORITHM],
-            options={"verify_signature": True, "verify_exp": True, "verify_iat": True, "verify_aud": False, "verify_iss": False},
+            # Tokens without an expiry must never be accepted.
+            options={"require": ["exp", "iat"]},
         )
     except jwt.ExpiredSignatureError:
         raise AuthError("Token has expired", "Please log in again")
     except jwt.InvalidTokenError:
-        raise AuthError("Invalid token", "Token signature verification failed")
-    except JWTError as e:
-        raise AuthError("Token validation failed", str(e))
+        raise AuthError("Invalid token", "Token validation failed")
 
 
 def extract_user_info_from_jwt(payload: dict) -> tuple:
@@ -48,6 +47,8 @@ async def get_or_create_user(db: AsyncSession, email: str, name: Optional[str] =
         result = await db.execute(select(User).where(User.email == email))
         user = result.scalar_one_or_none()
         if user:
+            if not user.is_active:
+                raise AuthError("Account disabled", "This account has been deactivated")
             user.update_from_jwt(name=name)
             await db.flush()
             return user
@@ -56,6 +57,8 @@ async def get_or_create_user(db: AsyncSession, email: str, name: Optional[str] =
         await db.flush()
         await db.refresh(user)
         return user
+    except AuthError:
+        raise
     except Exception as e:
         raise DatabaseError("Failed to get or create user", str(e))
 

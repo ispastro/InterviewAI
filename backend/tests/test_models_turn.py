@@ -1,18 +1,5 @@
-"""
-🔥 BATTLE TEST: Turn Model - PHASE 1 (FOUNDATION)
-Tests basic Turn creation, fields, and relationships.
-
-PHASE 1 SCOPE:
-- Turn creation (minimal & full)
-- Field validation (turn_number, phase, question, answer)
-- Foreign key relationship to Interview
-- Timestamps
-- Basic properties (has_answer, has_evaluation)
-
-NEXT PHASES:
-- Phase 2: Evaluation logic (get_overall_score, metrics)
-- Phase 3: Edge cases (malformed evaluation, missing data)
-- Phase 4: AI evaluation scenarios (realistic test data)
+"""Tests for the Turn model: creation, field validation, the relationship to
+Interview, timestamps, and the has_answer / has_evaluation properties.
 """
 
 import pytest
@@ -95,7 +82,7 @@ async def test_interview(db_session, test_user):
 
 
 # ============================================================
-# PHASE 1 - TEST 1: Turn Creation (Minimal)
+# Turn Creation (Minimal)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -138,11 +125,11 @@ async def test_create_turn_minimal(db_session, test_interview):
     assert turn.created_at is not None
     assert turn.updated_at is not None
     
-    print("[PASS] PHASE 1 - TEST 1: Minimal turn creation")
+    print("[PASS] Minimal turn creation")
 
 
 # ============================================================
-# PHASE 1 - TEST 2: Turn Creation (Full)
+# Turn Creation (Full)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -184,11 +171,11 @@ async def test_create_turn_full(db_session, test_interview):
     assert turn.duration_seconds == 45.5
     assert turn.difficulty_level == 0.6
     
-    print("[PASS] PHASE 1 - TEST 2: Full turn creation")
+    print("[PASS] Full turn creation")
 
 
 # ============================================================
-# PHASE 1 - TEST 3: Turn Number Sequence
+# Turn Number Sequence
 # ============================================================
 
 @pytest.mark.asyncio
@@ -243,11 +230,11 @@ async def test_turn_number_sequence(db_session, test_interview):
     assert interview_with_turns.turns[1].turn_number == 2
     assert interview_with_turns.turns[2].turn_number == 3
     
-    print("[PASS] PHASE 1 - TEST 3: Turn number sequence")
+    print("[PASS] Turn number sequence")
 
 
 # ============================================================
-# PHASE 1 - TEST 4: Unique Constraint (interview_id + turn_number)
+# Unique Constraint (interview_id + turn_number)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -282,11 +269,11 @@ async def test_duplicate_turn_number_fails(db_session, test_interview):
     with pytest.raises(IntegrityError):
         await db_session.commit()
     
-    print("[PASS] PHASE 1 - TEST 4: Duplicate turn number prevented")
+    print("[PASS] Duplicate turn number prevented")
 
 
 # ============================================================
-# PHASE 1 - TEST 5: Foreign Key Constraint
+# Foreign Key Constraint
 # ============================================================
 
 @pytest.mark.asyncio
@@ -312,11 +299,11 @@ async def test_turn_requires_valid_interview(db_session):
     with pytest.raises(IntegrityError):
         await db_session.commit()
     
-    print("[PASS] PHASE 1 - TEST 5: Foreign key constraint enforced")
+    print("[PASS] Foreign key constraint enforced")
 
 
 # ============================================================
-# PHASE 1 - TEST 6: Cascade Delete
+# Cascade Delete
 # ============================================================
 
 @pytest.mark.asyncio
@@ -363,11 +350,11 @@ async def test_delete_interview_deletes_turns(db_session, test_interview):
     
     assert len(remaining_turns) == 0
     
-    print("[PASS] PHASE 1 - TEST 6: Cascade delete works")
+    print("[PASS] Cascade delete works")
 
 
 # ============================================================
-# PHASE 1 - TEST 7: Properties (has_answer, has_evaluation)
+# Properties (has_answer, has_evaluation)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -421,11 +408,11 @@ async def test_turn_properties(db_session, test_interview):
     
     assert turn2.has_answer is False
     
-    print("[PASS] PHASE 1 - TEST 7: Properties work correctly")
+    print("[PASS] Properties work correctly")
 
 
 # ============================================================
-# PHASE 1 - TEST 8: Timestamps
+# Timestamps
 # ============================================================
 
 @pytest.mark.asyncio
@@ -478,11 +465,11 @@ async def test_turn_timestamps(db_session, test_interview):
     # updated_at SHOULD change
     assert turn.updated_at > original_updated_at
     
-    print("[PASS] PHASE 1 - TEST 8: Timestamps work correctly")
+    print("[PASS] Timestamps work correctly")
 
 
 # ============================================================
-# PHASE 1 - TEST 9: Phase Enum Validation
+# Phase Enum Validation
 # ============================================================
 
 @pytest.mark.asyncio
@@ -534,11 +521,11 @@ async def test_phase_enum_values(db_session, test_interview):
         else:
             assert interview_with_turns.turns[i].phase == phase.value
     
-    print("[PASS] PHASE 1 - TEST 9: All phase enum values work")
+    print("[PASS] All phase enum values work")
 
 
 # ============================================================
-# PHASE 1 - TEST 10: Long Text Fields
+# Long Text Fields
 # ============================================================
 
 @pytest.mark.asyncio
@@ -572,16 +559,16 @@ async def test_long_text_fields(db_session, test_interview):
     assert turn.ai_question == long_question
     assert turn.user_answer == long_answer
     
-    print("[PASS] PHASE 1 - TEST 10: Long text fields work")
+    print("[PASS] Long text fields work")
 
 
 # ============================================================
-# RUN PHASE 1 TESTS
+# RUN DIRECTLY
 # ============================================================
 
 if __name__ == "__main__":
     print("\n" + "="*60)
-    print("🔥 BATTLE TESTING: TURN MODEL - PHASE 1 (FOUNDATION)")
+    print("TURN MODEL TESTS")
     print("="*60 + "\n")
     
     pytest.main([__file__, "-v", "-s"])

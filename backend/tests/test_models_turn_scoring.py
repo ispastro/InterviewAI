@@ -1,8 +1,6 @@
-"""
-🔥 BATTLE TEST: Turn Model - PHASE 2 (EVALUATION LOGIC)
-Production-grade AI evaluation testing for real-time interview platform.
+"""Tests for Turn score calculation from AI evaluation output.
 
-PHASE 2 SCOPE:
+Scope:
 - get_overall_score() with various evaluation structures
 - get_evaluation_score() for specific metrics
 - AI evaluation edge cases (missing metrics, malformed data)
@@ -99,7 +97,7 @@ async def test_interview(db_session, test_user):
 
 
 # ============================================================
-# PHASE 2 - TEST 1: Perfect AI Evaluation (All Metrics)
+# Perfect AI Evaluation (All Metrics)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -150,11 +148,11 @@ async def test_perfect_ai_evaluation(db_session, test_interview):
     assert turn.get_evaluation_score("clarity") == 90
     assert turn.get_evaluation_score("technical_accuracy") == 80
     
-    print("[PASS] PHASE 2 - TEST 1: Perfect AI evaluation")
+    print("[PASS] Perfect AI evaluation")
 
 
 # ============================================================
-# PHASE 2 - TEST 2: Partial AI Evaluation (Missing Metrics)
+# Partial AI Evaluation (Missing Metrics)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -205,11 +203,11 @@ async def test_partial_ai_evaluation(db_session, test_interview):
     assert turn.get_evaluation_score("relevance") == 85
     assert turn.get_evaluation_score("clarity") == 90
     
-    print("[PASS] PHASE 2 - TEST 2: Partial AI evaluation")
+    print("[PASS] Partial AI evaluation")
 
 
 # ============================================================
-# PHASE 2 - TEST 3: No Evaluation (AI Failure)
+# No Evaluation (AI Failure)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -246,11 +244,11 @@ async def test_no_evaluation(db_session, test_interview):
     assert turn.get_evaluation_score("depth") is None
     assert turn.has_evaluation is False
     
-    print("[PASS] PHASE 2 - TEST 3: No evaluation (AI failure)")
+    print("[PASS] No evaluation (AI failure)")
 
 
 # ============================================================
-# PHASE 2 - TEST 4: Malformed Evaluation (Wrong Types)
+# Malformed Evaluation (Wrong Types)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -297,11 +295,11 @@ async def test_malformed_evaluation_wrong_types(db_session, test_interview):
     assert overall is not None
     assert overall == pytest.approx(87.5, rel=0.01)
     
-    print("[PASS] PHASE 2 - TEST 4: Malformed evaluation (wrong types)")
+    print("[PASS] Malformed evaluation (wrong types)")
 
 
 # ============================================================
-# PHASE 2 - TEST 5: Boundary Scores (0, 100, Negative, >100)
+# Boundary Scores (0, 100, Negative, >100)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -385,11 +383,11 @@ async def test_boundary_scores(db_session, test_interview):
     expected = (120 + 95 + 110) / 3
     assert overall == pytest.approx(expected, rel=0.01)
     
-    print("[PASS] PHASE 2 - TEST 5: Boundary scores")
+    print("[PASS] Boundary scores")
 
 
 # ============================================================
-# PHASE 2 - TEST 6: Overall Score Already Calculated
+# Overall Score Already Calculated
 # ============================================================
 
 @pytest.mark.asyncio
@@ -432,11 +430,11 @@ async def test_overall_score_precalculated(db_session, test_interview):
     assert overall == 82.0
     assert overall != pytest.approx(83.33, rel=0.01)
     
-    print("[PASS] PHASE 2 - TEST 6: Overall score precalculated")
+    print("[PASS] Overall score precalculated")
 
 
 # ============================================================
-# PHASE 2 - TEST 7: Empty Evaluation Object
+# Empty Evaluation Object
 # ============================================================
 
 @pytest.mark.asyncio
@@ -471,11 +469,11 @@ async def test_empty_evaluation_object(db_session, test_interview):
     assert turn.get_overall_score() is None  # But no scores
     assert turn.get_evaluation_score("relevance") is None
     
-    print("[PASS] PHASE 2 - TEST 7: Empty evaluation object")
+    print("[PASS] Empty evaluation object")
 
 
 # ============================================================
-# PHASE 2 - TEST 8: Extra Metrics (Future AI Models)
+# Extra Metrics (Future AI Models)
 # ============================================================
 
 @pytest.mark.asyncio
@@ -529,11 +527,11 @@ async def test_extra_metrics_future_ai(db_session, test_interview):
     assert turn.get_evaluation_score("creativity") == 88
     assert turn.get_evaluation_score("leadership") == 80
     
-    print("[PASS] PHASE 2 - TEST 8: Extra metrics (future AI)")
+    print("[PASS] Extra metrics (future AI)")
 
 
 # ============================================================
-# PHASE 2 - TEST 9: Float vs Integer Scores
+# Float vs Integer Scores
 # ============================================================
 
 @pytest.mark.asyncio
@@ -576,11 +574,11 @@ async def test_float_vs_integer_scores(db_session, test_interview):
     assert overall == pytest.approx(expected, rel=0.001)
     assert overall == pytest.approx(83.583, rel=0.001)
     
-    print("[PASS] PHASE 2 - TEST 9: Float vs integer scores")
+    print("[PASS] Float vs integer scores")
 
 
 # ============================================================
-# PHASE 2 - TEST 10: Real-World AI Response Formats
+# Real-World AI Response Formats
 # ============================================================
 
 @pytest.mark.asyncio
@@ -673,16 +671,16 @@ async def test_real_world_ai_formats(db_session, test_interview):
     # This is expected - shows limitation
     assert turn3.get_overall_score() is None
     
-    print("[PASS] PHASE 2 - TEST 10: Real-world AI formats")
+    print("[PASS] Real-world AI formats")
 
 
 # ============================================================
-# RUN PHASE 2 TESTS
+# RUN DIRECTLY
 # ============================================================
 
 if __name__ == "__main__":
     print("\n" + "="*60)
-    print("🔥 BATTLE TESTING: TURN MODEL - PHASE 2 (EVALUATION)")
+    print("TURN SCORING TESTS")
     print("="*60 + "\n")
     
     pytest.main([__file__, "-v", "-s"])
