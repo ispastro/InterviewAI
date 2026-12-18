@@ -203,39 +203,12 @@ async def handle_websocket_message(session_id: str, message: Dict[str, Any], db:
         try:
             await connection_manager.send_error(
                 session_id, 
-                f"Internal error: {str(e)}", 
+                "An internal error occurred. Please try again.",
                 "INTERNAL_ERROR"
             )
         except Exception:
             print(f"Failed to send internal error to session {session_id}")
             pass
-
-# REST endpoints for WebSocket management
-@router.get("/sessions/stats")
-async def get_session_stats():
-    """Get WebSocket session statistics"""
-    return connection_manager.get_session_stats()
-
-@router.get("/sessions/{session_id}/status")
-async def get_session_status(session_id: str):
-    """Get status of a specific session"""
-    try:
-        status = await interview_engine.get_session_status(session_id)
-        return status
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
-
-@router.post("/sessions/{session_id}/end")
-async def force_end_session(
-    session_id: str, 
-    db: AsyncSession = Depends(get_db)
-):
-    """Force end a session (admin/debugging endpoint)"""
-    try:
-        result = await interview_engine.end_interview(session_id, db)
-        return result
-    except ValueError as e:
-        raise HTTPException(status_code=404, detail=str(e))
 
 # Health check endpoint
 @router.get("/health")

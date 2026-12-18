@@ -92,7 +92,7 @@ run_validation() {
     print_info "Running production validation..."
     cd backend
     
-    if python production_validation.py; then
+    if python scripts/production_validation.py; then
         print_success "Production validation passed"
     else
         print_error "Production validation failed"

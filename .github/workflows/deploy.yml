@@ -1,30 +1,59 @@
-name: Deploy to Production
+name: CI/CD
 
+# Branch model: feature branches -> dev -> main (release).
+# Tests run for dev and main; the frontend deploy runs only on pushes to main.
+# The backend is not deployed from CI.
 on:
   push:
-    branches: [main]
+    branches: [main, dev]
   pull_request:
-    branches: [main]
+    branches: [main, dev]
 
 jobs:
   test-backend:
     name: Test Backend
     runs-on: ubuntu-latest
-    
+
+    # Row-level security tests need real Postgres.
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: interviewme
+          POSTGRES_PASSWORD: ci_owner_password
+          POSTGRES_DB: interviewme
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -U interviewme -d interviewme"
+          --health-interval 5s
+          --health-timeout 5s
+          --health-retries 10
+
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
-    
+      uses: actions/checkout@v4
+
+    - name: Create the restricted app database role
+      env:
+        PGHOST: localhost
+        PGPASSWORD: ci_owner_password
+        POSTGRES_USER: interviewme
+        POSTGRES_DB: interviewme
+        APP_DB_USER: interviewme_app
+        APP_DB_PASSWORD: ci_app_password
+      run: sh backend/db/init/01-create-app-role.sh
+
     - name: Set up Python 3.12
-      uses: actions/setup-python@v4
+      uses: actions/setup-python@v5
       with:
         python-version: '3.12'
     
     - name: Cache Python dependencies
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: ~/.cache/pip
-        key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements.txt') }}
+        key: ${{ runner.os }}-pip-${{ hashFiles('backend/requirements*.txt') }}
         restore-keys: |
           ${{ runner.os }}-pip-
     
@@ -32,27 +61,20 @@ jobs:
       run: |
         cd backend
         python -m pip install --upgrade pip
-        pip install -r requirements.txt
-    
+        pip install -r requirements-dev.txt
+
     - name: Run tests
       env:
         DATABASE_URL: sqlite+aiosqlite:///./test.db
         JWT_SECRET: test_secret_key_minimum_32_characters_long_for_testing
-        GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
+        # Tests never call the live AI API; a placeholder keeps settings valid.
+        GROQ_API_KEY: test-placeholder-not-used
         REDIS_ENABLED: false
+        TEST_DATABASE_URL: postgresql+asyncpg://interviewme_app:ci_app_password@localhost:5432/interviewme
+        TEST_MIGRATION_DATABASE_URL: postgresql+asyncpg://interviewme:ci_owner_password@localhost:5432/interviewme
       run: |
         cd backend
-        python -m pytest tests/ -v --tb=short
-    
-    - name: Run production validation
-      env:
-        DATABASE_URL: sqlite+aiosqlite:///./test.db
-        JWT_SECRET: test_secret_key_minimum_32_characters_long_for_testing
-        GROQ_API_KEY: ${{ secrets.GROQ_API_KEY }}
-        REDIS_ENABLED: false
-      run: |
-        cd backend
-        python production_validation.py
+        python -m pytest -v --tb=short
 
   test-frontend:
     name: Test Frontend
@@ -60,15 +82,15 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
     
     - name: Set up Node.js
-      uses: actions/setup-node@v3
+      uses: actions/setup-node@v4
       with:
         node-version: '20'
     
     - name: Cache Node modules
-      uses: actions/cache@v3
+      uses: actions/cache@v4
       with:
         path: frontend/node_modules
         key: ${{ runner.os }}-node-${{ hashFiles('frontend/package-lock.json') }}
@@ -88,33 +110,6 @@ jobs:
         cd frontend
         npm run build
 
-  deploy-backend:
-    name: Deploy Backend to Heroku
-    needs: [test-backend, test-frontend]
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v3
-    
-    - name: Deploy to Heroku
-      uses: akhileshns/heroku-deploy@v3.12.14
-      with:
-        heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
-        heroku_app_name: ${{ secrets.HEROKU_APP_NAME }}
-        heroku_email: ${{ secrets.HEROKU_EMAIL }}
-        appdir: "backend"
-        healthcheck: "https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com/health"
-        checkstring: "healthy"
-        delay: 5
-    
-    - name: Verify deployment
-      run: |
-        sleep 10
-        curl -f https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com/health || exit 1
-        echo "✅ Backend deployment successful"
-
   deploy-frontend:
     name: Deploy Frontend to Vercel
     needs: [test-backend, test-frontend]
@@ -123,7 +118,7 @@ jobs:
     
     steps:
     - name: Checkout code
-      uses: actions/checkout@v3
+      uses: actions/checkout@v4
     
     - name: Deploy to Vercel
       uses: amondnet/vercel-action@v20
@@ -137,23 +132,3 @@ jobs:
     - name: Verify deployment
       run: |
         echo "✅ Frontend deployment successful"
-
-  notify:
-    name: Notify Deployment Status
-    needs: [deploy-backend, deploy-frontend]
-    runs-on: ubuntu-latest
-    if: always() && github.ref == 'refs/heads/main'
-    
-    steps:
-    - name: Deployment Success
-      if: ${{ needs.deploy-backend.result == 'success' && needs.deploy-frontend.result == 'success' }}
-      run: |
-        echo "🎉 Deployment successful!"
-        echo "Backend: https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com"
-        echo "Frontend: https://interviewme-app.vercel.app"
-    
-    - name: Deployment Failed
-      if: ${{ needs.deploy-backend.result == 'failure' || needs.deploy-frontend.result == 'failure' }}
-      run: |
-        echo "❌ Deployment failed!"
-        exit 1

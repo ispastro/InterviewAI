@@ -27,7 +27,7 @@ sys.path.insert(0, os.path.join(os.path.dirname(__file__), '..'))
 from app.config import settings
 from app.database import Base
 # Import all models to ensure they're registered
-from app.models import User, Interview, Turn, Feedback
+import app.models  # noqa: F401  (registers every model on Base.metadata)
 
 # This is the Alembic Config object
 config = context.config
@@ -38,7 +38,11 @@ if config.config_file_name is not None:
 
 # Set the database URL from our settings
 # Escape % characters for ConfigParser (% -> %%)
-db_url = settings.DATABASE_URL.replace('%', '%%')
+# Migrations run as the schema owner; the app itself uses a restricted role.
+migration_url = settings.MIGRATION_DATABASE_URL or settings.DATABASE_URL
+if migration_url.startswith("postgres://"):
+    migration_url = migration_url.replace("postgres://", "postgresql+asyncpg://", 1)
+db_url = migration_url.replace('%', '%%')
 config.set_main_option("sqlalchemy.url", db_url)
 
 # Add your model's MetaData object here for 'autogenerate' support

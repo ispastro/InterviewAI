@@ -565,7 +565,11 @@ class InterviewEngine:
             traceback.print_exc()
     
     async def _save_interview_summary(self, interview_id: str, summary: Dict[str, Any], db: AsyncSession):
-        strengths = [{"area": s, "score": 75} for s in summary.get("key_strengths", [])]
+        if not isinstance(summary.get("overall_score"), (int, float)):
+            # No real evaluation: store nothing rather than a fabricated report.
+            print(f"Summary unavailable for interview {interview_id}; skipping feedback record")
+            return
+        strengths =[{"area": s, "score": 75} for s in summary.get("key_strengths", [])]
         weaknesses = [{"area": w, "score": 45} for w in summary.get("key_concerns", [])]
         suggestions = [
             {"action": step, "priority": "medium"}

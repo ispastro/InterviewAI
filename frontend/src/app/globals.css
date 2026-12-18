@@ -93,6 +93,17 @@ h6 {
   color: var(--text-primary);
 }
 
+/* The marketing pages use one sans-serif family throughout. */
+.landing svg.lucide {
+  stroke-width: 1.75;
+}
+
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: inherit;
+}
+
 /* ========== Utility Classes ========== */
 .text-primary {
   color: var(--text-primary);
@@ -281,4 +292,28 @@ h6 {
 
 .border-outline-variant {
   border-color: #41475b;
+}
+/* Smooth FAQ open/close where supported (progressive enhancement). */
+@supports (interpolate-size: allow-keywords) {
+  .landing { interpolate-size: allow-keywords; }
+  .landing details.faq::details-content {
+    block-size: 0;
+    overflow: hidden;
+    opacity: 0;
+    transition: block-size 0.35s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.3s ease, content-visibility 0.35s allow-discrete;
+  }
+  .landing details.faq[open]::details-content { block-size: auto; opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .landing details.faq::details-content { transition: none; }
+}
+
+/* Progress track in "Why organizations choose InterviewMe". */
+@keyframes why-fill {
+  from { transform: scaleY(0); }
+  to { transform: scaleY(1); }
+}
+.why-fill { animation: why-fill 7s linear forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .why-fill { animation: none; }
 }

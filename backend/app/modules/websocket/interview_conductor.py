@@ -391,16 +391,15 @@ Evaluate the response and provide feedback. Return ONLY a JSON object:
             
         except Exception as e:
             logger.error(f"Error evaluating response: {e}")
-            # Fallback evaluation
+            # Never invent a score: an unscored answer must be visible as such
+            # so a human can review it instead of trusting a fabricated number.
             return {
-                "overall_score": 7.0,
-                "criteria_scores": {
-                    "communication_skills": 7.0,
-                    "relevance": 7.0
-                },
-                "strengths": ["Provided a response"],
-                "areas_for_improvement": ["Could provide more detail"],
-                "feedback": "Thank you for your response. Consider providing more specific examples.",
+                "evaluation_status": "unavailable",
+                "overall_score": None,
+                "criteria_scores": {},
+                "strengths": [],
+                "areas_for_improvement": [],
+                "feedback": "Automatic evaluation was unavailable for this answer; it needs human review.",
                 "follow_up_suggestions": []
             }
     
@@ -437,10 +436,13 @@ Evaluate the response and provide feedback. Return ONLY a JSON object:
         for turn in conversation_history:
             conversation_text += f"Q: {turn.get('question', '')}\n"
             conversation_text += f"A: {turn.get('response', '')}\n"
-            if turn.get('evaluation'):
-                conversation_text += f"Score: {turn.get('evaluation', {}).get('overall_score', 0)}\n"
-                total_score += turn.get('evaluation', {}).get('overall_score', 0)
+            turn_score = (turn.get('evaluation') or {}).get('overall_score')
+            if isinstance(turn_score, (int, float)):
+                conversation_text += f"Score: {turn_score}\n"
+                total_score += turn_score
                 score_count += 1
+            elif turn.get('evaluation'):
+                conversation_text += "Score: unavailable (not evaluated)\n"
             conversation_text += "\n"
         
         avg_score = total_score / score_count if score_count > 0 else 0
@@ -483,18 +485,19 @@ Provide a comprehensive interview summary. Return ONLY a JSON object:
             
         except Exception as e:
             logger.error(f"Error generating interview summary: {e}")
-            # Fallback summary
+            # Never invent a rating or a hiring recommendation.
             return {
-                "overall_rating": "average",
-                "overall_score": avg_score,
-                "key_strengths": ["Participated in interview"],
-                "key_concerns": ["Limited assessment due to technical issues"],
-                "technical_assessment": "Unable to fully assess",
-                "communication_assessment": "Basic communication observed",
-                "cultural_fit": "Requires further evaluation",
-                "recommendation": "maybe",
-                "recommendation_reason": "Interview completed but requires additional assessment",
-                "next_steps": ["Schedule follow-up interview"],
+                "evaluation_status": "unavailable",
+                "overall_rating": None,
+                "overall_score": None,
+                "key_strengths": [],
+                "key_concerns": [],
+                "technical_assessment": None,
+                "communication_assessment": None,
+                "cultural_fit": None,
+                "recommendation": "needs_human_review",
+                "recommendation_reason": "Automatic summary was unavailable; this interview needs human review.",
+                "next_steps": [],
                 "interview_duration": len(conversation_history),
                 "total_turns": len(conversation_history)
             }

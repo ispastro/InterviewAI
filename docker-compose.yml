@@ -1,49 +1,50 @@
-version: '3.8'
+# Local development stack. Everything here is free and open source.
+#
+#   docker compose up -d postgres         # database only
+#   docker compose up -d                  # database + backend + frontend
+#
+# Postgres runs two roles:
+#   interviewme      schema owner, used only to run migrations
+#   interviewme_app  restricted role the API connects as, so row-level
+#                    security applies (superusers bypass it)
 
 services:
-  # PostgreSQL Database
   postgres:
-    image: postgres:16-alpine
+    image: postgres:17-alpine
     container_name: interviewme-postgres
     environment:
       POSTGRES_USER: interviewme
       POSTGRES_PASSWORD: interviewme_dev_password
       POSTGRES_DB: interviewme
+      APP_DB_USER: interviewme_app
+      APP_DB_PASSWORD: interviewme_app_dev_password
     ports:
       - "5432:5432"
     volumes:
-      - postgres_data:/var/lib/postgresql/data
+      - postgres17_data:/var/lib/postgresql/data
+      - ./backend/db/init:/docker-entrypoint-initdb.d:ro
     healthcheck:
-      test: ["CMD-SHELL", "pg_isready -U interviewme"]
-      interval: 10s
+      test: ["CMD-SHELL", "pg_isready -U interviewme -d interviewme"]
+      interval: 5s
       timeout: 5s
-      retries: 5
+      retries: 10
 
-  # Backend API
   backend:
     build:
       context: ./backend
       dockerfile: Dockerfile
     container_name: interviewme-backend
     environment:
-      DATABASE_URL: postgresql+asyncpg://interviewme:interviewme_dev_password@postgres:5432/interviewme
+      DATABASE_URL: postgresql+asyncpg://interviewme_app:interviewme_app_dev_password@postgres:5432/interviewme
+      MIGRATION_DATABASE_URL: postgresql+asyncpg://interviewme:interviewme_dev_password@postgres:5432/interviewme
       JWT_SECRET: development_secret_key_minimum_32_characters_long_for_local_testing
       JWT_ALGORITHM: HS256
-      GROQ_API_KEY: ${GROQ_API_KEY}
+      GROQ_API_KEY: ${GROQ_API_KEY:-set-in-your-shell}
       GROQ_MODEL: llama-3.3-70b-versatile
-      GROQ_MAX_TOKENS: 2048
-      GROQ_TEMPERATURE: 0.7
-      UPSTASH_REDIS_REST_URL: ${UPSTASH_REDIS_REST_URL}
-      UPSTASH_REDIS_REST_TOKEN: ${UPSTASH_REDIS_REST_TOKEN}
-      REDIS_ENABLED: ${REDIS_ENABLED:-true}
-      CACHE_TTL_SECONDS: 3600
+      REDIS_ENABLED: "false"
       CORS_ORIGINS: '["http://localhost:3000","http://localhost:3001"]'
       ENVIRONMENT: development
-      APP_DEBUG: False
-      MAX_INTERVIEWS_PER_USER_PER_DAY: 10
-      MAX_WEBSOCKET_CONNECTIONS_PER_USER: 3
-      MAX_FILE_SIZE_MB: 5
-      ALLOWED_FILE_TYPES: '["pdf","docx","txt"]'
+      APP_DEBUG: "false"
     ports:
       - "8000:8000"
     depends_on:
@@ -52,10 +53,8 @@ services:
     volumes:
       - ./backend:/app
     command: >
-      sh -c "
-        alembic upgrade head &&
-        uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload
-      "
+      sh -c "alembic upgrade head &&
+             uvicorn app.main:app --host 0.0.0.0 --port 8000 --reload"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
       interval: 30s
@@ -63,7 +62,6 @@ services:
       retries: 3
       start_period: 40s
 
-  # Frontend (Next.js)
   frontend:
     build:
       context: ./frontend
@@ -83,8 +81,7 @@ services:
     command: npm run dev
 
 volumes:
-  postgres_data:
-    driver: local
+  postgres17_data:
 
 networks:
   default:

@@ -156,23 +156,37 @@ npm run dev
 ```bash
 cd backend
 
-# Run all tests
+# Install development dependencies
+pip install -r requirements-dev.txt
+
+# Run the test suite
 python -m pytest
 
-# Run specific test phases
-python test_phase1.py  # Foundation tests
-python test_phase2.py  # AI processing tests
-python test_phase3.py  # WebSocket tests
-
-# Run production validation
-python production_validation.py
+# End-to-end check against a running environment (calls the live AI API)
+python scripts/production_validation.py
 ```
 
-**Test Coverage**: 18 comprehensive tests across 3 phases
+The multi-tenancy tests need Postgres, because row-level security only exists there.
+They are skipped unless two database URLs are set. To run them against the local database:
 
-- Phase 1: Configuration, Database, Auth (6/6 passing)
-- Phase 2: AI Processing, CV/JD Analysis (6/6 passing)
-- Phase 3: WebSocket, Real-time Engine (6/6 passing)
+```bash
+docker compose up -d postgres
+
+export TEST_DATABASE_URL=postgresql+asyncpg://interviewme_app:interviewme_app_dev_password@localhost:5432/interviewme
+export TEST_MIGRATION_DATABASE_URL=postgresql+asyncpg://interviewme:interviewme_dev_password@localhost:5432/interviewme
+python -m pytest tests/test_multi_tenancy.py
+```
+
+| Test module | Covers |
+|---|---|
+| `tests/test_models_interview.py` | Interview model fields, constraints and relationships |
+| `tests/test_models_turn.py` | Turn creation, fields and relationships |
+| `tests/test_models_turn_scoring.py` | Turn score calculation and malformed AI output |
+| `tests/test_integration_interview_flow.py` | Interview lifecycle across models |
+| `tests/test_prompt_compression.py` | Prompt compression |
+| `tests/test_auth.py` | JWT validation and deactivated accounts |
+| `tests/test_evaluation_fallbacks.py` | No fabricated scores when the AI is unavailable |
+| `tests/test_multi_tenancy.py` | Organization isolation (row-level security), roles, audit log (Postgres) |
 
 ### Frontend Tests
 
@@ -224,8 +238,10 @@ npm run test:e2e
 ```env
 # Database
 DATABASE_URL=sqlite+aiosqlite:///./interviewme.db
-# For PostgreSQL:
-# DATABASE_URL=postgresql+asyncpg://user:pass@localhost/interviewme
+# For PostgreSQL, connect as the restricted app role (row-level security
+# does not apply to superusers) and run migrations as the schema owner:
+# DATABASE_URL=postgresql+asyncpg://interviewme_app:pass@localhost/interviewme
+# MIGRATION_DATABASE_URL=postgresql+asyncpg://interviewme:pass@localhost/interviewme
 
 # Authentication
 JWT_SECRET=your_32_character_minimum_secret_key_here
@@ -285,6 +301,17 @@ NEXT_PUBLIC_WS_URL=your_backend_websocket_url
 - `GET /api/interviews/{id}/turns` — Get interview Q&A history
 - `GET /api/interviews/stats/summary` — Get user statistics
 - `GET /api/interviews/health` — Interview service health check
+
+**Company profile and interview plans** (all under `/api/organizations/{organization_id}`)
+
+- `GET /profile` — Company profile: about, values, interview guidelines, tone (viewer)
+- `PUT /profile` — Replace the company profile (admin)
+- `POST /jobs/{job_id}/plan/generate` — AI drafts the job's interview plan from its requirements and the company profile (recruiter)
+- `GET /jobs/{job_id}/plan` — Get the plan: competencies, 1–4 rubrics, questions and follow-ups (viewer)
+- `PUT /jobs/{job_id}/plan` — Replace the plan with an edited version; it returns to draft (recruiter)
+- `POST /jobs/{job_id}/plan/approve` — A person approves the plan before candidates are interviewed with it (recruiter)
+
+Every stored plan is validated: each question assesses a competency in the plan, each competency cites a requirement or value the company stated, rubrics have four behaviour-anchored levels, and questions about protected characteristics (age, family, religion, origin, health and similar) are rejected.
 
 **Health Checks**
 

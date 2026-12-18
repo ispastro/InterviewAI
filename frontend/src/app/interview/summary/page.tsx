@@ -190,7 +190,7 @@ function SessionSummaryContent() {
                             <CardContent className="space-y-4">
                                 <div className="p-4 rounded-[12px] bg-[#F8FAFC] border border-[#E5E7EB]">
                                     <p className="text-sm text-[#475569] leading-relaxed font-[Lexend]">
-                                        {feedback.summary || "The AI has analyzed your performance across multiple dimensions. You showed strong potential in key areas required for this role."}
+                                        {feedback.summary || "No written summary is available for this interview."}
                                     </p>
                                 </div>
                                 <div className="grid grid-cols-2 gap-4 mt-6">

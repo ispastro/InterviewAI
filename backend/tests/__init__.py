@@ -1,4 +1,3 @@
 """
-InterviewMe Backend Tests
-Battle-tested professional level testing suite
+InterviewMe backend test suite.
 """
