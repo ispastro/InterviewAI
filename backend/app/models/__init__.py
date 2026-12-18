@@ -3,6 +3,7 @@ from app.models.organization import Organization, Membership, MembershipRole, RO
 from app.models.job import Job, JobStatus
 from app.models.candidate import Candidate
 from app.models.audit_log import AuditLog
+from app.models.interview_plan import CompanyProfile, InterviewPlan, PlanStatus
 from app.models.interview import Interview, Turn, InterviewStatus, InterviewPhase
 from app.models.feedback import Feedback
 
@@ -16,6 +17,9 @@ __all__ = [
     "JobStatus",
     "Candidate",
     "AuditLog",
+    "CompanyProfile",
+    "InterviewPlan",
+    "PlanStatus",
     "Interview",
     "Turn",
     "Feedback",
