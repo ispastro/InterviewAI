@@ -1,6 +1,6 @@
 'use client';
 
-import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { ArrowRight, Building2, EyeOff, ListChecks, ScrollText, UserCheck } from 'lucide-react';
 import { focusRing } from './ui';
@@ -21,13 +21,35 @@ const reasons = [
   },
   {
     title: 'Private and compliant by design',
-    text: 'Each company’s data is isolated in the database, every action is audit-logged, and we never analyse faces, voices or emotions.',
+    text: 'Each company’s data is isolated in the database, changes to roles, candidates and team members are recorded, and we never analyse faces, voices or emotions.',
   },
 ];
 
+/**
+ * A self-advancing feature story: each reason owns a track that fills while it
+ * is shown, then hands over to the next. It runs only while on screen, pauses on
+ * hover or focus, stops for good once the reader picks a reason, and never runs
+ * under reduced motion (no animationend fires when the animation is off).
+ */
 export function WhyChoose() {
   const [active, setActive] = useState(0);
+  const [auto, setAuto] = useState(true);
+  const [inView, setInView] = useState(false);
+  const root = useRef<HTMLDivElement>(null);
   const tabs = useRef<Array<HTMLButtonElement | null>>([]);
+
+  useEffect(() => {
+    const el = root.current;
+    if (!el) return;
+    const observer = new IntersectionObserver(([entry]) => setInView(entry.isIntersecting), { threshold: 0.4 });
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, []);
+
+  const choose = (i: number) => {
+    setAuto(false);
+    setActive(i);
+  };
 
   const onKeyDown = (e: KeyboardEvent<HTMLButtonElement>, i: number) => {
     const keys: Record<string, number> = {
@@ -41,13 +63,18 @@ export function WhyChoose() {
     if (!(e.key in keys)) return;
     e.preventDefault();
     const next = keys[e.key];
-    setActive(next);
+    choose(next);
     tabs.current[next]?.focus();
   };
 
   return (
-    <div className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-14">
-      <div role="tablist" aria-label="Reasons to choose InterviewMe" aria-orientation="vertical" className="space-y-2">
+    <div ref={root} className="grid items-start gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
+      <div
+        role="tablist"
+        aria-label="Reasons to choose InterviewMe"
+        aria-orientation="vertical"
+        className="group/why"
+      >
         {reasons.map((reason, i) => {
           const selected = active === i;
           return (
@@ -62,36 +89,62 @@ export function WhyChoose() {
               aria-selected={selected}
               aria-controls="why-panel"
               tabIndex={selected ? 0 : -1}
-              onClick={() => setActive(i)}
+              onClick={() => choose(i)}
               onKeyDown={(e) => onKeyDown(e, i)}
-              className={`relative block w-full rounded-2xl p-5 text-left transition duration-300 ${focusRing} ${
-                selected
-                  ? 'bg-white shadow-[0_18px_44px_-26px_rgba(8,54,64,0.45)] ring-1 ring-brand-line'
-                  : 'hover:bg-white/60'
+              className={`group relative flex w-full gap-5 rounded-r-2xl py-6 pl-7 pr-4 text-left transition-colors duration-300 ${focusRing} ${
+                selected ? '' : 'hover:bg-white/70'
               }`}
             >
-              {selected && (
-                <motion.span
-                  layoutId="why-indicator"
-                  className="absolute inset-y-5 left-0 w-1 rounded-r-full bg-gradient-to-b from-brand-bright to-brand-text"
-                  transition={{ type: 'spring', stiffness: 380, damping: 34 }}
-                />
-              )}
-              <div className="flex items-baseline gap-4">
-                <span className={`text-sm font-bold tabular-nums ${selected ? 'text-brand-text' : 'text-slate-400'}`}>
-                  {String(i + 1).padStart(2, '0')}
-                </span>
-                <span className={`text-lg font-semibold tracking-tight ${selected ? 'text-brand-ink' : 'text-slate-500'}`}>
-                  {reason.title}
-                </span>
-              </div>
-              <div
-                className={`grid transition-[grid-template-rows,opacity] duration-300 ${
-                  selected ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+              {/* Track */}
+              <span aria-hidden className="absolute inset-y-0 left-0 w-[2px] bg-brand-line">
+                {selected && (
+                  <span
+                    key={`${i}-${auto}`}
+                    onAnimationEnd={() => setActive((i + 1) % reasons.length)}
+                    className={`absolute inset-0 origin-top bg-gradient-to-b from-brand-bright to-brand-text ${
+                      auto
+                        ? `why-fill group-hover/why:[animation-play-state:paused] group-focus-within/why:[animation-play-state:paused] ${
+                            inView ? '' : '[animation-play-state:paused]'
+                          }`
+                        : ''
+                    }`}
+                  />
+                )}
+              </span>
+
+              <span
+                className={`pt-1.5 font-mono text-xs font-medium tabular-nums transition-colors duration-300 ${
+                  selected ? 'text-brand-text' : 'text-slate-400'
                 }`}
+               
               >
-                <p className="overflow-hidden pl-9 pt-2 text-[15px] leading-relaxed text-slate-600">{reason.text}</p>
-              </div>
+                {String(i + 1).padStart(2, '0')}
+              </span>
+
+              <span className="min-w-0 flex-1">
+                <span
+                  className={`flex items-center justify-between gap-4 text-xl font-semibold tracking-[-0.02em] transition-colors duration-300 sm:text-[1.35rem] ${
+                    selected ? 'text-brand-ink' : 'text-slate-400 group-hover:text-slate-600'
+                  }`}
+                >
+                  {reason.title}
+                  <ArrowRight
+                    aria-hidden
+                    className={`h-4 w-4 shrink-0 transition duration-300 ${
+                      selected ? 'opacity-0' : '-translate-x-1 opacity-0 group-hover:translate-x-0 group-hover:opacity-100'
+                    }`}
+                  />
+                </span>
+                <span
+                  className={`grid transition-[grid-template-rows,opacity] duration-500 ease-out ${
+                    selected ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                  }`}
+                >
+                  <span className="block overflow-hidden">
+                    <span className="block pt-3 text-[15px] leading-relaxed text-slate-600">{reason.text}</span>
+                  </span>
+                </span>
+              </span>
             </button>
           );
         })}

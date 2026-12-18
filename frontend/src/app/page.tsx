@@ -10,7 +10,6 @@ import {
   ListChecks,
   MessageSquareQuote,
   Minus,
-  ScrollText,
   UserCheck,
 } from 'lucide-react';
 
@@ -93,7 +92,7 @@ function Cell({ value }: { value: boolean | string }) {
 
 export default function LandingPage() {
   return (
-    <div className={`landing ${manrope.variable} min-h-screen bg-white font-display text-brand-ink antialiased`}>
+    <div id="top" className={`landing ${manrope.variable} min-h-screen bg-white font-display text-brand-ink antialiased`}>
       <a
         href="#main"
         className="sr-only z-[60] rounded-lg bg-brand-deep px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -168,7 +167,7 @@ export default function LandingPage() {
             </Container>
 
             {/* Product showcase: dashboard floating on a white-to-teal band with fine diagonal lines */}
-            <div id="platform" className="relative scroll-mt-24 overflow-hidden">
+            <div className="relative overflow-hidden">
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0)_28%,#CFF2EF_52%,#6FD3CC_74%,#21A79F_92%,#138A84_100%)]" />
                 <div
@@ -211,7 +210,7 @@ export default function LandingPage() {
           </section>
 
           {/* Conversational interviews */}
-          <section aria-labelledby="platform-title" className="py-24 sm:py-32">
+          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-24 sm:py-32">
             <Container>
               <Reveal>
                 <SectionHeading
@@ -419,7 +418,9 @@ export default function LandingPage() {
         <footer className="border-t border-brand-line bg-brand-surface">
           <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-              <Logo />
+              <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
+                <Logo />
+              </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
                 AI-assisted interviews for hiring teams, tailored to every job, with a human in the loop.
               </p>
@@ -472,16 +473,13 @@ export default function LandingPage() {
             ))}
           </Container>
           <Container className="pointer-events-none select-none overflow-hidden">
-            <p aria-hidden className="translate-y-[18%] bg-gradient-to-b from-brand-deep/[0.13] to-brand-deep/0 bg-clip-text text-center text-[17vw] font-extrabold leading-[0.8] tracking-[-0.06em] text-transparent lg:text-[188px]">
+            <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] pt-4 text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">
               InterviewMe
             </p>
           </Container>
           <div className="border-t border-brand-line">
             <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">
               <p>&copy; {new Date().getFullYear()} InterviewMe. All rights reserved.</p>
-              <p className="inline-flex items-center gap-1.5">
-                <ScrollText className="h-3.5 w-3.5" aria-hidden /> Every action audit-logged
-              </p>
             </Container>
           </div>
         </footer>

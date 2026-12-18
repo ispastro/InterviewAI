@@ -1,7 +1,7 @@
 'use client';
 
 import Link from 'next/link';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { Logo, PrimaryButton, focusRing } from './ui';
@@ -49,6 +49,16 @@ export function SiteHeader() {
     return () => window.removeEventListener('keydown', onKey);
   }, [open]);
 
+  // On the home page a link to "/" is a no-op, so scroll back to the top instead.
+  const goHome = (e: MouseEvent<HTMLAnchorElement>) => {
+    if (window.location.pathname !== '/') return;
+    e.preventDefault();
+    setOpen(false);
+    window.history.replaceState(null, '', '/');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setActive(null);
+  };
+
   return (
     <header
       className={`sticky top-0 z-50 transition-[background-color,box-shadow,border-color] duration-300 ${
@@ -58,7 +68,7 @@ export function SiteHeader() {
       }`}
     >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-5 sm:px-6">
-        <Link href="/" aria-label="InterviewMe home" className={`rounded-lg ${focusRing}`}>
+        <Link href="/" onClick={goHome} aria-label="InterviewMe home" className={`rounded-lg ${focusRing}`}>
           <Logo />
         </Link>
 
@@ -111,7 +121,7 @@ export function SiteHeader() {
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -8, transition: { duration: 0.15 } }}
             transition={{ duration: 0.22, ease: [0.22, 1, 0.36, 1] }}
-            className="border-t border-brand-line bg-white px-5 pb-6 pt-3 md:hidden"
+            className="absolute inset-x-0 top-full border-t border-brand-line bg-white px-5 pb-6 pt-3 shadow-[0_24px_40px_-24px_rgba(11,26,30,0.3)] md:hidden"
           >
             <ul className="space-y-1">
               {links.map((link) => (
