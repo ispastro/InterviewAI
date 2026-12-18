@@ -3,7 +3,11 @@ from typing import List
 
 
 class Settings(BaseSettings):
+    # The application connects as a non-superuser role so row-level security
+    # applies. Migrations run as the schema owner via MIGRATION_DATABASE_URL
+    # (falls back to DATABASE_URL when both roles are the same).
     DATABASE_URL: str
+    MIGRATION_DATABASE_URL: str = ""
     JWT_SECRET: str
     JWT_ALGORITHM: str = "HS256"
 
