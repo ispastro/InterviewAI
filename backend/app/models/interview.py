@@ -38,6 +38,18 @@ class Interview(Base):
         index=True,
     )
 
+    # Company interviews belong to an organization, job and candidate.
+    # All three are NULL for a personal practice interview.
+    organization_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("organizations.id", ondelete="CASCADE"), nullable=True
+    )
+    job_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("jobs.id", ondelete="SET NULL"), nullable=True
+    )
+    candidate_id: Mapped[Optional[uuid.UUID]] = mapped_column(
+        UUID(as_uuid=True), ForeignKey("candidates.id", ondelete="SET NULL"), nullable=True
+    )
+
     status: Mapped[InterviewStatus] = mapped_column(
         String(20),
         default=InterviewStatus.PENDING,
@@ -85,6 +97,8 @@ class Interview(Base):
         Index("idx_interview_user_status", "user_id", "status"),
         Index("idx_interview_role", "target_role"),
         Index("idx_interview_completed", "completed_at"),
+        Index("idx_interview_org_job", "organization_id", "job_id"),
+        Index("idx_interview_candidate", "candidate_id"),
     )
 
     def __repr__(self) -> str:
