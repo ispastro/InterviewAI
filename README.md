@@ -2,7 +2,7 @@
 
 **Practise for the job you actually want.** Paste any job description, bring your own AI key, and get an interviewer that asks about exactly what that job needs, then shows you how you did.
 
-**Live site:**https://interviewme-ai.vercel.app/  (early access: accounts open soon)
+**Live site:** https://interviewme-ai.vercel.app (early access: accounts open soon)
 
 ---
 
