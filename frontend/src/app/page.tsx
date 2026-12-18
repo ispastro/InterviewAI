@@ -93,7 +93,7 @@ function Cell({ value }: { value: boolean | string }) {
 
 export default function LandingPage() {
   return (
-    <div className={`landing ${manrope.variable} min-h-screen bg-white font-display text-brand-ink antialiased`}>
+    <div id="top" className={`landing ${manrope.variable} min-h-screen bg-white font-display text-brand-ink antialiased`}>
       <a
         href="#main"
         className="sr-only z-[60] rounded-lg bg-brand-deep px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
@@ -168,7 +168,7 @@ export default function LandingPage() {
             </Container>
 
             {/* Product showcase: dashboard floating on a white-to-teal band with fine diagonal lines */}
-            <div id="platform" className="relative scroll-mt-24 overflow-hidden">
+            <div className="relative overflow-hidden">
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0)_28%,#CFF2EF_52%,#6FD3CC_74%,#21A79F_92%,#138A84_100%)]" />
                 <div
@@ -211,7 +211,7 @@ export default function LandingPage() {
           </section>
 
           {/* Conversational interviews */}
-          <section aria-labelledby="platform-title" className="py-24 sm:py-32">
+          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-24 sm:py-32">
             <Container>
               <Reveal>
                 <SectionHeading
@@ -419,7 +419,9 @@ export default function LandingPage() {
         <footer className="border-t border-brand-line bg-brand-surface">
           <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
             <div>
-              <Logo />
+              <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
+                <Logo />
+              </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
                 AI-assisted interviews for hiring teams, tailored to every job, with a human in the loop.
               </p>
