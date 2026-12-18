@@ -7,6 +7,9 @@ from app.database import startup_database, shutdown_database, check_database_con
 from app.core.error_handlers import register_exception_handlers
 from app.modules.auth.router import router as auth_router
 from app.modules.interviews.router import router as interviews_router
+from app.modules.organizations.router import router as organizations_router
+from app.modules.jobs.router import router as jobs_router
+from app.modules.candidates.router import router as candidates_router
 from app.modules.websocket.routes import router as websocket_router
 
 
@@ -72,7 +75,7 @@ app.add_middleware(
     allow_origins=settings.CORS_ORIGINS,
     allow_origin_regex=r"https?://(localhost|127\.0\.0\.1)(:\d+)?$",
     allow_credentials=True,
-    allow_methods=["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+    allow_methods=["GET", "POST", "PUT", "PATCH", "DELETE", "OPTIONS"],
     allow_headers=["*"],
     expose_headers=["X-Request-ID"],
 )
@@ -81,6 +84,9 @@ register_exception_handlers(app)
 
 app.include_router(auth_router)
 app.include_router(interviews_router)
+app.include_router(organizations_router)
+app.include_router(jobs_router)
+app.include_router(candidates_router)
 app.include_router(websocket_router)
 
 
