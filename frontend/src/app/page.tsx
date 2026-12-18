@@ -3,14 +3,8 @@ import { Manrope } from 'next/font/google';
 import {
   ArrowRight,
   BarChart3,
-  Building2,
-  Check,
   ClipboardCheck,
-  EyeOff,
-  ListChecks,
   MessageSquareQuote,
-  Minus,
-  UserCheck,
 } from 'lucide-react';
 
 import { DashboardMockup } from '@/components/landing/DashboardMockup';
@@ -36,59 +30,30 @@ import {
 
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
 
-const trustPoints = [
-  { icon: ListChecks, label: 'Structured rubrics' },
-  { icon: UserCheck, label: 'Human in the loop' },
-  { icon: EyeOff, label: 'No face or emotion analysis' },
-  { icon: Building2, label: 'Data isolated per company' },
-];
-
 const guarantees = [
-  { value: '1', unit: 'rubric', text: 'per role, applied to every candidate the same way' },
-  { value: '100%', unit: 'of scores', text: 'cite the candidate’s own words as evidence' },
-  { value: '0', unit: 'biometrics', text: 'no face, voice-tone or emotion analysis, ever' },
-  { value: '24/7', unit: 'availability', text: 'candidates interview when it suits them' },
+  { value: '1', unit: 'rubric', text: 'per role, the same for everyone' },
+  { value: '100%', unit: 'of scores', text: 'quote the candidate’s own words' },
+  { value: '0', unit: 'biometrics', text: 'no face or emotion analysis' },
+  { value: '24/7', unit: 'availability', text: 'interview whenever suits them' },
 ];
 
 const insightPoints = [
   {
     icon: ClipboardCheck,
-    title: 'Rubric-based evaluation',
-    text: 'Answers are scored against behaviour-anchored rubrics for each competency.',
+    title: 'Rubric scoring',
+    text: 'Behaviour-anchored, per competency.',
   },
   {
     icon: MessageSquareQuote,
     title: 'Evidence for every score',
-    text: 'Each score quotes what the candidate said, so you can check the reasoning.',
+    text: 'Every score quotes the candidate.',
   },
   {
     icon: BarChart3,
     title: 'Fair comparisons',
-    text: 'Same role, same competencies, same scale: shortlists you can stand behind.',
+    text: 'Same role, same scale.',
   },
 ];
-
-const comparison = [
-  { label: 'Same questions and rubric for every candidate', phone: false, us: true },
-  { label: 'Follow-ups based on each answer', phone: true, us: true },
-  { label: 'Verbatim evidence behind every score', phone: false, us: true },
-  { label: 'Available outside office hours', phone: false, us: true },
-  { label: 'Probes your culture values explicitly', phone: 'Sometimes', us: true },
-  { label: 'A person makes the final decision', phone: true, us: true },
-];
-
-function Cell({ value }: { value: boolean | string }) {
-  if (typeof value === 'string') return <span className="text-sm font-medium text-slate-500">{value}</span>;
-  return value ? (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand">
-      <Check className="h-4 w-4 text-white" strokeWidth={2.5} aria-label="Yes" />
-    </span>
-  ) : (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100">
-      <Minus className="h-4 w-4 text-slate-400" aria-label="No" />
-    </span>
-  );
-}
 
 export default function LandingPage() {
   return (
@@ -129,7 +94,7 @@ export default function LandingPage() {
                   <span className="rounded-full bg-brand-ink px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-white">
                     Beta
                   </span>
-                  Interview plans built from your job and culture
+                  AI interview plans for every role
                   <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden />
                 </a>
               </Reveal>
@@ -145,8 +110,7 @@ export default function LandingPage() {
               </Reveal>
               <Reveal delay={0.1}>
                 <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500 [text-wrap:balance] sm:text-xl">
-                  An AI interviewer that runs structured conversations tailored to your job and culture, and shows you the
-                  words behind every score.
+                  Structured AI interviews tailored to each role, with the evidence behind every score.
                 </p>
               </Reveal>
               <Reveal delay={0.15}>
@@ -154,15 +118,6 @@ export default function LandingPage() {
                   <PrimaryButton href="/register">Start for free</PrimaryButton>
                   <SecondaryButton href="#platform">See it in action</SecondaryButton>
                 </div>
-              </Reveal>
-              <Reveal delay={0.2}>
-                <ul className="mx-auto mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 font-mono text-[11.5px] uppercase tracking-wider text-slate-400">
-                  {trustPoints.map(({ label }) => (
-                    <li key={label} className="inline-flex items-center gap-1.5">
-                      <Check className="h-3.5 w-3.5 text-brand" aria-hidden /> {label}
-                    </li>
-                  ))}
-                </ul>
               </Reveal>
             </Container>
 
@@ -191,7 +146,7 @@ export default function LandingPage() {
           </section>
 
           {/* Guarantees */}
-          <section aria-label="Product guarantees" className="pb-8 pt-20">
+          <section aria-label="Product guarantees" className="pb-8 pt-14 sm:pt-20">
             <Container>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-brand-line ring-1 ring-brand-line lg:grid-cols-4">
                 {guarantees.map((g, i) => (
@@ -210,7 +165,7 @@ export default function LandingPage() {
           </section>
 
           {/* Conversational interviews */}
-          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-24 sm:py-32">
+          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container>
               <Reveal>
                 <SectionHeading
@@ -219,7 +174,7 @@ export default function LandingPage() {
                   note="01"
                   highlight="Human-like"
                   rest="interviews for every candidate"
-                  description="The AI interviewer listens, adapts and follows up on what each candidate says, like your best interviewer on their best day."
+                  description="It listens, adapts and follows up, like your best interviewer."
                 />
               </Reveal>
               <Reveal delay={0.1} className="mt-14">
@@ -229,7 +184,7 @@ export default function LandingPage() {
           </section>
 
           {/* Insights */}
-          <section aria-labelledby="insights-title" className="pb-24 sm:pb-28">
+          <section aria-labelledby="insights-title" className="pb-16 sm:pb-28">
             <Container>
               <div className="grid items-center gap-16 lg:grid-cols-2">
                 <Reveal>
@@ -239,7 +194,7 @@ export default function LandingPage() {
                     note="02"
                     title="From conversation"
                     highlight="to clear evidence"
-                    description="After every interview your team gets a scorecard per competency, the quotes behind each score, and a clear recommendation, or a flag for human review when the AI isn't sure."
+                    description="A scorecard per competency, with the quotes behind each score. Unsure cases go to a person."
                   />
                   <ul className="mt-9 divide-y divide-brand-line border-y border-brand-line">
                     {insightPoints.map(({ icon: Icon, title, text }) => (
@@ -247,7 +202,7 @@ export default function LandingPage() {
                         <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-text" aria-hidden />
                         <div>
                           <h3 className="text-base font-semibold text-brand-ink">{title}</h3>
-                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{text}</p>
+                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500 [text-wrap:pretty]">{text}</p>
                         </div>
                       </li>
                     ))}
@@ -261,7 +216,7 @@ export default function LandingPage() {
           </section>
 
           {/* How it works */}
-          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-24 sm:py-32">
+          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-16 sm:py-28">
             <Container>
               <Reveal>
                 <SectionHeading
@@ -270,7 +225,7 @@ export default function LandingPage() {
                   note="03"
                   title="Tailored to"
                   highlight="your job and culture"
-                  description="No generic question banks. Every interview is planned around the role you're hiring for and the way your team works."
+                  description="Planned around your role and how your team works."
                 />
               </Reveal>
               <Reveal delay={0.1} className="mt-16">
@@ -279,65 +234,14 @@ export default function LandingPage() {
             </Container>
           </section>
 
-          {/* Comparison */}
-          <section aria-labelledby="compare-title" className="py-24 sm:py-32">
-            <Container className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
-              <Reveal>
-                <SectionHeading
-                  id="compare-title"
-                  pill="Compared"
-                  note="04"
-                  title="Better than a"
-                  highlight="phone screen"
-                  description="Keep the human judgement. Lose the inconsistency, the scheduling and the notes written from memory."
-                />
-              </Reveal>
-              <Reveal delay={0.1}>
-                <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-brand-line shadow-[0_24px_60px_-40px_rgba(8,54,64,0.5)]">
-                  <table className="w-full text-left">
-                    <caption className="sr-only">Phone screens compared with InterviewMe</caption>
-                    <thead>
-                      <tr className="border-b border-brand-line text-sm">
-                        <th scope="col" className="px-5 py-4 font-semibold text-slate-500">
-                          <span className="sr-only">Capability</span>
-                        </th>
-                        <th scope="col" className="w-32 whitespace-nowrap px-3 py-4 text-center font-semibold text-slate-500">
-                          Phone screen
-                        </th>
-                        <th scope="col" className="w-36 whitespace-nowrap bg-brand-deep px-3 py-4 text-center font-bold text-white">
-                          InterviewMe
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-brand-line/70">
-                      {comparison.map((row) => (
-                        <tr key={row.label}>
-                          <th scope="row" className="px-5 py-4 text-[15px] font-medium text-brand-ink">
-                            {row.label}
-                          </th>
-                          <td className="px-3 py-4 text-center">
-                            <Cell value={row.phone} />
-                          </td>
-                          <td className="bg-brand-mist/60 px-3 py-4 text-center">
-                            <Cell value={row.us} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Reveal>
-            </Container>
-          </section>
-
           {/* Why organizations choose us */}
-          <section id="why" aria-labelledby="why-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-24 sm:py-32">
+          <section id="why" aria-labelledby="why-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container>
               <Reveal>
                 <SectionHeading
                   id="why-title"
                   pill="For hiring teams"
-                  note="05"
+                  note="04"
                   title="Why organizations choose"
                   highlight="InterviewMe"
                 />
@@ -349,16 +253,16 @@ export default function LandingPage() {
           </section>
 
           {/* FAQ */}
-          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-24 sm:py-32">
+          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
               <Reveal>
                 <SectionHeading
                   id="faq-title"
                   pill="FAQ"
-                  note="06"
+                  note="05"
                   title="Questions hiring teams"
                   highlight="ask us"
-                  description="Fairness, privacy and control matter more than features. Here is how we handle them."
+                  description="Fairness, privacy and control, answered."
                 />
               </Reveal>
               <Reveal delay={0.1}>
@@ -368,7 +272,7 @@ export default function LandingPage() {
           </section>
 
           {/* Call to action */}
-          <section aria-labelledby="cta-title" className="pb-24">
+          <section aria-labelledby="cta-title" className="pb-16 sm:pb-24">
             <Container>
               <Reveal>
                 <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep via-[#0B4652] to-brand-deeper px-6 py-16 text-center sm:px-16 sm:py-20">
@@ -388,8 +292,7 @@ export default function LandingPage() {
                       Your next great hire is one conversation away
                     </h2>
                     <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/75">
-                      Set up your first role, invite candidates, and review evidence-backed scorecards without adding
-                      hours to your team&rsquo;s week.
+                      Set up a role, invite candidates, review the evidence.
                     </p>
                     <div className="mt-9 flex flex-wrap justify-center gap-3">
                       <Link
@@ -416,61 +319,36 @@ export default function LandingPage() {
         </main>
 
         <footer className="border-t border-brand-line bg-brand-surface">
-          <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
-            <div>
-              <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
-                <Logo />
-              </a>
-              <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
-                AI-assisted interviews for hiring teams, tailored to every job, with a human in the loop.
-              </p>
-            </div>
-            {[
-              {
-                title: 'Product',
-                links: [
+          <Container className="flex flex-col items-center justify-between gap-6 py-10 sm:flex-row">
+            <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
+              <Logo />
+            </a>
+            <nav aria-label="Footer">
+              <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-slate-600">
+                {[
                   ['Platform', '#platform'],
                   ['How it works', '#how-it-works'],
-                  ['Why us', '#why'],
-                ],
-              },
-              {
-                title: 'Trust',
-                links: [
-                  ['Fairness', '#why'],
-                  ['Privacy', '#faq'],
                   ['FAQ', '#faq'],
-                ],
-              },
-              {
-                title: 'Account',
-                links: [
-                  ['Log in', '/login'],
-                  ['Get started', '/register'],
-                  ['GitHub', 'https://github.com/ispastro/InterviewAI'],
-                ],
-              },
-            ].map((col) => (
-              <nav key={col.title} aria-label={col.title}>
-                <h3 className="text-sm font-semibold text-brand-ink">{col.title}</h3>
-                <ul className="mt-4 space-y-2.5">
-                  {col.links.map(([label, href]) => (
-                    <li key={label}>
-                      <a
-                        href={href}
-                        {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
-                        className={`rounded text-sm text-slate-600 transition hover:text-brand-deep ${focusRing}`}
-                      >
-                        <span className="inline-flex items-center gap-1.5">
-                          {label === 'GitHub' && <GitHubMark className="h-3.5 w-3.5" />}
-                          {label}
-                        </span>
-                      </a>
-                    </li>
-                  ))}
-                </ul>
-              </nav>
-            ))}
+                ].map(([label, href]) => (
+                  <li key={label}>
+                    <a href={href} className={`rounded transition hover:text-brand-deep ${focusRing}`}>
+                      {label}
+                    </a>
+                  </li>
+                ))}
+                <li>
+                  <a
+                    href="https://github.com/ispastro/InterviewAI"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    aria-label="InterviewMe on GitHub"
+                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white hover:text-brand-deep ${focusRing}`}
+                  >
+                    <GitHubMark className="h-[18px] w-[18px]" />
+                  </a>
+                </li>
+              </ul>
+            </nav>
           </Container>
           <Container className="pointer-events-none select-none overflow-hidden">
             <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] pt-4 text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">

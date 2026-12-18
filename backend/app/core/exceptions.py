@@ -17,6 +17,7 @@ class AuthError(AppError): pass
 class ForbiddenError(AppError): pass
 class ConflictError(AppError): pass
 class RateLimitError(AppError): pass
+class QuotaExceededError(AppError): pass
 class AIServiceError(AppError): pass
 class DatabaseError(AppError): pass
 class ConfigurationError(AppError): pass
@@ -33,6 +34,7 @@ def get_http_status_code(exception: AppError) -> int:
         ForbiddenError: 403,
         ConflictError: 409,
         RateLimitError: 429,
+        QuotaExceededError: 402,
         InterviewStateError: 409,
         InterviewSessionError: 400,
         CVProcessingError: 422,
@@ -40,7 +42,11 @@ def get_http_status_code(exception: AppError) -> int:
         DatabaseError: 500,
         ConfigurationError: 500,
     }
-    return status_map.get(type(exception), 500)
+    # Walk the class hierarchy so a subclass gets its parent's status.
+    for cls in type(exception).__mro__:
+        if cls in status_map:
+            return status_map[cls]
+    return 500
 
 
 def get_error_code(exception: AppError) -> str:

@@ -7,6 +7,8 @@ import { Loader2 } from 'lucide-react';
 import { useUserStore } from '@/stores/userStore';
 import { authService } from '@/services/auth.service';
 import { AuthCard, Field, Notice, SubmitButton, authLink } from '@/components/auth/AuthCard';
+import { EarlyAccess } from '@/components/auth/EarlyAccess';
+import { config } from '@/lib/config';
 
 function LoginForm() {
   const [email, setEmail] = useState('');
@@ -80,6 +82,7 @@ function LoginForm() {
 }
 
 export default function LoginPage() {
+  if (!config.ACCOUNTS_OPEN) return <EarlyAccess />;
   return (
     <Suspense fallback={<Loader2 className="h-8 w-8 animate-spin text-brand-text" aria-label="Loading" />}>
       <LoginForm />

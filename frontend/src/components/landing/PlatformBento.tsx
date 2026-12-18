@@ -22,7 +22,7 @@ function Card({
       </div>
       <div className="relative p-6 pt-5">
         <h3 className="text-[17px] font-semibold tracking-tight text-brand-ink">{title}</h3>
-        <p className="mt-1.5 text-[15px] leading-relaxed text-slate-500">{text}</p>
+        <p className="mt-1.5 text-[15px] leading-relaxed text-slate-500 [text-wrap:pretty]">{text}</p>
       </div>
     </div>
   );
@@ -36,7 +36,7 @@ export function PlatformBento() {
       <Card
         className="lg:row-span-2"
         title="A real conversation"
-        text="Candidates speak or type. The interviewer listens, then asks what a good interviewer would ask next."
+        text="Candidates speak or type. The interviewer listens and responds."
       >
         <div className="flex h-full min-h-[560px] items-center justify-center bg-[radial-gradient(80%_60%_at_50%_40%,#E3F6F4,transparent)] px-4 pt-10">
           <InterviewCall />
@@ -47,7 +47,7 @@ export function PlatformBento() {
       <Card
         className="lg:col-span-2"
         title="Follows up on what was said"
-        text="No fixed script. Vague answers get probed, strong ones get pushed further, just like your best interviewer."
+        text="Vague answers get probed. Strong ones get pushed further."
       >
         <div className="space-y-2.5 bg-gradient-to-b from-brand-surface to-white px-6 pt-6 sm:px-8">
           <div className="max-w-md rounded-2xl rounded-tl-md bg-white px-4 py-3 text-[13.5px] text-slate-700 shadow-sm ring-1 ring-slate-100">
@@ -68,7 +68,7 @@ export function PlatformBento() {
       {/* Mapped to the job */}
       <Card
         title="Every question has a reason"
-        text="Each question traces back to a requirement or a culture value you set."
+        text="Each one maps to a requirement or value you set."
       >
         <div className="space-y-2 px-6 pt-6">
           {[
@@ -92,7 +92,7 @@ export function PlatformBento() {
       </Card>
 
       {/* Any time zone */}
-      <Card title="Interviews while you sleep" text="Voice or text, on any device. Candidates finish when it suits them, not your calendar.">
+      <Card title="Interviews while you sleep" text="Any device, any time zone.">
         <ul className="space-y-2 px-6 pt-6">
           {[
             ['Lagos', '22:14', 'Mobile · voice'],
