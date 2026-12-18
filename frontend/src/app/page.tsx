@@ -1,243 +1,297 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Zap, Target, BarChart3, CheckCircle, Star, Users } from 'lucide-react';
-import { Button } from '@/components/ui';
+import {
+  BarChart3,
+  Building2,
+  CheckCircle2,
+  ClipboardCheck,
+  FileSearch,
+  ListChecks,
+  MessageSquareQuote,
+  ShieldCheck,
+  Sparkles,
+  UserCheck,
+  Users,
+  Wand2,
+} from 'lucide-react';
 
-const featureItems = [
+import { DashboardMockup } from '@/components/landing/DashboardMockup';
+import { InterviewCallMockup, ScorecardMockup } from '@/components/landing/Mockups';
+import { WhyChoose } from '@/components/landing/WhyChoose';
+import {
+  GradientText,
+  Logo,
+  Pill,
+  PrimaryButton,
+  SecondaryButton,
+  SectionHeading,
+} from '@/components/landing/ui';
+
+const navLinks = [
+  { label: 'Platform', href: '#platform' },
+  { label: 'How it works', href: '#how-it-works' },
+  { label: 'Insights', href: '#insights' },
+  { label: 'Why us', href: '#why' },
+];
+
+const trustPoints = [
+  { icon: ListChecks, label: 'Structured rubrics' },
+  { icon: UserCheck, label: 'Human in the loop' },
+  { icon: ShieldCheck, label: 'No face or emotion analysis' },
+  { icon: Building2, label: 'Data isolated per company' },
+];
+
+const insightPoints = [
   {
-    title: 'AI-Powered Questions',
-    description:
-      'Get personalized interview questions generated from your resume and target job description.',
-    icon: Zap,
+    icon: ClipboardCheck,
+    title: 'Rubric-based evaluation',
+    text: 'Answers are scored against behaviour-anchored rubrics for each competency.',
   },
   {
-    title: 'Instant Feedback',
-    description:
-      'Receive real-time scoring and clear guidance on communication, confidence, and technical depth.',
-    icon: Target,
+    icon: MessageSquareQuote,
+    title: 'Evidence for every score',
+    text: 'Each score quotes what the candidate said, so you can check the reasoning.',
   },
   {
-    title: 'Performance Analytics',
-    description:
-      'Track progress over time and focus on the exact areas that improve your interview outcomes.',
     icon: BarChart3,
+    title: 'Compare candidates fairly',
+    text: 'Same role, same competencies, same scale: shortlists you can defend.',
   },
 ];
 
 const steps = [
   {
-    title: 'Upload Your Resume',
-    description:
-      'Upload your CV and target job description. InterviewMe analyzes both in seconds.',
+    icon: FileSearch,
+    title: 'Describe the role',
+    text: 'Paste the job description, list the must-have skills and the culture values that matter to your team.',
   },
   {
-    title: 'Practice Interview',
-    description:
-      'Answer adaptive AI questions in a realistic flow using text or voice.',
+    icon: Wand2,
+    title: 'AI builds the interview plan',
+    text: 'Competencies, questions and scoring rubrics are generated for the role. Review and adjust before going live.',
   },
   {
-    title: 'Get Feedback',
-    description:
-      'Review score breakdowns, strengths, and clear next actions to improve.',
+    icon: Users,
+    title: 'Candidates interview anytime',
+    text: 'Send a link. Candidates take a conversational interview when it suits them, on any device.',
+  },
+  {
+    icon: CheckCircle2,
+    title: 'Review evidence and decide',
+    text: 'Get scorecards with quotes, a shortlist, and a review queue for anything the AI was unsure about.',
   },
 ];
 
 export default function LandingPage() {
-
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 text-slate-100">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(45,212,191,0.1),transparent_45%),radial-gradient(ellipse_at_bottom,rgba(2,6,23,0.95),rgba(2,6,23,1))]" />
-      <div className="pointer-events-none absolute left-1/2 top-[-16rem] h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-teal-400/10 blur-[140px]" />
-      
-      <header className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="InterviewMe" className="h-8 w-auto rounded-xl border border-slate-600/80 object-contain shadow-sm" />
-            <span className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 drop-shadow-[0_0_12px_rgba(255,255,255,0.18)]">
-              InterviewMe
-            </span>
+    <div className="landing min-h-screen bg-white text-[#0F1B1F]" style={{ fontFamily: 'Manrope, ui-sans-serif, system-ui, sans-serif' }}>
+      {/* Navigation */}
+      <header className="sticky top-0 z-50 border-b border-slate-100 bg-white/85 backdrop-blur-xl">
+        <div className="mx-auto flex max-w-6xl items-center justify-between px-6 py-3.5">
+          <Link href="/" aria-label="InterviewMe home">
+            <Logo />
           </Link>
-          <div className="flex items-center gap-8">
-            <nav className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-slate-400 hover:text-white text-sm transition-colors">Features</a>
-              <a href="#how-it-works" className="text-slate-400 hover:text-white text-sm transition-colors">How it Works</a>
-              <a 
-                href="https://github.com/ispastro/InterviewAI" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-700 rounded-lg hover:bg-slate-800 text-sm text-slate-300 transition-colors"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                </svg>
-                <span>GitHub</span>
+          <nav className="hidden items-center gap-8 md:flex">
+            {navLinks.map((link) => (
+              <a key={link.href} href={link.href} className="text-sm font-medium text-slate-600 transition hover:text-[#0E4F5C]">
+                {link.label}
               </a>
-            </nav>
-            <div>
-              <Link href="/dashboard">
-                <Button size="sm" className="bg-white text-slate-900 hover:bg-slate-100">
-                  Get Started
-                </Button>
-              </Link>
-            </div>
+            ))}
+          </nav>
+          <div className="flex items-center gap-5">
+            <Link href="/login" className="hidden text-sm font-semibold text-[#0F1B1F] hover:text-[#0E4F5C] sm:block">
+              Login
+            </Link>
+            <PrimaryButton href="/register">Get started</PrimaryButton>
           </div>
         </div>
       </header>
 
-      <main className="relative z-10">
-        <section className="py-28 md:py-36">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="mx-auto max-w-4xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/50 px-4 py-2">
-              <Sparkles size={16} className="text-teal-400" />
-                <span className="text-sm font-medium text-slate-300">Powered by Groq AI • Lightning Fast</span>
+      <main>
+        {/* Hero */}
+        <section className="relative overflow-hidden bg-[#F6F9F9]">
+          <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(61,214,208,0.18),transparent_55%)]" />
+          <div className="relative mx-auto max-w-4xl px-6 pb-16 pt-20 text-center sm:pt-24">
+            <Pill icon={Sparkles} label="AI interviewer" note="Tailored to your job and culture" />
+            <h1 className="mt-7 text-4xl font-bold leading-[1.08] tracking-tight sm:text-6xl">
+              Interview Every Candidate
+              <br className="hidden sm:block" /> with <GradientText>AI-Powered</GradientText> Precision
+            </h1>
+            <p className="mx-auto mt-6 max-w-2xl text-base leading-relaxed text-slate-600 sm:text-lg">
+              InterviewMe runs structured, conversational interviews built from your job requirements and company
+              values, then scores every answer against a rubric, with the evidence to back it up.
+            </p>
+            <div className="mt-9 flex flex-wrap items-center justify-center gap-3">
+              <PrimaryButton href="/register">Start hiring smarter</PrimaryButton>
+              <SecondaryButton href="#how-it-works">See how it works</SecondaryButton>
+            </div>
+
+            <div className="relative mx-auto mt-14 max-w-2xl">
+              <div className="absolute inset-x-10 -top-6 h-24 rounded-[100%] border-t-2 border-[#3DD6D0]/50 blur-[1px]" />
+              <div className="absolute inset-x-16 -top-4 h-20 rounded-[100%] bg-[#3DD6D0]/10 blur-2xl" />
+              <div className="relative flex flex-wrap justify-center gap-2.5 pt-6">
+                {trustPoints.map(({ icon: Icon, label }) => (
+                  <span
+                    key={label}
+                    className="inline-flex items-center gap-1.5 rounded-full border border-slate-200 bg-white px-3.5 py-1.5 text-xs font-medium text-slate-600"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-[#1FB5AD]" /> {label}
+                  </span>
+                ))}
               </div>
+            </div>
+          </div>
+        </section>
 
-              <h1 className="mt-8 text-5xl font-bold leading-tight text-white md:text-6xl lg:text-7xl">
-                Ace Your Next Interview
-                <br />
-                <span className="text-slate-400">In Minutes</span>
-              </h1>
+        {/* Product preview */}
+        <section id="platform" className="relative">
+          <div className="absolute inset-x-0 top-0 h-[420px] bg-[#F6F9F9]" />
+          <div className="relative mx-auto max-w-6xl px-4 sm:px-6">
+            <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-b from-[#BDEDEA] via-[#5CCFC9] to-[#1FA39C] px-3 pb-0 pt-10 sm:px-10 sm:pt-14">
+              <div
+                className="pointer-events-none absolute inset-0 opacity-25"
+                style={{
+                  backgroundImage:
+                    'repeating-linear-gradient(135deg, rgba(255,255,255,0.7) 0 1px, transparent 1px 22px)',
+                }}
+              />
+              <div className="relative translate-y-6">
+                <DashboardMockup />
+              </div>
+            </div>
+          </div>
+        </section>
 
-              <p className="mx-auto mt-8 max-w-2xl text-xl leading-relaxed text-slate-400">
-                Practice with an adaptive AI interviewer, get instant feedback, and improve with every session.
-              </p>
+        {/* Conversational interviews */}
+        <section className="mx-auto max-w-6xl px-6 pb-8 pt-28">
+          <div className="flex flex-wrap items-end justify-between gap-6">
+            <SectionHeading
+              pill="Platform"
+              note="Real conversations, not quizzes"
+              highlight="Human-Like"
+              rest="Interviews for Every Candidate"
+              description="The AI interviewer listens, adapts and follows up on what each candidate says, just like your best interviewer on their best day."
+            />
+            <PrimaryButton href="/register">See the platform</PrimaryButton>
+          </div>
+          <div className="mt-20">
+            <InterviewCallMockup />
+          </div>
+        </section>
 
-              <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <Link href="/interview/setup">
-                  <Button size="lg" className="px-8 text-base bg-white text-slate-900 hover:bg-slate-100">
-                    <span className="flex items-center gap-2">
-                      Start Free Interview
-                      <ArrowRight size={20} />
+        {/* Insights */}
+        <section id="insights" className="mx-auto max-w-6xl px-6 py-24">
+          <div className="grid items-center gap-16 lg:grid-cols-2">
+            <div>
+              <SectionHeading
+                pill="Hiring intelligence"
+                note="Explainable by default"
+                title="From Conversation"
+                highlight="to Clear Evidence"
+                description="After every interview your team gets a scorecard per competency, the quotes behind each score, and a clear recommendation, or a flag for human review when the AI isn't sure."
+              />
+              <div className="mt-8 space-y-5">
+                {insightPoints.map(({ icon: Icon, title, text }) => (
+                  <div key={title} className="flex gap-4">
+                    <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#E3F6F4]">
+                      <Icon className="h-5 w-5 text-[#0E6F6B]" />
                     </span>
-                  </Button>
-                </Link>
-                <Link href="#how-it-works">
-                  <Button variant="outline" size="lg" className="px-8 text-base border-slate-700 text-slate-300 hover:bg-slate-800">
-                    See How It Works
-                  </Button>
-                </Link>
+                    <div>
+                      <p className="text-sm font-semibold text-[#0F1B1F]">{title}</p>
+                      <p className="mt-0.5 text-sm text-slate-500">{text}</p>
+                    </div>
+                  </div>
+                ))}
               </div>
-
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-slate-400">
-                <div className="flex items-center gap-2">
-                  <Users size={18} className="text-teal-400" />
-                  <span><strong className="text-white">10,000+</strong> users</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Star size={18} className="text-teal-400" />
-                  <span><strong className="text-white">4.9/5</strong> rating</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle size={18} className="text-teal-400" />
-                  <span><strong className="text-white">95%</strong> success rate</span>
-                </div>
+              <div className="mt-9">
+                <PrimaryButton href="/register">Explore scorecards</PrimaryButton>
               </div>
             </div>
+            <ScorecardMockup />
           </div>
         </section>
 
-        <section id="features" className="bg-slate-900/65 py-24">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="mb-16 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-white md:text-4xl">
-                Everything You Need to Succeed
-              </h2>
-              <p className="mx-auto max-w-2xl text-xl text-slate-400">
-                Clean, focused interview practice built for measurable improvement.
-              </p>
-            </div>
-
-            <div className="grid gap-8 md:grid-cols-3">
-              {featureItems.map((feature) => (
-                <div key={feature.title} className="rounded-2xl border border-slate-700 bg-slate-800/45 p-8">
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-500/10">
-                    <feature.icon size={24} className="text-teal-400" />
+        {/* How it works */}
+        <section id="how-it-works" className="bg-[#F6F9F9] py-24">
+          <div className="mx-auto max-w-6xl px-6">
+            <SectionHeading
+              align="center"
+              pill="How it works"
+              note="Live in an afternoon"
+              title="Tailored to"
+              highlight="Your Job and Culture"
+              description="No generic question banks. Every interview is planned around the role you're hiring for and the way your team works."
+            />
+            <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+              {steps.map(({ icon: Icon, title, text }, i) => (
+                <div
+                  key={title}
+                  className="relative rounded-2xl border border-slate-100 bg-white p-6 shadow-[0_10px_30px_-16px_rgba(15,27,31,0.2)]"
+                >
+                  <div className="flex items-center justify-between">
+                    <span className="flex h-11 w-11 items-center justify-center rounded-xl bg-gradient-to-br from-[#1FB5AD] to-[#0E4F5C]">
+                      <Icon className="h-5 w-5 text-white" />
+                    </span>
+                    <span className="text-3xl font-bold text-slate-100">{String(i + 1).padStart(2, '0')}</span>
                   </div>
-                  <h3 className="mb-3 text-xl font-bold text-white">{feature.title}</h3>
-                  <p className="leading-relaxed text-slate-400">{feature.description}</p>
+                  <p className="mt-5 font-semibold text-[#0F1B1F]">{title}</p>
+                  <p className="mt-2 text-sm leading-relaxed text-slate-500">{text}</p>
                 </div>
               ))}
             </div>
           </div>
         </section>
 
-        <section id="how-it-works" className="py-24">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="mb-16 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-white md:text-4xl">
-              How It Works
-              </h2>
-              <p className="mx-auto max-w-2xl text-xl text-slate-400">
-              Get started in minutes with our simple three-step process
-              </p>
-            </div>
-
-            <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-3">
-              {steps.map((step, index) => (
-                <div key={step.title} className="text-center">
-                  <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-teal-500 text-xl font-bold text-white">
-                    {index + 1}
-                  </div>
-                  <h3 className="mb-3 text-xl font-bold text-white">{step.title}</h3>
-                  <p className="text-slate-400">{step.description}</p>
-                </div>
-              ))}
-            </div>
+        {/* Why organizations choose us */}
+        <section id="why" className="mx-auto max-w-6xl px-6 py-24">
+          <SectionHeading
+            pill="For hiring teams"
+            note="Built for trust"
+            title="Why Organizations Choose"
+            highlight="InterviewMe"
+          />
+          <div className="mt-12">
+            <WhyChoose />
           </div>
         </section>
 
-        <section className="bg-slate-900/65 py-24">
-          <div className="mx-auto w-full max-w-4xl px-6 text-center">
-            <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">
-            Ready to Ace Your Next Interview?
+        {/* Call to action */}
+        <section className="mx-auto max-w-6xl px-6 pb-24">
+          <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#0E4F5C] to-[#083640] px-8 py-16 text-center sm:px-16">
+            <div className="pointer-events-none absolute -top-24 left-1/2 h-64 w-[36rem] -translate-x-1/2 rounded-full bg-[#3DD6D0]/25 blur-3xl" />
+            <h2 className="relative text-3xl font-bold tracking-tight text-white sm:text-4xl">
+              Your next great hire is one conversation away
             </h2>
-            <p className="mx-auto mb-8 max-w-2xl text-xl text-slate-400">
-              Join thousands of candidates improving their confidence and interview performance.
+            <p className="relative mx-auto mt-4 max-w-xl text-[15px] text-white/70">
+              Set up your first role, invite candidates, and review evidence-backed scorecards, without adding hours
+              to your team&rsquo;s week.
             </p>
-            <Link href="/interview/setup">
-              <Button size="lg" className="px-12 text-base bg-white text-slate-900 hover:bg-slate-100">
-                <span className="flex items-center gap-2">
-                  Start Free Interview
-                  <ArrowRight size={20} />
-                </span>
-              </Button>
-            </Link>
-            <p className="mt-6 text-sm text-slate-500">
-              No credit card required • Free forever • Start in 2 minutes
-            </p>
+            <div className="relative mt-8 flex flex-wrap justify-center gap-3">
+              <PrimaryButton href="/register">Get started free</PrimaryButton>
+              <Link
+                href="/login"
+                className="inline-flex items-center rounded-xl border border-white/20 px-5 py-3 text-sm font-semibold text-white transition hover:bg-white/10"
+              >
+                Login
+              </Link>
+            </div>
           </div>
         </section>
       </main>
 
-      <footer className="border-t border-slate-800 py-12">
-        <div className="mx-auto w-full max-w-6xl px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="InterviewMe" className="h-6 w-auto object-contain rounded-xl border border-slate-600/80 shadow-sm" />
-              <span className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 drop-shadow-[0_0_10px_rgba(255,255,255,0.14)]">
-                InterviewMe
-              </span>
-            </div>
-            <div className="flex gap-8 text-sm text-slate-400">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
-              <a href="#" className="hover:text-white transition-colors">Contact</a>
-            </div>
-            <div className="flex flex-col items-center md:items-end gap-2">
-              <p className="text-sm text-slate-400">© {new Date().getFullYear()} InterviewMe. All rights reserved.</p>
-              <p className="text-sm text-slate-500">
-                Designed and built by{' '}
-                <a 
-                  href="https://github.com/ispastro" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-teal-400 hover:text-teal-300 font-medium transition-colors"
-                >
-                  Haile (ispastro)
-                </a>
-              </p>
-            </div>
-          </div>
+      <footer className="border-t border-slate-100">
+        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-4 px-6 py-8 sm:flex-row">
+          <Logo />
+          <p className="text-xs text-slate-500">
+            &copy; {new Date().getFullYear()} InterviewMe. AI-assisted interviews with a human in the loop.
+          </p>
+          <a
+            href="https://github.com/ispastro/InterviewAI"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="text-xs font-semibold text-slate-600 hover:text-[#0E4F5C]"
+          >
+            GitHub
+          </a>
         </div>
       </footer>
     </div>

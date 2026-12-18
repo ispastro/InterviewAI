@@ -93,6 +93,13 @@ h6 {
   color: var(--text-primary);
 }
 
+/* The marketing pages use one sans-serif family throughout. */
+.landing h1,
+.landing h2,
+.landing h3 {
+  font-family: inherit;
+}
+
 /* ========== Utility Classes ========== */
 .text-primary {
   color: var(--text-primary);
