@@ -8,22 +8,22 @@ import type { ReactNode } from 'react';
 const steps: { title: string; text: string; artifact: ReactNode }[] = [
   {
     title: 'Describe the role',
-    text: 'Paste the job description and list what matters: skills to assess and the values your team lives by.',
+    text: 'Paste the job. Add the skills and values that matter.',
     artifact: <RoleForm />,
   },
   {
     title: 'Approve the plan',
-    text: 'Competencies, questions and rubrics are drafted for the role. Edit anything, then approve.',
+    text: 'Review the drafted questions and rubrics. Edit, then approve.',
     artifact: <PlanReview />,
   },
   {
     title: 'Share one link',
-    text: 'Candidates interview when it suits them, on any device. No scheduling, no time zones.',
+    text: 'Candidates interview when it suits them. No scheduling.',
     artifact: <InviteLink />,
   },
   {
     title: 'Decide on evidence',
-    text: 'A ranked shortlist with quotes behind every score, and a queue for anything that needs a human eye.',
+    text: 'A ranked shortlist, with quotes behind every score.',
     artifact: <Shortlist />,
   },
 ];

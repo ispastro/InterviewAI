@@ -9,19 +9,19 @@ import { BrandMark } from './icons';
 const reasons = [
   {
     title: 'Structured and fair',
-    text: 'Every candidate for a role gets the same competencies, the same rubric and the same standard. Decisions rest on comparable evidence, not gut feel.',
+    text: 'Same competencies, rubric and standard for every candidate.',
   },
   {
     title: 'Tailored to your job and culture',
-    text: 'Add the requirements and the values your team lives by. The interview plan probes both, and follows up on what each candidate actually says.',
+    text: 'Plans probe your requirements and values, and follow up on each answer.',
   },
   {
     title: 'Evidence, not black-box scores',
-    text: 'Every score cites the candidate’s own words. When the AI is unsure, the interview goes to your human review queue instead of guessing.',
+    text: 'Every score cites the candidate’s words. Unsure cases go to a person.',
   },
   {
     title: 'Private and compliant by design',
-    text: 'Each company’s data is isolated in the database, changes to roles, candidates and team members are recorded, and we never analyse faces, voices or emotions.',
+    text: 'Data isolated per company, changes recorded, no emotion analysis.',
   },
 ];
 

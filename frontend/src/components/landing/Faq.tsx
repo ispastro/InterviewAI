@@ -3,27 +3,27 @@ import { focusRing } from './ui';
 const faqs = [
   {
     q: 'Do candidates know they are talking to an AI?',
-    a: 'Always. The interview introduces itself as an AI interviewer before it starts, and candidates can see how their answers will be used.',
+    a: 'Yes. The interviewer introduces itself as AI before it starts.',
   },
   {
     q: 'Does the AI make the hiring decision?',
-    a: 'No. It recommends, with the evidence behind every score. People make the decision, and any interview the AI is unsure about goes to your review queue.',
+    a: 'No. It recommends with evidence. People decide, and unsure cases go to review.',
   },
   {
     q: 'Do you analyse faces, voice tone or emotions?',
-    a: 'No. We evaluate what candidates say against a rubric. We never infer emotions or personality from faces or voices.',
+    a: 'No. We score what candidates say, never faces, voices or emotions.',
   },
   {
     q: 'How is our data kept separate from other companies?',
-    a: 'Every company’s data is isolated at the database level with row-level security, and changes to roles, candidates and team members are recorded in an audit log your admins can review.',
+    a: 'Each company’s data is isolated in the database, and changes are recorded in an audit log.',
   },
   {
     q: 'Can we adjust the questions and rubric?',
-    a: 'Yes. The plan is generated from your job requirements and culture values, and your team can review and edit it before inviting anyone.',
+    a: 'Yes. Review and edit the plan before you invite anyone.',
   },
   {
     q: 'Is InterviewMe open source?',
-    a: 'Yes. The code is public on GitHub, so you can see exactly how interviews are run and scored.',
+    a: 'Yes. The code is public on GitHub.',
   },
 ];
 

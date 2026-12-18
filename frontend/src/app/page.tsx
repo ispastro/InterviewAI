@@ -3,14 +3,10 @@ import { Manrope } from 'next/font/google';
 import {
   ArrowRight,
   BarChart3,
-  Building2,
   Check,
   ClipboardCheck,
-  EyeOff,
-  ListChecks,
   MessageSquareQuote,
   Minus,
-  UserCheck,
 } from 'lucide-react';
 
 import { DashboardMockup } from '@/components/landing/DashboardMockup';
@@ -36,45 +32,38 @@ import {
 
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
 
-const trustPoints = [
-  { icon: ListChecks, label: 'Structured rubrics' },
-  { icon: UserCheck, label: 'Human in the loop' },
-  { icon: EyeOff, label: 'No face or emotion analysis' },
-  { icon: Building2, label: 'Data isolated per company' },
-];
-
 const guarantees = [
-  { value: '1', unit: 'rubric', text: 'per role, applied to every candidate the same way' },
-  { value: '100%', unit: 'of scores', text: 'cite the candidate’s own words as evidence' },
-  { value: '0', unit: 'biometrics', text: 'no face, voice-tone or emotion analysis, ever' },
-  { value: '24/7', unit: 'availability', text: 'candidates interview when it suits them' },
+  { value: '1', unit: 'rubric', text: 'per role, the same for everyone' },
+  { value: '100%', unit: 'of scores', text: 'quote the candidate’s own words' },
+  { value: '0', unit: 'biometrics', text: 'no face or emotion analysis' },
+  { value: '24/7', unit: 'availability', text: 'interview whenever suits them' },
 ];
 
 const insightPoints = [
   {
     icon: ClipboardCheck,
-    title: 'Rubric-based evaluation',
-    text: 'Answers are scored against behaviour-anchored rubrics for each competency.',
+    title: 'Rubric scoring',
+    text: 'Behaviour-anchored, per competency.',
   },
   {
     icon: MessageSquareQuote,
     title: 'Evidence for every score',
-    text: 'Each score quotes what the candidate said, so you can check the reasoning.',
+    text: 'Every score quotes the candidate.',
   },
   {
     icon: BarChart3,
     title: 'Fair comparisons',
-    text: 'Same role, same competencies, same scale: shortlists you can stand behind.',
+    text: 'Same role, same scale.',
   },
 ];
 
 const comparison = [
-  { label: 'Same questions and rubric for every candidate', phone: false, us: true },
-  { label: 'Follow-ups based on each answer', phone: true, us: true },
-  { label: 'Verbatim evidence behind every score', phone: false, us: true },
-  { label: 'Available outside office hours', phone: false, us: true },
-  { label: 'Probes your culture values explicitly', phone: 'Sometimes', us: true },
-  { label: 'A person makes the final decision', phone: true, us: true },
+  { label: 'Same questions for every candidate', phone: false, us: true },
+  { label: 'Follow-ups on each answer', phone: true, us: true },
+  { label: 'Quotes behind every score', phone: false, us: true },
+  { label: 'Available 24/7', phone: false, us: true },
+  { label: 'Probes your culture values', phone: 'Sometimes', us: true },
+  { label: 'A person makes the call', phone: true, us: true },
 ];
 
 function Cell({ value }: { value: boolean | string }) {
@@ -129,7 +118,7 @@ export default function LandingPage() {
                   <span className="rounded-full bg-brand-ink px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-white">
                     Beta
                   </span>
-                  Interview plans built from your job and culture
+                  AI interview plans for every role
                   <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden />
                 </a>
               </Reveal>
@@ -145,8 +134,7 @@ export default function LandingPage() {
               </Reveal>
               <Reveal delay={0.1}>
                 <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500 [text-wrap:balance] sm:text-xl">
-                  An AI interviewer that runs structured conversations tailored to your job and culture, and shows you the
-                  words behind every score.
+                  Structured AI interviews tailored to each role, with the evidence behind every score.
                 </p>
               </Reveal>
               <Reveal delay={0.15}>
@@ -154,15 +142,6 @@ export default function LandingPage() {
                   <PrimaryButton href="/register">Start for free</PrimaryButton>
                   <SecondaryButton href="#platform">See it in action</SecondaryButton>
                 </div>
-              </Reveal>
-              <Reveal delay={0.2}>
-                <ul className="mx-auto mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 font-mono text-[11.5px] uppercase tracking-wider text-slate-400">
-                  {trustPoints.map(({ label }) => (
-                    <li key={label} className="inline-flex items-center gap-1.5">
-                      <Check className="h-3.5 w-3.5 text-brand" aria-hidden /> {label}
-                    </li>
-                  ))}
-                </ul>
               </Reveal>
             </Container>
 
@@ -219,7 +198,7 @@ export default function LandingPage() {
                   note="01"
                   highlight="Human-like"
                   rest="interviews for every candidate"
-                  description="The AI interviewer listens, adapts and follows up on what each candidate says, like your best interviewer on their best day."
+                  description="It listens, adapts and follows up, like your best interviewer."
                 />
               </Reveal>
               <Reveal delay={0.1} className="mt-14">
@@ -239,7 +218,7 @@ export default function LandingPage() {
                     note="02"
                     title="From conversation"
                     highlight="to clear evidence"
-                    description="After every interview your team gets a scorecard per competency, the quotes behind each score, and a clear recommendation, or a flag for human review when the AI isn't sure."
+                    description="A scorecard per competency, with the quotes behind each score. Unsure cases go to a person."
                   />
                   <ul className="mt-9 divide-y divide-brand-line border-y border-brand-line">
                     {insightPoints.map(({ icon: Icon, title, text }) => (
@@ -247,7 +226,7 @@ export default function LandingPage() {
                         <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-text" aria-hidden />
                         <div>
                           <h3 className="text-base font-semibold text-brand-ink">{title}</h3>
-                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{text}</p>
+                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500 [text-wrap:pretty]">{text}</p>
                         </div>
                       </li>
                     ))}
@@ -270,7 +249,7 @@ export default function LandingPage() {
                   note="03"
                   title="Tailored to"
                   highlight="your job and culture"
-                  description="No generic question banks. Every interview is planned around the role you're hiring for and the way your team works."
+                  description="Planned around your role and how your team works."
                 />
               </Reveal>
               <Reveal delay={0.1} className="mt-16">
@@ -289,7 +268,7 @@ export default function LandingPage() {
                   note="04"
                   title="Better than a"
                   highlight="phone screen"
-                  description="Keep the human judgement. Lose the inconsistency, the scheduling and the notes written from memory."
+                  description="Keep the judgement. Lose the inconsistency."
                 />
               </Reveal>
               <Reveal delay={0.1}>
@@ -358,7 +337,7 @@ export default function LandingPage() {
                   note="06"
                   title="Questions hiring teams"
                   highlight="ask us"
-                  description="Fairness, privacy and control matter more than features. Here is how we handle them."
+                  description="Fairness, privacy and control, answered."
                 />
               </Reveal>
               <Reveal delay={0.1}>
@@ -388,8 +367,7 @@ export default function LandingPage() {
                       Your next great hire is one conversation away
                     </h2>
                     <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/75">
-                      Set up your first role, invite candidates, and review evidence-backed scorecards without adding
-                      hours to your team&rsquo;s week.
+                      Set up a role, invite candidates, review the evidence.
                     </p>
                     <div className="mt-9 flex flex-wrap justify-center gap-3">
                       <Link
@@ -422,7 +400,7 @@ export default function LandingPage() {
                 <Logo />
               </a>
               <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
-                AI-assisted interviews for hiring teams, tailored to every job, with a human in the loop.
+                Structured AI interviews for hiring teams, with a person in the loop.
               </p>
             </div>
             {[
