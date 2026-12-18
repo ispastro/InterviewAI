@@ -3,10 +3,8 @@ import { Manrope } from 'next/font/google';
 import {
   ArrowRight,
   BarChart3,
-  Check,
   ClipboardCheck,
   MessageSquareQuote,
-  Minus,
 } from 'lucide-react';
 
 import { DashboardMockup } from '@/components/landing/DashboardMockup';
@@ -56,28 +54,6 @@ const insightPoints = [
     text: 'Same role, same scale.',
   },
 ];
-
-const comparison = [
-  { label: 'Same questions for every candidate', phone: false, us: true },
-  { label: 'Follow-ups on each answer', phone: true, us: true },
-  { label: 'Quotes behind every score', phone: false, us: true },
-  { label: 'Available 24/7', phone: false, us: true },
-  { label: 'Probes your culture values', phone: 'Sometimes', us: true },
-  { label: 'A person makes the call', phone: true, us: true },
-];
-
-function Cell({ value }: { value: boolean | string }) {
-  if (typeof value === 'string') return <span className="text-sm font-medium text-slate-500">{value}</span>;
-  return value ? (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand">
-      <Check className="h-4 w-4 text-white" strokeWidth={2.5} aria-label="Yes" />
-    </span>
-  ) : (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100">
-      <Minus className="h-4 w-4 text-slate-400" aria-label="No" />
-    </span>
-  );
-}
 
 export default function LandingPage() {
   return (
@@ -170,7 +146,7 @@ export default function LandingPage() {
           </section>
 
           {/* Guarantees */}
-          <section aria-label="Product guarantees" className="pb-8 pt-20">
+          <section aria-label="Product guarantees" className="pb-8 pt-14 sm:pt-20">
             <Container>
               <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-brand-line ring-1 ring-brand-line lg:grid-cols-4">
                 {guarantees.map((g, i) => (
@@ -189,7 +165,7 @@ export default function LandingPage() {
           </section>
 
           {/* Conversational interviews */}
-          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-24 sm:py-32">
+          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container>
               <Reveal>
                 <SectionHeading
@@ -208,7 +184,7 @@ export default function LandingPage() {
           </section>
 
           {/* Insights */}
-          <section aria-labelledby="insights-title" className="pb-24 sm:pb-28">
+          <section aria-labelledby="insights-title" className="pb-16 sm:pb-28">
             <Container>
               <div className="grid items-center gap-16 lg:grid-cols-2">
                 <Reveal>
@@ -240,7 +216,7 @@ export default function LandingPage() {
           </section>
 
           {/* How it works */}
-          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-24 sm:py-32">
+          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-16 sm:py-28">
             <Container>
               <Reveal>
                 <SectionHeading
@@ -258,65 +234,14 @@ export default function LandingPage() {
             </Container>
           </section>
 
-          {/* Comparison */}
-          <section aria-labelledby="compare-title" className="py-24 sm:py-32">
-            <Container className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
-              <Reveal>
-                <SectionHeading
-                  id="compare-title"
-                  pill="Compared"
-                  note="04"
-                  title="Better than a"
-                  highlight="phone screen"
-                  description="Keep the judgement. Lose the inconsistency."
-                />
-              </Reveal>
-              <Reveal delay={0.1}>
-                <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-brand-line shadow-[0_24px_60px_-40px_rgba(8,54,64,0.5)]">
-                  <table className="w-full text-left">
-                    <caption className="sr-only">Phone screens compared with InterviewMe</caption>
-                    <thead>
-                      <tr className="border-b border-brand-line text-sm">
-                        <th scope="col" className="px-5 py-4 font-semibold text-slate-500">
-                          <span className="sr-only">Capability</span>
-                        </th>
-                        <th scope="col" className="w-32 whitespace-nowrap px-3 py-4 text-center font-semibold text-slate-500">
-                          Phone screen
-                        </th>
-                        <th scope="col" className="w-36 whitespace-nowrap bg-brand-deep px-3 py-4 text-center font-bold text-white">
-                          InterviewMe
-                        </th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-brand-line/70">
-                      {comparison.map((row) => (
-                        <tr key={row.label}>
-                          <th scope="row" className="px-5 py-4 text-[15px] font-medium text-brand-ink">
-                            {row.label}
-                          </th>
-                          <td className="px-3 py-4 text-center">
-                            <Cell value={row.phone} />
-                          </td>
-                          <td className="bg-brand-mist/60 px-3 py-4 text-center">
-                            <Cell value={row.us} />
-                          </td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-              </Reveal>
-            </Container>
-          </section>
-
           {/* Why organizations choose us */}
-          <section id="why" aria-labelledby="why-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-24 sm:py-32">
+          <section id="why" aria-labelledby="why-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container>
               <Reveal>
                 <SectionHeading
                   id="why-title"
                   pill="For hiring teams"
-                  note="05"
+                  note="04"
                   title="Why organizations choose"
                   highlight="InterviewMe"
                 />
@@ -328,13 +253,13 @@ export default function LandingPage() {
           </section>
 
           {/* FAQ */}
-          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-24 sm:py-32">
+          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
               <Reveal>
                 <SectionHeading
                   id="faq-title"
                   pill="FAQ"
-                  note="06"
+                  note="05"
                   title="Questions hiring teams"
                   highlight="ask us"
                   description="Fairness, privacy and control, answered."
@@ -347,7 +272,7 @@ export default function LandingPage() {
           </section>
 
           {/* Call to action */}
-          <section aria-labelledby="cta-title" className="pb-24">
+          <section aria-labelledby="cta-title" className="pb-16 sm:pb-24">
             <Container>
               <Reveal>
                 <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep via-[#0B4652] to-brand-deeper px-6 py-16 text-center sm:px-16 sm:py-20">
