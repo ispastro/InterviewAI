@@ -73,18 +73,30 @@ export function SiteHeader() {
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
-          {links.map((link) => (
-            <a
-              key={link.href}
-              href={link.href}
-              aria-current={active === link.href ? 'location' : undefined}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition duration-200 hover:bg-brand-mist/70 hover:text-brand-deep ${
-                active === link.href ? 'bg-brand-mist text-brand-deep' : 'text-slate-600'
-              } ${focusRing}`}
-            >
-              {link.label}
-            </a>
-          ))}
+          {links.map((link) => {
+            const isActive = active === link.href;
+            return (
+              <a
+                key={link.href}
+                href={link.href}
+                aria-current={isActive ? 'location' : undefined}
+                className={`relative rounded-lg px-3.5 py-2 text-sm font-medium transition-colors duration-200 hover:text-brand-deep ${
+                  isActive ? 'text-brand-deep' : 'text-slate-600'
+                } ${focusRing}`}
+              >
+                {link.label}
+                {/* One underline that slides to whichever section is in view. */}
+                {isActive && (
+                  <motion.span
+                    layoutId="nav-active"
+                    aria-hidden
+                    className="absolute inset-x-3.5 -bottom-0.5 h-[2px] rounded-full bg-brand"
+                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
+                  />
+                )}
+              </a>
+            );
+          })}
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-4">
@@ -129,7 +141,10 @@ export function SiteHeader() {
                   <a
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className={`flex min-h-[48px] items-center rounded-xl px-3 text-base font-medium text-brand-ink hover:bg-brand-mist ${focusRing}`}
+                    aria-current={active === link.href ? 'location' : undefined}
+                    className={`flex min-h-[48px] items-center rounded-xl px-3 text-base font-medium hover:bg-brand-mist ${
+                      active === link.href ? 'text-brand-deep' : 'text-brand-ink'
+                    } ${focusRing}`}
                   >
                     {link.label}
                   </a>
