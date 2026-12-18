@@ -92,7 +92,7 @@ function Run-Validation {
     Set-Location backend
     
     try {
-        python production_validation.py
+        python scripts/production_validation.py
         Print-Success "Production validation passed"
     } catch {
         Print-Error "Production validation failed"
