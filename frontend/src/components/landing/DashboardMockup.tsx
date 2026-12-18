@@ -151,7 +151,7 @@ export function DashboardMockup() {
             </div>
 
             <div className="mt-3 grid gap-2.5 lg:grid-cols-5">
-              <div className="rounded-xl p-3.5 ring-1 ring-slate-100 lg:col-span-2">
+              <div className="hidden rounded-xl p-3.5 ring-1 ring-slate-100 sm:block lg:col-span-2">
                 <div className="flex items-center justify-between">
                   <p className="text-[11.5px] font-semibold text-brand-ink">Competency coverage</p>
                   <span className="text-[9.5px] text-slate-400">All roles</span>

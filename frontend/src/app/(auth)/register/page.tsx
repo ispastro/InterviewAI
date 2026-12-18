@@ -5,8 +5,14 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { authService } from '@/services/auth.service';
 import { AuthCard, Field, Notice, SubmitButton, authLink } from '@/components/auth/AuthCard';
+import { EarlyAccess } from '@/components/auth/EarlyAccess';
+import { config } from '@/lib/config';
 
 export default function RegisterPage() {
+  return config.ACCOUNTS_OPEN ? <RegisterForm /> : <EarlyAccess />;
+}
+
+function RegisterForm() {
   const router = useRouter();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');

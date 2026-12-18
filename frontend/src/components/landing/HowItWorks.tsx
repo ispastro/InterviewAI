@@ -8,29 +8,29 @@ import type { ReactNode } from 'react';
 const steps: { title: string; text: string; artifact: ReactNode }[] = [
   {
     title: 'Describe the role',
-    text: 'Paste the job description and list what matters: skills to assess and the values your team lives by.',
+    text: 'Paste the job. Add the skills and values that matter.',
     artifact: <RoleForm />,
   },
   {
     title: 'Approve the plan',
-    text: 'Competencies, questions and rubrics are drafted for the role. Edit anything, then approve.',
+    text: 'Review the drafted questions and rubrics. Edit, then approve.',
     artifact: <PlanReview />,
   },
   {
     title: 'Share one link',
-    text: 'Candidates interview when it suits them, on any device. No scheduling, no time zones.',
+    text: 'Candidates interview when it suits them. No scheduling.',
     artifact: <InviteLink />,
   },
   {
     title: 'Decide on evidence',
-    text: 'A ranked shortlist with quotes behind every score, and a queue for anything that needs a human eye.',
+    text: 'A ranked shortlist, with quotes behind every score.',
     artifact: <Shortlist />,
   },
 ];
 
 export function HowItWorks() {
   return (
-    <ol className="relative grid gap-x-6 gap-y-14 md:grid-cols-2 lg:grid-cols-4">
+    <ol className="relative grid gap-x-6 gap-y-8 sm:gap-y-14 md:grid-cols-2 lg:grid-cols-4">
       {/* The flow line connecting the steps */}
       <span aria-hidden className="absolute left-0 right-0 top-[7px] hidden h-px bg-brand-line lg:block" />
       <span
@@ -51,11 +51,11 @@ export function HowItWorks() {
             </span>
           </div>
 
-          <div aria-hidden className="mt-6 h-[188px] overflow-hidden rounded-xl bg-white p-4 ring-1 ring-brand-ink/[0.08]">
+          <div aria-hidden className="mt-6 hidden h-[188px] overflow-hidden rounded-xl sm:block bg-white p-4 ring-1 ring-brand-ink/[0.08]">
             {step.artifact}
           </div>
 
-          <h3 className="mt-6 text-lg font-semibold tracking-tight text-brand-ink">{step.title}</h3>
+          <h3 className="mt-3 text-lg font-semibold tracking-tight text-brand-ink sm:mt-6">{step.title}</h3>
           <p className="mt-2 text-[15px] leading-relaxed text-slate-500">{step.text}</p>
         </li>
       ))}
