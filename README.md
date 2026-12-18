@@ -313,6 +313,20 @@ NEXT_PUBLIC_WS_URL=your_backend_websocket_url
 
 Every stored plan is validated: each question assesses a competency in the plan, each competency cites a requirement or value the company stated, rubrics have four behaviour-anchored levels, and questions about protected characteristics (age, family, religion, origin, health and similar) are rejected.
 
+**Bring your own AI key**
+
+- `GET /api/ai-providers` — Providers a key can be added for: OpenAI, Anthropic, Groq, Google Gemini, OpenRouter, or any OpenAI-compatible endpoint (public)
+- `POST /api/ai-providers/{provider}/models` — List the chat models a pasted key can use, without saving anything (no tokens spent)
+- `GET /api/me/ai-credentials` — Your saved keys, shown only by their last four characters, with whether each still works
+- `POST /api/me/ai-credentials` — Save a key with the model for the conversation and, optionally, a stronger one for planning and scoring. Before saving, each model gets one tiny request (a few tokens) to prove the account has credit and the model can chat. Pasting a key for a provider you already saved replaces it
+- `PATCH /api/me/ai-credentials/{id}` — Change the models, or make this key the default
+- `POST /api/me/ai-credentials/{id}/check` — Check a saved key again; records whether it was rejected, ran out of credit or lost its model
+- `DELETE /api/me/ai-credentials/{id}` — Remove a key; another becomes the default
+
+The flow: paste a key, pick from its models, save. A key pasted with quotes, `Bearer` or a whole `.env` line is tidied, and a key pasted under the wrong provider is caught before any call. Key checks are limited to 20 per user per 10 minutes.
+
+Keys are encrypted at rest with `CREDENTIALS_ENCRYPTION_KEY` (required in production; comma-separate several keys to rotate) and are never returned by the API. Each key is visible only to its owner, enforced by row-level security. A custom base URL must resolve to a public address, so a key cannot be used to reach the server's own network; set `ALLOW_PRIVATE_AI_ENDPOINTS=true` only when self-hosting next to a local model server such as Ollama.
+
 **Health Checks**
 
 - `GET /health` — Basic health check
