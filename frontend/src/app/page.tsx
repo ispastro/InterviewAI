@@ -10,7 +10,6 @@ import {
   ListChecks,
   MessageSquareQuote,
   Minus,
-  ScrollText,
   UserCheck,
 } from 'lucide-react';
 
@@ -481,9 +480,6 @@ export default function LandingPage() {
           <div className="border-t border-brand-line">
             <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">
               <p>&copy; {new Date().getFullYear()} InterviewMe. All rights reserved.</p>
-              <p className="inline-flex items-center gap-1.5">
-                <ScrollText className="h-3.5 w-3.5" aria-hidden /> Every action audit-logged
-              </p>
             </Container>
           </div>
         </footer>

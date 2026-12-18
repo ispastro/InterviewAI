@@ -21,7 +21,7 @@ const reasons = [
   },
   {
     title: 'Private and compliant by design',
-    text: 'Each company’s data is isolated in the database, every action is audit-logged, and we never analyse faces, voices or emotions.',
+    text: 'Each company’s data is isolated in the database, changes to roles, candidates and team members are recorded, and we never analyse faces, voices or emotions.',
   },
 ];
 

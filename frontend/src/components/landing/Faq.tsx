@@ -15,7 +15,7 @@ const faqs = [
   },
   {
     q: 'How is our data kept separate from other companies?',
-    a: 'Every company’s data is isolated at the database level with row-level security, and every action inside your organization is written to an append-only audit log.',
+    a: 'Every company’s data is isolated at the database level with row-level security, and changes to roles, candidates and team members are recorded in an audit log your admins can review.',
   },
   {
     q: 'Can we adjust the questions and rubric?',
