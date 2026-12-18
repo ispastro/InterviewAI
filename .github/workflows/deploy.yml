@@ -1,7 +1,8 @@
 name: CI/CD
 
 # Branch model: feature branches -> dev -> main (release).
-# Tests run for dev and main; deploy jobs below run only on pushes to main.
+# Tests run for dev and main; the frontend deploy runs only on pushes to main.
+# The backend is not deployed from CI.
 on:
   push:
     branches: [main, dev]
@@ -109,33 +110,6 @@ jobs:
         cd frontend
         npm run build
 
-  deploy-backend:
-    name: Deploy Backend to Heroku
-    needs: [test-backend, test-frontend]
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Deploy to Heroku
-      uses: akhileshns/heroku-deploy@v3.12.14
-      with:
-        heroku_api_key: ${{ secrets.HEROKU_API_KEY }}
-        heroku_app_name: ${{ secrets.HEROKU_APP_NAME }}
-        heroku_email: ${{ secrets.HEROKU_EMAIL }}
-        appdir: "backend"
-        healthcheck: "https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com/health"
-        checkstring: "healthy"
-        delay: 5
-    
-    - name: Verify deployment
-      run: |
-        sleep 10
-        curl -f https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com/health || exit 1
-        echo "✅ Backend deployment successful"
-
   deploy-frontend:
     name: Deploy Frontend to Vercel
     needs: [test-backend, test-frontend]
@@ -158,23 +132,3 @@ jobs:
     - name: Verify deployment
       run: |
         echo "✅ Frontend deployment successful"
-
-  notify:
-    name: Notify Deployment Status
-    needs: [deploy-backend, deploy-frontend]
-    runs-on: ubuntu-latest
-    if: always() && github.ref == 'refs/heads/main'
-    
-    steps:
-    - name: Deployment Success
-      if: ${{ needs.deploy-backend.result == 'success' && needs.deploy-frontend.result == 'success' }}
-      run: |
-        echo "🎉 Deployment successful!"
-        echo "Backend: https://${{ secrets.HEROKU_APP_NAME }}.herokuapp.com"
-        echo "Frontend: https://interviewme-app.vercel.app"
-    
-    - name: Deployment Failed
-      if: ${{ needs.deploy-backend.result == 'failure' || needs.deploy-frontend.result == 'failure' }}
-      run: |
-        echo "❌ Deployment failed!"
-        exit 1
