@@ -38,7 +38,8 @@ export function QueryProvider({ children }: QueryProviderProps) {
   return (
     <QueryClientProvider client={queryClient}>
       {children}
-      {process.env.NODE_ENV === 'development' && (
+      {/* Opt-in: set NEXT_PUBLIC_QUERY_DEVTOOLS=true to show the floating devtools button. */}
+      {process.env.NODE_ENV === 'development' && process.env.NEXT_PUBLIC_QUERY_DEVTOOLS === 'true' && (
         <ReactQueryDevtools initialIsOpen={false} />
       )}
     </QueryClientProvider>
