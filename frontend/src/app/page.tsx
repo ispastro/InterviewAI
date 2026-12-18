@@ -5,21 +5,18 @@ import {
   BarChart3,
   Building2,
   Check,
-  CheckCircle2,
   ClipboardCheck,
   EyeOff,
-  FileSearch,
-  ListTree,
   ListChecks,
   MessageSquareQuote,
   Minus,
   ScrollText,
   UserCheck,
-  Users,
 } from 'lucide-react';
 
 import { DashboardMockup } from '@/components/landing/DashboardMockup';
 import { Faq } from '@/components/landing/Faq';
+import { HowItWorks } from '@/components/landing/HowItWorks';
 import { GitHubMark } from '@/components/landing/icons';
 import { InterviewCall } from '@/components/landing/InterviewCall';
 import { ScorecardMockup } from '@/components/landing/Mockups';
@@ -69,29 +66,6 @@ const insightPoints = [
     icon: BarChart3,
     title: 'Fair comparisons',
     text: 'Same role, same competencies, same scale: shortlists you can stand behind.',
-  },
-];
-
-const steps = [
-  {
-    icon: FileSearch,
-    title: 'Describe the role',
-    text: 'Paste the job description, the must-have skills and the culture values that matter to your team.',
-  },
-  {
-    icon: ListTree,
-    title: 'Get an interview plan',
-    text: 'Competencies, questions and scoring rubrics are generated for the role. Adjust anything before going live.',
-  },
-  {
-    icon: Users,
-    title: 'Invite candidates',
-    text: 'Send a link. Candidates take a conversational interview whenever it suits them, on any device.',
-  },
-  {
-    icon: CheckCircle2,
-    title: 'Review and decide',
-    text: 'Read scorecards with quotes, compare a shortlist, and clear the review queue for anything uncertain.',
   },
 ];
 
@@ -259,15 +233,13 @@ export default function LandingPage() {
                     highlight="to clear evidence"
                     description="After every interview your team gets a scorecard per competency, the quotes behind each score, and a clear recommendation, or a flag for human review when the AI isn't sure."
                   />
-                  <ul className="mt-9 space-y-6">
+                  <ul className="mt-9 divide-y divide-brand-line border-y border-brand-line">
                     {insightPoints.map(({ icon: Icon, title, text }) => (
-                      <li key={title} className="flex gap-4">
-                        <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-xl bg-brand-mist ring-1 ring-brand-line">
-                          <Icon className="h-5 w-5 text-brand-text" aria-hidden />
-                        </span>
+                      <li key={title} className="flex gap-4 py-5">
+                        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-text" aria-hidden />
                         <div>
                           <h3 className="text-base font-semibold text-brand-ink">{title}</h3>
-                          <p className="mt-0.5 text-[15px] leading-relaxed text-slate-600">{text}</p>
+                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{text}</p>
                         </div>
                       </li>
                     ))}
@@ -286,7 +258,6 @@ export default function LandingPage() {
               <Reveal>
                 <SectionHeading
                   id="how-title"
-                  align="center"
                   pill="How it works"
                   note="03"
                   title="Tailored to"
@@ -294,28 +265,9 @@ export default function LandingPage() {
                   description="No generic question banks. Every interview is planned around the role you're hiring for and the way your team works."
                 />
               </Reveal>
-              <ol className="relative mt-16 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
-                <span
-                  aria-hidden
-                  className="absolute left-[12%] right-[12%] top-[46px] hidden h-px bg-[repeating-linear-gradient(90deg,#9FDCD8_0_6px,transparent_6px_12px)] lg:block"
-                />
-                {steps.map(({ icon: Icon, title, text }, i) => (
-                  <Reveal key={title} delay={i * 0.06} className="relative">
-                    <li className="h-full rounded-2xl bg-white p-6 shadow-[0_18px_40px_-28px_rgba(11,26,30,0.4)] ring-1 ring-brand-line transition duration-300 hover:-translate-y-1 hover:shadow-[0_26px_50px_-28px_rgba(8,54,64,0.5)]">
-                      <div className="flex items-center justify-between">
-                        <span className="flex h-12 w-12 items-center justify-center rounded-xl bg-gradient-to-br from-brand to-brand-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-                          <Icon className="h-5 w-5 text-white" aria-hidden />
-                        </span>
-                        <span className="text-xs font-bold tabular-nums tracking-widest text-slate-400">
-                          STEP {String(i + 1).padStart(2, '0')}
-                        </span>
-                      </div>
-                      <h3 className="mt-6 text-[17px] font-semibold tracking-tight text-brand-ink">{title}</h3>
-                      <p className="mt-2 text-[15px] leading-relaxed text-slate-600">{text}</p>
-                    </li>
-                  </Reveal>
-                ))}
-              </ol>
+              <Reveal delay={0.1} className="mt-16">
+                <HowItWorks />
+              </Reveal>
             </Container>
           </section>
 

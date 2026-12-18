@@ -140,15 +140,14 @@ function FeatureNote({
   side: 'left' | 'right';
 }) {
   return (
-    <div className={`flex items-center ${side === 'left' ? 'md:flex-row' : 'md:flex-row-reverse'}`}>
-      <div className="flex-1 rounded-2xl bg-white p-5 shadow-[0_18px_40px_-24px_rgba(11,26,30,0.35)] ring-1 ring-brand-line md:max-w-[250px]">
-        <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-brand-mist">
+    <div className={`flex items-center ${side === 'left' ? 'md:justify-end md:pr-12' : 'md:pl-12'}`}>
+      <div className={`flex-1 md:max-w-[240px] ${side === 'right' ? 'md:text-left' : 'md:text-right'}`}>
+        <h3 className={`flex items-center gap-2 text-[15px] font-semibold text-brand-ink ${side === 'left' ? 'md:justify-end' : ''}`}>
           <Icon className="h-4 w-4 text-brand-text" aria-hidden />
-        </span>
-        <h3 className="mt-3.5 text-[15px] font-semibold text-brand-ink">{title}</h3>
-        <p className="mt-1 text-sm leading-relaxed text-slate-600">{text}</p>
+          {title}
+        </h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{text}</p>
       </div>
-      <span aria-hidden className="hidden h-px w-14 bg-[repeating-linear-gradient(90deg,#9FDCD8_0_6px,transparent_6px_12px)] md:block lg:w-20" />
     </div>
   );
 }
