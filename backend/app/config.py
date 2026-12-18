@@ -16,6 +16,16 @@ class Settings(BaseSettings):
     GROQ_MAX_TOKENS: int = 2048
     GROQ_TEMPERATURE: float = 0.7
 
+    # Users bring their own AI keys. They are encrypted at rest with these
+    # Fernet keys (comma-separated: the first encrypts, all of them decrypt,
+    # so a new key can be put in front and the old one retired later).
+    # Generate one with:
+    #   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+    CREDENTIALS_ENCRYPTION_KEY: str = ""
+    # A user-supplied base URL may only point at the public internet unless
+    # this is on (for self-hosting next to a local model server such as Ollama).
+    ALLOW_PRIVATE_AI_ENDPOINTS: bool = False
+
     # Upstash Redis (caching, sessions, rate limiting)
     UPSTASH_REDIS_REST_URL: str = ""
     UPSTASH_REDIS_REST_TOKEN: str = ""
@@ -77,6 +87,12 @@ def validate_configuration():
 
     if not settings.GROQ_API_KEY or settings.GROQ_API_KEY == "":
         raise ValueError("GROQ_API_KEY is required for AI functionality")
+
+    if settings.CREDENTIALS_ENCRYPTION_KEY:
+        from app.core.crypto import load_fernet
+        load_fernet(settings.CREDENTIALS_ENCRYPTION_KEY)  # raises on a malformed key
+    elif settings.is_production:
+        raise ValueError("CREDENTIALS_ENCRYPTION_KEY is required in production")
 
     for origin in settings.CORS_ORIGINS:
         if not origin.startswith(("http://", "https://")):

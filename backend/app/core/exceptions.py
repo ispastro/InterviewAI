@@ -40,7 +40,11 @@ def get_http_status_code(exception: AppError) -> int:
         DatabaseError: 500,
         ConfigurationError: 500,
     }
-    return status_map.get(type(exception), 500)
+    # Walk the class hierarchy so a subclass gets its parent's status.
+    for cls in type(exception).__mro__:
+        if cls in status_map:
+            return status_map[cls]
+    return 500
 
 
 def get_error_code(exception: AppError) -> str:

@@ -313,6 +313,17 @@ NEXT_PUBLIC_WS_URL=your_backend_websocket_url
 
 Every stored plan is validated: each question assesses a competency in the plan, each competency cites a requirement or value the company stated, rubrics have four behaviour-anchored levels, and questions about protected characteristics (age, family, religion, origin, health and similar) are rejected.
 
+**Bring your own AI key**
+
+- `GET /api/ai-providers` — Providers a key can be added for: OpenAI, Anthropic, Groq, Google Gemini, OpenRouter, or any OpenAI-compatible endpoint (public)
+- `GET /api/me/ai-credentials` — Your saved keys, shown only by their last four characters
+- `POST /api/me/ai-credentials` — Check a key with the provider (no tokens spent), then save it encrypted; returns the models it can use. Pasting a key for a provider you already saved replaces it
+- `PATCH /api/me/ai-credentials/{id}` — Change the model, or make this key the default
+- `POST /api/me/ai-credentials/{id}/check` — Check a saved key again
+- `DELETE /api/me/ai-credentials/{id}` — Remove a key; another becomes the default
+
+Keys are encrypted at rest with `CREDENTIALS_ENCRYPTION_KEY` (required in production; comma-separate several keys to rotate) and are never returned by the API. Each key is visible only to its owner, enforced by row-level security. A custom base URL must resolve to a public address, so a key cannot be used to reach the server's own network; set `ALLOW_PRIVATE_AI_ENDPOINTS=true` only when self-hosting next to a local model server such as Ollama.
+
 **Health Checks**
 
 - `GET /health` — Basic health check
