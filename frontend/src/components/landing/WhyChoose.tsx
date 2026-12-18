@@ -2,8 +2,9 @@
 
 import { useRef, useState, type KeyboardEvent, type ReactNode } from 'react';
 import { AnimatePresence, motion } from 'framer-motion';
-import { ArrowRight, Bot, Building2, EyeOff, ListChecks, ScrollText, UserCheck } from 'lucide-react';
+import { ArrowRight, Building2, EyeOff, ListChecks, ScrollText, UserCheck } from 'lucide-react';
 import { focusRing } from './ui';
+import { BrandMark } from './icons';
 
 const reasons = [
   {
@@ -257,9 +258,7 @@ const panels: ReactNode[] = [
 function AiBubble({ children }: { children: ReactNode }) {
   return (
     <div className="flex items-start gap-2">
-      <span className="mt-1 flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-brand">
-        <Bot className="h-3.5 w-3.5 text-white" aria-hidden />
-      </span>
+      <BrandMark className="mt-1 h-6 w-6 shrink-0" />
       <p className="max-w-[85%] rounded-2xl rounded-tl-md bg-brand-deep px-4 py-2.5 text-[13.5px] leading-relaxed text-white">
         {children}
       </p>

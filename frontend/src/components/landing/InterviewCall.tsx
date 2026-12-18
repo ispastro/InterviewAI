@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Captions, Mic, PhoneOff, Sparkles, Target } from 'lucide-react';
+import { Captions, MessagesSquare, Mic, PhoneOff, Target } from 'lucide-react';
 
 const exchanges = [
   {
@@ -36,7 +36,7 @@ export function InterviewCall() {
   return (
     <div className="relative mx-auto grid max-w-5xl items-center gap-6 md:grid-cols-[1fr_auto_1fr] md:gap-0">
       <FeatureNote
-        icon={Sparkles}
+        icon={MessagesSquare}
         title="Adapts to every answer"
         text="Follow-ups build on what the candidate actually said, not a fixed script."
         side="left"
@@ -134,7 +134,7 @@ function FeatureNote({
   text,
   side,
 }: {
-  icon: typeof Sparkles;
+  icon: typeof MessagesSquare;
   title: string;
   text: string;
   side: 'left' | 'right';

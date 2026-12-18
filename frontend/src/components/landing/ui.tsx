@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { ArrowUpRight, Play } from 'lucide-react';
 import type { ComponentType, ReactNode } from 'react';
+import { BrandMark } from './icons';
 
 const focusRing =
   'focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand focus-visible:ring-offset-2';
@@ -147,10 +148,7 @@ export function SectionHeading({
 export function Logo({ light = false }: { light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <span className="relative flex h-8 w-8 items-center justify-center overflow-hidden rounded-[10px] bg-gradient-to-br from-brand to-brand-deep shadow-[inset_0_1px_0_rgba(255,255,255,0.25)]">
-        <span className="h-3.5 w-3.5 rounded-full border-[3px] border-white" />
-        <span className="absolute bottom-1.5 right-1.5 h-1.5 w-1.5 rounded-full bg-brand-bright" />
-      </span>
+      <BrandMark className="h-8 w-8 drop-shadow-[0_2px_6px_rgba(14,79,92,0.25)]" />
       <span className={`text-[17px] font-bold tracking-tight ${light ? 'text-white' : 'text-brand-ink'}`}>
         Interview<span className={light ? 'text-brand-bright' : 'text-brand-text'}>Me</span>
       </span>

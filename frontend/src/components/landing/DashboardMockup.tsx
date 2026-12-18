@@ -4,11 +4,11 @@ import {
   FileText,
   LayoutDashboard,
   Lock,
+  Radio,
   Plus,
   ScrollText,
   Search,
   Settings,
-  Sparkles,
   Users,
 } from 'lucide-react';
 import { Logo } from './ui';
@@ -139,7 +139,7 @@ export function DashboardMockup() {
             <div className="mt-3.5 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-gradient-to-r from-brand-deep to-[#0F6470] px-4 py-3">
               <div className="flex items-center gap-3">
                 <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10">
-                  <Sparkles className="h-4 w-4 text-brand-bright" />
+                  <Radio className="h-4 w-4 text-brand-bright" />
                 </span>
                 <div>
                   <p className="text-[12px] font-semibold text-white">Senior Backend Engineer is live</p>

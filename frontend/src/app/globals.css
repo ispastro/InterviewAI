@@ -94,6 +94,10 @@ h6 {
 }
 
 /* The marketing pages use one sans-serif family throughout. */
+.landing svg.lucide {
+  stroke-width: 1.75;
+}
+
 .landing h1,
 .landing h2,
 .landing h3 {

@@ -9,17 +9,18 @@ import {
   ClipboardCheck,
   EyeOff,
   FileSearch,
+  ListTree,
   ListChecks,
   MessageSquareQuote,
   Minus,
   ScrollText,
   UserCheck,
   Users,
-  Wand2,
 } from 'lucide-react';
 
 import { DashboardMockup } from '@/components/landing/DashboardMockup';
 import { Faq } from '@/components/landing/Faq';
+import { GitHubMark } from '@/components/landing/icons';
 import { InterviewCall } from '@/components/landing/InterviewCall';
 import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
@@ -78,7 +79,7 @@ const steps = [
     text: 'Paste the job description, the must-have skills and the culture values that matter to your team.',
   },
   {
-    icon: Wand2,
+    icon: ListTree,
     title: 'Get an interview plan',
     text: 'Competencies, questions and scoring rubrics are generated for the role. Adjust anything before going live.',
   },
@@ -490,7 +491,10 @@ export default function LandingPage() {
                         {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
                         className={`rounded text-sm text-slate-600 transition hover:text-brand-deep ${focusRing}`}
                       >
-                        {label}
+                        <span className="inline-flex items-center gap-1.5">
+                          {label === 'GitHub' && <GitHubMark className="h-3.5 w-3.5" />}
+                          {label}
+                        </span>
                       </a>
                     </li>
                   ))}
