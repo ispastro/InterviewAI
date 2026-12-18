@@ -18,7 +18,7 @@ import { DashboardMockup } from '@/components/landing/DashboardMockup';
 import { Faq } from '@/components/landing/Faq';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { GitHubMark } from '@/components/landing/icons';
-import { InterviewCall } from '@/components/landing/InterviewCall';
+import { PlatformBento } from '@/components/landing/PlatformBento';
 import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
 import { Reveal, TiltIn } from '@/components/landing/Reveal';
@@ -81,8 +81,8 @@ const comparison = [
 function Cell({ value }: { value: boolean | string }) {
   if (typeof value === 'string') return <span className="text-sm font-medium text-slate-500">{value}</span>;
   return value ? (
-    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand-mist">
-      <Check className="h-4 w-4 text-brand-text" aria-label="Yes" />
+    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand">
+      <Check className="h-4 w-4 text-white" strokeWidth={2.5} aria-label="Yes" />
     </span>
   ) : (
     <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100">
@@ -213,7 +213,7 @@ export default function LandingPage() {
           {/* Conversational interviews */}
           <section aria-labelledby="platform-title" className="py-24 sm:py-32">
             <Container>
-              <Reveal className="flex flex-wrap items-end justify-between gap-6">
+              <Reveal>
                 <SectionHeading
                   id="platform-title"
                   pill="Platform"
@@ -222,10 +222,9 @@ export default function LandingPage() {
                   rest="interviews for every candidate"
                   description="The AI interviewer listens, adapts and follows up on what each candidate says, like your best interviewer on their best day."
                 />
-                <PrimaryButton href="/register">See the platform</PrimaryButton>
               </Reveal>
-              <Reveal delay={0.1} className="mt-16 sm:mt-20">
-                <InterviewCall />
+              <Reveal delay={0.1} className="mt-14">
+                <PlatformBento />
               </Reveal>
             </Container>
           </section>
@@ -303,10 +302,10 @@ export default function LandingPage() {
                         <th scope="col" className="px-5 py-4 font-semibold text-slate-500">
                           <span className="sr-only">Capability</span>
                         </th>
-                        <th scope="col" className="w-28 px-3 py-4 text-center font-semibold text-slate-500">
+                        <th scope="col" className="w-32 whitespace-nowrap px-3 py-4 text-center font-semibold text-slate-500">
                           Phone screen
                         </th>
-                        <th scope="col" className="w-32 bg-brand-mist/60 px-3 py-4 text-center font-bold text-brand-deep">
+                        <th scope="col" className="w-36 whitespace-nowrap bg-brand-deep px-3 py-4 text-center font-bold text-white">
                           InterviewMe
                         </th>
                       </tr>
@@ -394,7 +393,15 @@ export default function LandingPage() {
                       hours to your team&rsquo;s week.
                     </p>
                     <div className="mt-9 flex flex-wrap justify-center gap-3">
-                      <PrimaryButton href="/register">Create your first role</PrimaryButton>
+                      <Link
+                        href="/register"
+                        className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
+                      >
+                        Create your first role
+                        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-deep">
+                          <ArrowRight className="h-4 w-4 text-white transition duration-200 group-hover:translate-x-0.5" />
+                        </span>
+                      </Link>
                       <Link
                         href="/login"
                         className={`inline-flex min-h-[44px] items-center rounded-xl border border-white/20 px-5 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 ${focusRing} focus-visible:ring-offset-brand-deep`}
@@ -463,6 +470,11 @@ export default function LandingPage() {
                 </ul>
               </nav>
             ))}
+          </Container>
+          <Container className="pointer-events-none select-none overflow-hidden">
+            <p aria-hidden className="translate-y-[18%] bg-gradient-to-b from-brand-deep/[0.13] to-brand-deep/0 bg-clip-text text-center text-[17vw] font-extrabold leading-[0.8] tracking-[-0.06em] text-transparent lg:text-[188px]">
+              InterviewMe
+            </p>
           </Container>
           <div className="border-t border-brand-line">
             <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">

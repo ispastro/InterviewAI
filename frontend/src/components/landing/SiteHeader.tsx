@@ -16,6 +16,24 @@ const links = [
 export function SiteHeader() {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
+  const [active, setActive] = useState<string | null>(null);
+
+  // Highlight the section the reader is in.
+  useEffect(() => {
+    const sections = links
+      .map((l) => document.querySelector<HTMLElement>(l.href))
+      .filter((el): el is HTMLElement => el !== null);
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (entry.isIntersecting) setActive('#' + entry.target.id);
+        }
+      },
+      { rootMargin: '-45% 0px -50% 0px' },
+    );
+    sections.forEach((el) => observer.observe(el));
+    return () => observer.disconnect();
+  }, []);
 
   useEffect(() => {
     const onScroll = () => setScrolled(window.scrollY > 8);
@@ -49,7 +67,10 @@ export function SiteHeader() {
             <a
               key={link.href}
               href={link.href}
-              className={`rounded-lg px-3.5 py-2 text-sm font-medium text-slate-600 transition duration-200 hover:bg-brand-mist/70 hover:text-brand-deep ${focusRing}`}
+              aria-current={active === link.href ? 'location' : undefined}
+              className={`rounded-lg px-3.5 py-2 text-sm font-medium transition duration-200 hover:bg-brand-mist/70 hover:text-brand-deep ${
+                active === link.href ? 'bg-brand-mist text-brand-deep' : 'text-slate-600'
+              } ${focusRing}`}
             >
               {link.label}
             </a>

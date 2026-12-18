@@ -134,7 +134,7 @@ export function SectionHeading({
       <Eyebrow index={note}>{pill}</Eyebrow>
       <h2
         id={id}
-        className="mt-5 text-[2.1rem] font-bold leading-[1.05] tracking-[-0.035em] text-brand-ink sm:text-5xl"
+        className="mt-5 text-[2.1rem] font-bold leading-[1.05] tracking-[-0.035em] text-brand-ink [text-wrap:balance] sm:text-5xl"
       >
         {title && <>{title} </>}
         <GradientText>{highlight}</GradientText>
