@@ -1,7 +1,8 @@
 name: CI/CD
 
 # Branch model: feature branches -> dev -> main (release).
-# Tests run for dev and main; the frontend deploy runs only on pushes to main.
+# Tests run for dev and main. The frontend is deployed by Vercel's Git integration
+# (production from main, a preview for each pull request).
 # The backend is not deployed from CI.
 on:
   push:
@@ -103,32 +104,6 @@ jobs:
         npm ci
     
     - name: Build frontend
-      env:
-        NEXT_PUBLIC_API_URL: https://interviewme-api-prod.herokuapp.com
-        NEXT_PUBLIC_WS_URL: wss://interviewme-api-prod.herokuapp.com
       run: |
         cd frontend
         npm run build
-
-  deploy-frontend:
-    name: Deploy Frontend to Vercel
-    needs: [test-backend, test-frontend]
-    runs-on: ubuntu-latest
-    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
-    
-    steps:
-    - name: Checkout code
-      uses: actions/checkout@v4
-    
-    - name: Deploy to Vercel
-      uses: amondnet/vercel-action@v20
-      with:
-        vercel-token: ${{ secrets.VERCEL_TOKEN }}
-        vercel-org-id: ${{ secrets.VERCEL_ORG_ID }}
-        vercel-project-id: ${{ secrets.VERCEL_PROJECT_ID }}
-        working-directory: ./frontend
-        vercel-args: '--prod'
-    
-    - name: Verify deployment
-      run: |
-        echo "✅ Frontend deployment successful"
