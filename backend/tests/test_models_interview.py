@@ -1,7 +1,5 @@
-"""
-🔥 BATTLE TEST: Interview Model
+"""Tests for the Interview model.
 Tests every single field, relationship, method, and edge case.
-No mercy - if it can break, we'll find it!
 """
 
 import pytest
@@ -405,7 +403,7 @@ async def test_skill_gap_with_empty_data(db_session, test_user):
 
 if __name__ == "__main__":
     print("\n" + "="*60)
-    print("🔥 BATTLE TESTING: INTERVIEW MODEL")
+    print("INTERVIEW MODEL TESTS")
     print("="*60 + "\n")
     
     pytest.main([__file__, "-v", "-s"])

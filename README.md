@@ -156,23 +156,25 @@ npm run dev
 ```bash
 cd backend
 
-# Run all tests
+# Install development dependencies
+pip install -r requirements-dev.txt
+
+# Run the test suite
 python -m pytest
 
-# Run specific test phases
-python test_phase1.py  # Foundation tests
-python test_phase2.py  # AI processing tests
-python test_phase3.py  # WebSocket tests
-
-# Run production validation
-python production_validation.py
+# End-to-end check against a running environment (calls the live AI API)
+python scripts/production_validation.py
 ```
 
-**Test Coverage**: 18 comprehensive tests across 3 phases
-
-- Phase 1: Configuration, Database, Auth (6/6 passing)
-- Phase 2: AI Processing, CV/JD Analysis (6/6 passing)
-- Phase 3: WebSocket, Real-time Engine (6/6 passing)
+| Test module | Covers |
+|---|---|
+| `tests/test_models_interview.py` | Interview model fields, constraints and relationships |
+| `tests/test_models_turn.py` | Turn creation, fields and relationships |
+| `tests/test_models_turn_scoring.py` | Turn score calculation and malformed AI output |
+| `tests/test_integration_interview_flow.py` | Interview lifecycle across models |
+| `tests/test_prompt_compression.py` | Prompt compression |
+| `tests/test_auth.py` | JWT validation and deactivated accounts |
+| `tests/test_evaluation_fallbacks.py` | No fabricated scores when the AI is unavailable |
 
 ### Frontend Tests
 
