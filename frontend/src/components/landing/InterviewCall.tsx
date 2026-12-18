@@ -35,7 +35,7 @@ export function InterviewCall() {
 
   return (
     <>
-      <div className="relative mx-auto" role="img" aria-label="A live AI interview asking a candidate follow-up questions.">
+      <div className="relative mx-auto" role="img" aria-label="A live AI interview asking you follow-up questions.">
         <div aria-hidden className="absolute -inset-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(61,214,208,0.45),transparent)] blur-xl" />
         <div
           aria-hidden
@@ -82,7 +82,7 @@ export function InterviewCall() {
 
             <div className="mx-3 rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10">
               <div className="flex items-center justify-between text-[10px] font-medium text-white/60">
-                <span>Candidate · speaking</span>
+                <span>You · speaking</span>
                 <Captions className="h-3 w-3" />
               </div>
               <div className="mt-2 flex h-7 items-center gap-[3px]">

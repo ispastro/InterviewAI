@@ -1,22 +1,15 @@
 import Link from 'next/link';
 import { Manrope } from 'next/font/google';
-import {
-  ArrowRight,
-  BarChart3,
-  ClipboardCheck,
-  MessageSquareQuote,
-} from 'lucide-react';
+import { ArrowRight } from 'lucide-react';
 
-import { DashboardMockup } from '@/components/landing/DashboardMockup';
 import { Faq } from '@/components/landing/Faq';
 import { HowItWorks } from '@/components/landing/HowItWorks';
 import { GitHubMark } from '@/components/landing/icons';
-import { PlatformBento } from '@/components/landing/PlatformBento';
+import { InterviewCall } from '@/components/landing/InterviewCall';
 import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
 import { Reveal, TiltIn } from '@/components/landing/Reveal';
 import { SiteHeader } from '@/components/landing/SiteHeader';
-import { WhyChoose } from '@/components/landing/WhyChoose';
 import {
   Container,
   GradientText,
@@ -30,30 +23,7 @@ import {
 
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
 
-const guarantees = [
-  { value: '1', unit: 'rubric', text: 'per role, the same for everyone' },
-  { value: '100%', unit: 'of scores', text: 'quote the candidate’s own words' },
-  { value: '0', unit: 'biometrics', text: 'no face or emotion analysis' },
-  { value: '24/7', unit: 'availability', text: 'interview whenever suits them' },
-];
-
-const insightPoints = [
-  {
-    icon: ClipboardCheck,
-    title: 'Rubric scoring',
-    text: 'Behaviour-anchored, per competency.',
-  },
-  {
-    icon: MessageSquareQuote,
-    title: 'Evidence for every score',
-    text: 'Every score quotes the candidate.',
-  },
-  {
-    icon: BarChart3,
-    title: 'Fair comparisons',
-    text: 'Same role, same scale.',
-  },
-];
+const GITHUB_URL = 'https://github.com/ispastro/InterviewAI';
 
 export default function LandingPage() {
   return (
@@ -85,43 +55,39 @@ export default function LandingPage() {
         <main id="main">
           {/* Hero */}
           <section aria-labelledby="hero-title" className="relative">
-            <Container className="pb-20 pt-16 text-center sm:pt-28">
+            <Container className="pb-16 pt-16 text-center sm:pt-28">
               <Reveal>
-                <a
-                  href="#how-it-works"
-                  className={`group inline-flex items-center gap-2 rounded-full border border-brand-line bg-white/80 py-1 pl-1 pr-3 text-[13px] text-slate-600 backdrop-blur transition hover:border-brand/40 ${focusRing}`}
-                >
+                <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white/80 py-1 pl-1 pr-3 text-[13px] text-slate-600 backdrop-blur">
                   <span className="rounded-full bg-brand-ink px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-white">
                     Beta
                   </span>
-                  AI interview plans for every role
-                  <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden />
-                </a>
+                  Bring your own AI key
+                </span>
               </Reveal>
               <Reveal delay={0.05}>
                 <h1
                   id="hero-title"
                   className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-brand-ink sm:text-7xl lg:text-[5.5rem]"
                 >
-                  Interview everyone.
+                  Practise for the job
                   <br />
-                  <GradientText>Hire on evidence.</GradientText>
+                  <GradientText>you actually want.</GradientText>
                 </h1>
               </Reveal>
               <Reveal delay={0.1}>
                 <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500 [text-wrap:balance] sm:text-xl">
-                  Structured AI interviews tailored to each role, with the evidence behind every score.
+                  Paste any job description. Your AI interviewer is ready in seconds.
                 </p>
               </Reveal>
               <Reveal delay={0.15}>
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                  <PrimaryButton href="/register">Start for free</PrimaryButton>
-                  <SecondaryButton href="#platform">See it in action</SecondaryButton>
+                  <PrimaryButton href="/register">Get early access</PrimaryButton>
+                  <SecondaryButton href="#how-it-works">See how it works</SecondaryButton>
                 </div>
               </Reveal>
             </Container>
 
-            {/* Product showcase: dashboard floating on a white-to-teal band with fine diagonal lines */}
+            {/* The interviewer, on a white-to-teal band with fine diagonal lines */}
             <div className="relative overflow-hidden">
               <div aria-hidden className="pointer-events-none absolute inset-0">
                 <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0)_28%,#CFF2EF_52%,#6FD3CC_74%,#21A79F_92%,#138A84_100%)]" />
@@ -132,81 +98,39 @@ export default function LandingPage() {
                       'repeating-linear-gradient(118deg, rgba(255,255,255,0.55) 0 1px, transparent 1px 13px)',
                   }}
                 />
-                <div className="absolute -left-[10%] bottom-[-30%] h-[70%] w-[60%] rotate-[-12deg] rounded-[100%] bg-white/25 blur-3xl" />
-                <div className="absolute -right-[5%] bottom-[-20%] h-[60%] w-[45%] rounded-[100%] bg-[#0E4F5C]/30 blur-3xl" />
               </div>
-              <Container className="relative pb-24 sm:pb-32">
+              <Container className="relative flex justify-center pb-24 pt-6 sm:pb-32">
                 <TiltIn>
-                  <div className="mx-auto max-w-5xl">
-                    <DashboardMockup />
-                  </div>
+                  <InterviewCall />
                 </TiltIn>
               </Container>
             </div>
           </section>
 
-          {/* Guarantees */}
-          <section aria-label="Product guarantees" className="pb-8 pt-14 sm:pt-20">
-            <Container>
-              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-brand-line ring-1 ring-brand-line lg:grid-cols-4">
-                {guarantees.map((g, i) => (
-                  <Reveal key={g.unit} delay={i * 0.05} className="bg-white p-5 sm:p-6">
-                    <dt className="text-sm font-medium text-slate-500">
-                      <span className="block text-4xl font-extrabold tracking-tight tabular-nums text-brand-ink">
-                        <GradientText>{g.value}</GradientText>
-                      </span>
-                      <span className="mt-2 block font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{g.unit}</span>
-                    </dt>
-                    <dd className="mt-1 text-sm leading-relaxed text-slate-600">{g.text}</dd>
-                  </Reveal>
-                ))}
-              </dl>
-            </Container>
-          </section>
-
-          {/* Conversational interviews */}
-          <section id="platform" aria-labelledby="platform-title" className="scroll-mt-16 py-16 sm:py-28">
+          {/* How it works */}
+          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container>
               <Reveal>
-                <SectionHeading
-                  id="platform-title"
-                  pill="Platform"
-                  note="01"
-                  highlight="Human-like"
-                  rest="interviews for every candidate"
-                  description="It listens, adapts and follows up, like your best interviewer."
-                />
+                <SectionHeading id="how-title" pill="How it works" title="Ready in" highlight="three steps" />
               </Reveal>
               <Reveal delay={0.1} className="mt-14">
-                <PlatformBento />
+                <HowItWorks />
               </Reveal>
             </Container>
           </section>
 
-          {/* Insights */}
-          <section aria-labelledby="insights-title" className="pb-16 sm:pb-28">
+          {/* Feedback */}
+          <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-16 sm:py-28">
             <Container>
               <div className="grid items-center gap-16 lg:grid-cols-2">
                 <Reveal>
                   <SectionHeading
-                    id="insights-title"
-                    pill="Hiring intelligence"
-                    note="02"
-                    title="From conversation"
-                    highlight="to clear evidence"
-                    description="A scorecard per competency, with the quotes behind each score. Unsure cases go to a person."
+                    id="feedback-title"
+                    pill="Feedback"
+                    title="Know exactly"
+                    highlight="what to work on"
+                    description="Every skill the job asks for gets a score, backed by what you actually said."
                   />
-                  <ul className="mt-9 divide-y divide-brand-line border-y border-brand-line">
-                    {insightPoints.map(({ icon: Icon, title, text }) => (
-                      <li key={title} className="flex gap-4 py-5">
-                        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-text" aria-hidden />
-                        <div>
-                          <h3 className="text-base font-semibold text-brand-ink">{title}</h3>
-                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500 [text-wrap:pretty]">{text}</p>
-                        </div>
-                      </li>
-                    ))}
-                  </ul>
                 </Reveal>
                 <Reveal delay={0.1}>
                   <ScorecardMockup />
@@ -215,55 +139,11 @@ export default function LandingPage() {
             </Container>
           </section>
 
-          {/* How it works */}
-          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-16 sm:py-28">
-            <Container>
-              <Reveal>
-                <SectionHeading
-                  id="how-title"
-                  pill="How it works"
-                  note="03"
-                  title="Tailored to"
-                  highlight="your job and culture"
-                  description="Planned around your role and how your team works."
-                />
-              </Reveal>
-              <Reveal delay={0.1} className="mt-16">
-                <HowItWorks />
-              </Reveal>
-            </Container>
-          </section>
-
-          {/* Why organizations choose us */}
-          <section id="why" aria-labelledby="why-title" className="scroll-mt-16 py-16 sm:py-28">
-            <Container>
-              <Reveal>
-                <SectionHeading
-                  id="why-title"
-                  pill="For hiring teams"
-                  note="04"
-                  title="Why organizations choose"
-                  highlight="InterviewMe"
-                />
-              </Reveal>
-              <Reveal delay={0.1} className="mt-12">
-                <WhyChoose />
-              </Reveal>
-            </Container>
-          </section>
-
           {/* FAQ */}
           <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
               <Reveal>
-                <SectionHeading
-                  id="faq-title"
-                  pill="FAQ"
-                  note="05"
-                  title="Questions hiring teams"
-                  highlight="ask us"
-                  description="Fairness, privacy and control, answered."
-                />
+                <SectionHeading id="faq-title" pill="FAQ" title="Good" highlight="questions" />
               </Reveal>
               <Reveal delay={0.1}>
                 <Faq />
@@ -287,29 +167,29 @@ export default function LandingPage() {
                     }}
                   />
                   <div className="relative">
-                    <div className="flex justify-center"><Eyebrow light>Free while in beta</Eyebrow></div>
+                    <div className="flex justify-center"><Eyebrow light>Free · Open source</Eyebrow></div>
                     <h2 id="cta-title" className="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[2.75rem] sm:leading-[1.1]">
-                      Your next great hire is one conversation away
+                      Walk into your next interview prepared
                     </h2>
-                    <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/75">
-                      Set up a role, invite candidates, review the evidence.
-                    </p>
                     <div className="mt-9 flex flex-wrap justify-center gap-3">
                       <Link
                         href="/register"
                         className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
                       >
-                        Create your first role
+                        Get early access
                         <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-deep">
                           <ArrowRight className="h-4 w-4 text-white transition duration-200 group-hover:translate-x-0.5" />
                         </span>
                       </Link>
-                      <Link
-                        href="/login"
-                        className={`inline-flex min-h-[44px] items-center rounded-xl border border-white/20 px-5 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 ${focusRing} focus-visible:ring-offset-brand-deep`}
+                      <a
+                        href={GITHUB_URL}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/20 px-5 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 ${focusRing} focus-visible:ring-offset-brand-deep`}
                       >
-                        Log in
-                      </Link>
+                        <GitHubMark className="h-4 w-4" />
+                        Star on GitHub
+                      </a>
                     </div>
                   </div>
                 </div>
@@ -326,8 +206,8 @@ export default function LandingPage() {
             <nav aria-label="Footer">
               <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-slate-600">
                 {[
-                  ['Platform', '#platform'],
                   ['How it works', '#how-it-works'],
+                  ['Feedback', '#feedback'],
                   ['FAQ', '#faq'],
                 ].map(([label, href]) => (
                   <li key={label}>
@@ -338,7 +218,7 @@ export default function LandingPage() {
                 ))}
                 <li>
                   <a
-                    href="https://github.com/ispastro/InterviewAI"
+                    href={GITHUB_URL}
                     target="_blank"
                     rel="noopener noreferrer"
                     aria-label="InterviewMe on GitHub"
@@ -357,7 +237,7 @@ export default function LandingPage() {
           </Container>
           <div className="border-t border-brand-line">
             <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">
-              <p>&copy; {new Date().getFullYear()} InterviewMe. All rights reserved.</p>
+              <p>&copy; {new Date().getFullYear()} InterviewMe</p>
             </Container>
           </div>
         </footer>

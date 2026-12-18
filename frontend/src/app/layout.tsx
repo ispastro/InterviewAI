@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "InterviewMe | AI-Powered Mock Interviews",
-  description: "Practice your interview skills with our AI-powered mock interview simulator. Get real-time feedback, improve your communication, and land your dream job.",
+  description: "Paste any job description, bring your own AI key, and practise with an interviewer built for that job.",
   keywords: [
     "interview practice", 
     "mock interview", 

@@ -2,27 +2,19 @@ import { focusRing } from './ui';
 
 const faqs = [
   {
-    q: 'Do candidates know they are talking to an AI?',
-    a: 'Yes. The interviewer introduces itself as AI before it starts.',
+    q: 'Is my API key safe?',
+    a: 'It is encrypted before it is stored, never shown again, and only used for your own interviews. You can delete it at any time.',
   },
   {
-    q: 'Does the AI make the hiring decision?',
-    a: 'No. It recommends with evidence. People decide, and unsure cases go to review.',
+    q: 'Which AI providers work?',
+    a: 'OpenAI, Anthropic, Groq, Google Gemini, OpenRouter, or any OpenAI-compatible endpoint.',
   },
   {
-    q: 'Do you analyse faces, voice tone or emotions?',
-    a: 'No. We score what candidates say, never faces, voices or emotions.',
+    q: 'What does it cost?',
+    a: 'InterviewMe is free. Your provider bills you for what you use, and Groq and Gemini have free tiers.',
   },
   {
-    q: 'How is our data kept separate from other companies?',
-    a: 'Each company’s data is isolated in the database, and changes are recorded in an audit log.',
-  },
-  {
-    q: 'Can we adjust the questions and rubric?',
-    a: 'Yes. Review and edit the plan before you invite anyone.',
-  },
-  {
-    q: 'Is InterviewMe open source?',
+    q: 'Is it open source?',
     a: 'Yes. The code is public on GitHub.',
   },
 ];
