@@ -2,11 +2,18 @@
 
 Plain HTTP on purpose: the protocol is small, and one client then serves
 OpenAI, Groq, Gemini, OpenRouter and any self-hosted server alike.
+
+Retries are short and bounded because a person is waiting mid-interview:
+throttling and server errors are retried twice, honouring Retry-After up to a
+few seconds; an exhausted quota is never retried. A stream is only retried
+before its first byte, so no reply text is ever sent twice.
 """
 
+import asyncio
 import json
+import random
 from contextlib import asynccontextmanager
-from typing import Any, AsyncIterator, Optional, Sequence
+from typing import Any, AsyncIterator, Awaitable, Callable, Optional, Sequence
 
 import httpx
 
@@ -14,17 +21,32 @@ from app.core.exceptions import ValidationError
 from app.core.url_guard import ensure_public_url
 from app.modules.ai_providers.base import (
     ChatMessage,
+    ChatResult,
+    FinishReason,
     ModelOption,
     ProviderAuthError,
+    ProviderContextTooLarge,
+    ProviderListingUnavailable,
     ProviderModelError,
+    ProviderPermissionError,
+    ProviderQuotaExceeded,
     ProviderRateLimited,
     ProviderRefusal,
     ProviderUnavailable,
+    StreamEvent,
+    Usage,
+    is_chat_model,
+    looks_like_context,
+    looks_like_quota,
+    normalize_messages,
     scrub,
 )
 from app.modules.ai_providers.registry import ProviderSpec
 
 DEFAULT_TIMEOUT = httpx.Timeout(60.0, connect=10.0)
+MAX_ATTEMPTS = 3
+MAX_RETRY_WAIT_SECONDS = 8.0
+RETRY_STATUSES = {429, 500, 502, 503, 504, 529}
 
 
 class OpenAICompatibleProvider:
@@ -38,6 +60,7 @@ class OpenAICompatibleProvider:
         allow_private: bool = False,
         transport: Optional[httpx.AsyncBaseTransport] = None,
         timeout: httpx.Timeout = DEFAULT_TIMEOUT,
+        sleep: Callable[[float], Awaitable[None]] = asyncio.sleep,
     ):
         self.spec = spec
         self.provider = spec.id
@@ -47,6 +70,9 @@ class OpenAICompatibleProvider:
         self._allow_private = allow_private
         self._transport = transport
         self._timeout = timeout
+        self._sleep = sleep
+
+    # -- transport -----------------------------------------------------------
 
     @asynccontextmanager
     async def _client(self) -> AsyncIterator[httpx.AsyncClient]:
@@ -70,77 +96,137 @@ class OpenAICompatibleProvider:
                     f"Could not reach {self.spec.name}", scrub(str(exc), self._api_key)
                 ) from exc
 
+    async def _send(
+        self, client: httpx.AsyncClient, method: str, path: str, *, during: str,
+        body: Optional[dict] = None, stream: bool = False,
+    ) -> httpx.Response:
+        """Send with bounded retries; returns a successful response or raises."""
+        for attempt in range(MAX_ATTEMPTS):
+            last = attempt == MAX_ATTEMPTS - 1
+            try:
+                response = await client.send(client.build_request(method, path, json=body), stream=stream)
+            except (httpx.ConnectError, httpx.ConnectTimeout, httpx.RemoteProtocolError):
+                if last:
+                    raise
+                await self._sleep(_backoff(attempt))
+                continue
+            if response.is_success:
+                return response
+            await response.aread()
+            wait = self._retry_wait(response, attempt)
+            if last or wait is None:
+                await response.aclose()
+                self._raise_for_status(response, during=during)
+            await response.aclose()
+            await self._sleep(wait)
+        raise AssertionError("unreachable")
+
+    def _retry_wait(self, response: httpx.Response, attempt: int) -> Optional[float]:
+        if response.status_code not in RETRY_STATUSES or looks_like_quota(_error_text(response)):
+            return None
+        retry_after = _retry_after_seconds(response)
+        if retry_after is None:
+            return _backoff(attempt)
+        # A long wait means a hard limit; say so instead of stalling the interview.
+        return retry_after if retry_after <= MAX_RETRY_WAIT_SECONDS else None
+
     def _raise_for_status(self, response: httpx.Response, *, during: str) -> None:
-        if response.is_success:
-            return
         status = response.status_code
-        detail = scrub(_error_message(response), self._api_key)
+        message = _error_text(response)
+        detail = scrub(message, self._api_key)
         name = self.spec.name
-        if status in (401, 403):
+        if status == 402 or looks_like_quota(message):
+            raise ProviderQuotaExceeded(
+                f"Your {name} account is out of credit or over its quota", detail or "Add credit, then try again"
+            )
+        if status == 401:
             raise ProviderAuthError(f"{name} rejected this API key", detail)
+        if status == 403:
+            raise ProviderPermissionError(f"This {name} key is not allowed to do that", detail)
+        if status == 413 or looks_like_context(message):
+            raise ProviderContextTooLarge(f"The request is too long for this {name} model or plan", detail)
         if status == 429:
             raise ProviderRateLimited(f"{name} is rate limiting this key; try again shortly", detail)
         if status == 404:
             if during == "chat":
                 raise ProviderModelError(f"{name} does not offer the model '{self.model}' to this key", detail)
+            if during == "models":
+                raise ProviderListingUnavailable(f"{name} does not list models at this address", detail)
             raise ValidationError(f"No OpenAI-compatible API found at {self._base_url}", detail)
         if 300 <= status < 400:
             raise ProviderUnavailable(f"{name} answered with a redirect, which is not followed", detail)
         if status >= 500:
             raise ProviderUnavailable(f"{name} had a server error ({status})", detail)
+        if during == "chat" and "model" in message.lower():
+            raise ProviderModelError(f"{name} cannot use the model '{self.model}'", detail)
         raise ValidationError(f"{name} refused the request ({status})", detail)
+
+    # -- operations ----------------------------------------------------------
 
     async def list_models(self) -> list[ModelOption]:
         async with self._client() as client:
             if self.spec.key_check_path != "/models":
-                self._raise_for_status(await client.get(self.spec.key_check_path), during="key")
-            response = await client.get("/models")
-            self._raise_for_status(response, during="models")
+                await self._send(client, "GET", self.spec.key_check_path, during="key")
+            response = await self._send(client, "GET", "/models", during="models")
             try:
                 items = response.json().get("data", [])
             except (ValueError, AttributeError) as exc:
-                raise ValidationError(f"{self.spec.name} returned a model list that could not be read") from exc
-        models = {}
+                raise ProviderListingUnavailable(f"{self.spec.name} returned a model list that could not be read") from exc
+        models: dict[str, ModelOption] = {}
         for item in items:
+            if not isinstance(item, dict):
+                continue
             model_id = str(item.get("id", "")).removeprefix("models/")
-            if model_id:
-                models[model_id] = ModelOption(id=model_id, name=item.get("name") or item.get("display_name"))
+            if model_id and is_chat_model(model_id):
+                models[model_id] = ModelOption(
+                    id=model_id,
+                    name=item.get("name") or item.get("display_name"),
+                    context_window=_int(item.get("context_window") or item.get("context_length")),
+                )
         return sorted(models.values(), key=lambda m: m.id)
 
     def _body(self, messages: Sequence[ChatMessage], max_tokens: int, stream: bool) -> dict[str, Any]:
-        return {
+        body: dict[str, Any] = {
             "model": self.model,
-            "messages": [{"role": m.role, "content": m.content} for m in messages],
+            "messages": [{"role": m.role, "content": m.content} for m in normalize_messages(messages)],
             self.spec.max_tokens_field: max_tokens,
             "stream": stream,
         }
+        if stream and self.spec.stream_usage:
+            body["stream_options"] = {"include_usage": True}
+        return body
 
-    async def complete(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> str:
+    async def complete(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> ChatResult:
         async with self._client() as client:
-            response = await client.post("/chat/completions", json=self._body(messages, max_tokens, False))
-            self._raise_for_status(response, during="chat")
+            response = await self._send(
+                client, "POST", "/chat/completions", during="chat", body=self._body(messages, max_tokens, False)
+            )
             try:
-                choice = response.json()["choices"][0]
+                data = response.json()
+                choice = data["choices"][0]
             except (ValueError, KeyError, IndexError, TypeError) as exc:
                 raise ProviderUnavailable(f"{self.spec.name} returned a reply that could not be read") from exc
-        if choice.get("finish_reason") == "content_filter":
+        finish = choice.get("finish_reason")
+        if finish == "content_filter":
             raise ProviderRefusal(f"{self.spec.name} declined to answer")
-        content = (choice.get("message") or {}).get("content")
-        if not content:
-            raise ProviderUnavailable(f"{self.spec.name} returned an empty reply")
-        return content
+        return ChatResult(
+            text=(choice.get("message") or {}).get("content") or "",
+            finish_reason=_finish(finish),
+            usage=_usage(data.get("usage")),
+        )
 
-    async def stream(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> AsyncIterator[str]:
+    async def stream(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> AsyncIterator[StreamEvent]:
         async with self._client() as client:
-            request = client.build_request("POST", "/chat/completions", json=self._body(messages, max_tokens, True))
-            response = await client.send(request, stream=True)
+            response = await self._send(
+                client, "POST", "/chat/completions", during="chat",
+                body=self._body(messages, max_tokens, True), stream=True,
+            )
+            finish: Optional[str] = None
+            usage: Optional[Usage] = None
             try:
-                if not response.is_success:
-                    await response.aread()
-                    self._raise_for_status(response, during="chat")
                 async for line in response.aiter_lines():
                     if not line.startswith("data:"):
-                        continue
+                        continue  # blank lines and ": keep-alive" comments
                     payload = line[len("data:"):].strip()
                     if payload == "[DONE]":
                         break
@@ -149,20 +235,63 @@ class OpenAICompatibleProvider:
                     except ValueError as exc:
                         raise ProviderUnavailable(f"{self.spec.name} sent a reply that could not be read") from exc
                     if "error" in event:
+                        message = str(event["error"])
+                        if looks_like_quota(message):
+                            raise ProviderQuotaExceeded(f"Your {self.spec.name} account ran out of credit mid-reply")
                         raise ProviderUnavailable(
-                            f"{self.spec.name} stopped mid-reply", scrub(str(event["error"]), self._api_key)
+                            f"{self.spec.name} stopped mid-reply", scrub(message, self._api_key)
                         )
-                    for choice in event.get("choices", []):
-                        if choice.get("finish_reason") == "content_filter":
+                    usage = _usage(event.get("usage")) or usage
+                    for choice in event.get("choices") or []:
+                        finish = choice.get("finish_reason") or finish
+                        if finish == "content_filter":
                             raise ProviderRefusal(f"{self.spec.name} declined to answer")
                         text = (choice.get("delta") or {}).get("content")
                         if text:
-                            yield text
+                            yield StreamEvent(text=text)
             finally:
+                # Also runs when the listener goes away, which stops the
+                # provider generating (and billing) tokens nobody will read.
                 await response.aclose()
+        yield StreamEvent(finish_reason=_finish(finish), usage=usage)
 
 
-def _error_message(response: httpx.Response) -> str:
+def _finish(reason: Optional[str]) -> FinishReason:
+    if reason in ("stop", "eos", "end_turn", None):
+        return "stop"
+    if reason in ("length", "max_tokens"):
+        return "length"
+    return "other"
+
+
+def _usage(raw: Any) -> Optional[Usage]:
+    if not isinstance(raw, dict):
+        return None
+    return Usage(input_tokens=_int(raw.get("prompt_tokens")), output_tokens=_int(raw.get("completion_tokens")))
+
+
+def _int(value: Any) -> Optional[int]:
+    try:
+        return int(value) if value is not None else None
+    except (TypeError, ValueError):
+        return None
+
+
+def _backoff(attempt: int) -> float:
+    return 0.5 * (2 ** attempt) + random.uniform(0, 0.25)
+
+
+def _retry_after_seconds(response: httpx.Response) -> Optional[float]:
+    value = response.headers.get("retry-after")
+    if not value:
+        return None
+    try:
+        return max(0.0, float(value))
+    except ValueError:
+        return None
+
+
+def _error_text(response: httpx.Response) -> str:
     try:
         body = response.json()
     except ValueError:
@@ -170,6 +299,7 @@ def _error_message(response: httpx.Response) -> str:
     if isinstance(body, dict):
         error = body.get("error", body)
         if isinstance(error, dict):
-            return str(error.get("message") or error)
+            parts = [str(error.get(k)) for k in ("message", "code", "type") if error.get(k)]
+            return " | ".join(parts) or str(error)
         return str(error)
     return str(body)

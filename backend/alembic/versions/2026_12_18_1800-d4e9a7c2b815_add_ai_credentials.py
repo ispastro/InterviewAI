@@ -1,8 +1,9 @@
 """Add AI credentials (bring your own key)
 
 Each row is one AI provider key a user brought, encrypted at rest, with the
-model they chose. Rows are private to their owner: row-level security,
-forced for the table owner too, keyed on app_current_user_id().
+models they chose and whether it still works. Rows are private to their
+owner: row-level security, forced for the table owner too, keyed on
+app_current_user_id().
 
 Revision ID: d4e9a7c2b815
 Revises: c3d8f2a1e6b4
@@ -30,13 +31,20 @@ def upgrade() -> None:
         sa.Column("provider", sa.String(32), nullable=False),
         sa.Column("base_url", sa.String(500), nullable=False),
         sa.Column("model", sa.String(200), nullable=False),
+        sa.Column("analysis_model", sa.String(200), nullable=True),
         sa.Column("encrypted_key", sa.Text(), nullable=False),
         sa.Column("key_hint", sa.String(8), nullable=False, server_default=""),
         sa.Column("is_default", sa.Boolean(), nullable=False, server_default=sa.false()),
+        sa.Column("status", sa.String(20), nullable=False, server_default="active"),
+        sa.Column("last_error", sa.String(300), nullable=True),
         sa.Column("last_validated_at", sa.DateTime(timezone=True), nullable=True),
         sa.ForeignKeyConstraint(["user_id"], ["users.id"], ondelete="CASCADE"),
         sa.PrimaryKeyConstraint("id"),
         sa.UniqueConstraint("user_id", "provider", "base_url", name="uq_ai_credential_user_provider_url"),
+        sa.CheckConstraint(
+            "status IN ('active', 'invalid_key', 'no_credit', 'model_unavailable', 'needs_reentry')",
+            name="ck_ai_credential_status",
+        ),
     )
     op.create_index("ix_ai_credentials_user_id", "ai_credentials", ["user_id"])
     # At most one default key per user.

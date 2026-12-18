@@ -17,6 +17,7 @@ class AuthError(AppError): pass
 class ForbiddenError(AppError): pass
 class ConflictError(AppError): pass
 class RateLimitError(AppError): pass
+class QuotaExceededError(AppError): pass
 class AIServiceError(AppError): pass
 class DatabaseError(AppError): pass
 class ConfigurationError(AppError): pass
@@ -33,6 +34,7 @@ def get_http_status_code(exception: AppError) -> int:
         ForbiddenError: 403,
         ConflictError: 409,
         RateLimitError: 429,
+        QuotaExceededError: 402,
         InterviewStateError: 409,
         InterviewSessionError: 400,
         CVProcessingError: 422,

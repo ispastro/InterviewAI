@@ -28,6 +28,8 @@ class ProviderSpec:
     key_check_path: str = "/models"
     # OpenAI's newer models only accept max_completion_tokens.
     max_tokens_field: str = "max_tokens"
+    # Sends stream_options.include_usage, which some compatible servers reject.
+    stream_usage: bool = False
 
 
 PROVIDERS: dict[str, ProviderSpec] = {
@@ -41,6 +43,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
             key_url="https://platform.openai.com/api-keys",
             key_prefix="sk-",
             max_tokens_field="max_completion_tokens",
+            stream_usage=True,
         ),
         ProviderSpec(
             id="anthropic",
@@ -75,6 +78,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
             key_prefix="sk-or-",
             # OpenRouter's model list is public, so it says nothing about the key.
             key_check_path="/key",
+            stream_usage=True,
         ),
         ProviderSpec(
             id="openai_compatible",
