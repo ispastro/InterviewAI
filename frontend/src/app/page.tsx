@@ -1,245 +1,492 @@
 import Link from 'next/link';
-import { ArrowRight, Sparkles, Zap, Target, BarChart3, CheckCircle, Star, Users } from 'lucide-react';
-import { Button } from '@/components/ui';
+import { Manrope } from 'next/font/google';
+import {
+  ArrowRight,
+  BarChart3,
+  Building2,
+  Check,
+  ClipboardCheck,
+  EyeOff,
+  ListChecks,
+  MessageSquareQuote,
+  Minus,
+  ScrollText,
+  UserCheck,
+} from 'lucide-react';
 
-const featureItems = [
+import { DashboardMockup } from '@/components/landing/DashboardMockup';
+import { Faq } from '@/components/landing/Faq';
+import { HowItWorks } from '@/components/landing/HowItWorks';
+import { GitHubMark } from '@/components/landing/icons';
+import { PlatformBento } from '@/components/landing/PlatformBento';
+import { ScorecardMockup } from '@/components/landing/Mockups';
+import { MotionProvider } from '@/components/landing/MotionProvider';
+import { Reveal, TiltIn } from '@/components/landing/Reveal';
+import { SiteHeader } from '@/components/landing/SiteHeader';
+import { WhyChoose } from '@/components/landing/WhyChoose';
+import {
+  Container,
+  GradientText,
+  Logo,
+  Eyebrow,
+  PrimaryButton,
+  SecondaryButton,
+  SectionHeading,
+  focusRing,
+} from '@/components/landing/ui';
+
+const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
+
+const trustPoints = [
+  { icon: ListChecks, label: 'Structured rubrics' },
+  { icon: UserCheck, label: 'Human in the loop' },
+  { icon: EyeOff, label: 'No face or emotion analysis' },
+  { icon: Building2, label: 'Data isolated per company' },
+];
+
+const guarantees = [
+  { value: '1', unit: 'rubric', text: 'per role, applied to every candidate the same way' },
+  { value: '100%', unit: 'of scores', text: 'cite the candidate’s own words as evidence' },
+  { value: '0', unit: 'biometrics', text: 'no face, voice-tone or emotion analysis, ever' },
+  { value: '24/7', unit: 'availability', text: 'candidates interview when it suits them' },
+];
+
+const insightPoints = [
   {
-    title: 'AI-Powered Questions',
-    description:
-      'Get personalized interview questions generated from your resume and target job description.',
-    icon: Zap,
+    icon: ClipboardCheck,
+    title: 'Rubric-based evaluation',
+    text: 'Answers are scored against behaviour-anchored rubrics for each competency.',
   },
   {
-    title: 'Instant Feedback',
-    description:
-      'Receive real-time scoring and clear guidance on communication, confidence, and technical depth.',
-    icon: Target,
+    icon: MessageSquareQuote,
+    title: 'Evidence for every score',
+    text: 'Each score quotes what the candidate said, so you can check the reasoning.',
   },
   {
-    title: 'Performance Analytics',
-    description:
-      'Track progress over time and focus on the exact areas that improve your interview outcomes.',
     icon: BarChart3,
+    title: 'Fair comparisons',
+    text: 'Same role, same competencies, same scale: shortlists you can stand behind.',
   },
 ];
 
-const steps = [
-  {
-    title: 'Upload Your Resume',
-    description:
-      'Upload your CV and target job description. InterviewMe analyzes both in seconds.',
-  },
-  {
-    title: 'Practice Interview',
-    description:
-      'Answer adaptive AI questions in a realistic flow using text or voice.',
-  },
-  {
-    title: 'Get Feedback',
-    description:
-      'Review score breakdowns, strengths, and clear next actions to improve.',
-  },
+const comparison = [
+  { label: 'Same questions and rubric for every candidate', phone: false, us: true },
+  { label: 'Follow-ups based on each answer', phone: true, us: true },
+  { label: 'Verbatim evidence behind every score', phone: false, us: true },
+  { label: 'Available outside office hours', phone: false, us: true },
+  { label: 'Probes your culture values explicitly', phone: 'Sometimes', us: true },
+  { label: 'A person makes the final decision', phone: true, us: true },
 ];
+
+function Cell({ value }: { value: boolean | string }) {
+  if (typeof value === 'string') return <span className="text-sm font-medium text-slate-500">{value}</span>;
+  return value ? (
+    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-brand">
+      <Check className="h-4 w-4 text-white" strokeWidth={2.5} aria-label="Yes" />
+    </span>
+  ) : (
+    <span className="inline-flex h-7 w-7 items-center justify-center rounded-full bg-slate-100">
+      <Minus className="h-4 w-4 text-slate-400" aria-label="No" />
+    </span>
+  );
+}
 
 export default function LandingPage() {
-
   return (
-    <div className="relative min-h-screen overflow-x-hidden bg-slate-950 text-slate-100">
-      <div className="pointer-events-none absolute inset-0 bg-[radial-gradient(ellipse_at_top,rgba(45,212,191,0.1),transparent_45%),radial-gradient(ellipse_at_bottom,rgba(2,6,23,0.95),rgba(2,6,23,1))]" />
-      <div className="pointer-events-none absolute left-1/2 top-[-16rem] h-[34rem] w-[34rem] -translate-x-1/2 rounded-full bg-teal-400/10 blur-[140px]" />
-      
-      <header className="sticky top-0 z-50 border-b border-slate-800/80 bg-slate-950/75 backdrop-blur-xl">
-        <div className="mx-auto flex w-full max-w-6xl items-center justify-between px-6 py-4">
-          <Link href="/" className="flex items-center gap-2">
-            <img src="/logo.png" alt="InterviewMe" className="h-8 w-auto rounded-xl border border-slate-600/80 object-contain shadow-sm" />
-            <span className="text-xl font-bold text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 drop-shadow-[0_0_12px_rgba(255,255,255,0.18)]">
-              InterviewMe
-            </span>
-          </Link>
-          <div className="flex items-center gap-8">
-            <nav className="hidden md:flex items-center gap-8">
-              <a href="#features" className="text-slate-400 hover:text-white text-sm transition-colors">Features</a>
-              <a href="#how-it-works" className="text-slate-400 hover:text-white text-sm transition-colors">How it Works</a>
-              <a 
-                href="https://github.com/ispastro/InterviewAI" 
-                target="_blank" 
-                rel="noopener noreferrer"
-                className="flex items-center gap-1.5 px-3 py-1.5 border border-slate-700 rounded-lg hover:bg-slate-800 text-sm text-slate-300 transition-colors"
-              >
-                <svg className="w-4 h-4" fill="currentColor" viewBox="0 0 24 24">
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-                </svg>
-                <span>GitHub</span>
-              </a>
-            </nav>
-            <div>
-              <Link href="/dashboard">
-                <Button size="sm" className="bg-white text-slate-900 hover:bg-slate-100">
-                  Get Started
-                </Button>
-              </Link>
-            </div>
-          </div>
+    <div className={`landing ${manrope.variable} min-h-screen bg-white font-display text-brand-ink antialiased`}>
+      <a
+        href="#main"
+        className="sr-only z-[60] rounded-lg bg-brand-deep px-4 py-2 text-sm font-semibold text-white focus:not-sr-only focus:fixed focus:left-4 focus:top-4"
+      >
+        Skip to content
+      </a>
+
+      <MotionProvider>
+      <div className="relative isolate">
+        {/* Hero backdrop: white canvas, faint grid, one soft glow */}
+        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px] overflow-hidden">
+          <div
+            className="absolute inset-0 [mask-image:radial-gradient(60%_55%_at_50%_10%,black,transparent)]"
+            style={{
+              backgroundImage:
+                'linear-gradient(to right, rgba(11,26,30,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,26,30,0.045) 1px, transparent 1px)',
+              backgroundSize: '64px 64px',
+            }}
+          />
+          <div className="absolute left-1/2 top-[520px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(61,214,208,0.28),transparent)] blur-2xl" />
         </div>
-      </header>
 
-      <main className="relative z-10">
-        <section className="py-28 md:py-36">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="mx-auto max-w-4xl text-center">
-              <div className="inline-flex items-center gap-2 rounded-full border border-slate-700 bg-slate-800/50 px-4 py-2">
-              <Sparkles size={16} className="text-teal-400" />
-                <span className="text-sm font-medium text-slate-300">Powered by Groq AI • Lightning Fast</span>
-              </div>
+        <SiteHeader />
 
-              <h1 className="mt-8 text-5xl font-bold leading-tight text-white md:text-6xl lg:text-7xl">
-                Ace Your Next Interview
-                <br />
-                <span className="text-slate-400">In Minutes</span>
-              </h1>
-
-              <p className="mx-auto mt-8 max-w-2xl text-xl leading-relaxed text-slate-400">
-                Practice with an adaptive AI interviewer, get instant feedback, and improve with every session.
-              </p>
-
-              <div className="mt-10 flex flex-col items-center justify-center gap-4 sm:flex-row">
-                <Link href="/interview/setup">
-                  <Button size="lg" className="px-8 text-base bg-white text-slate-900 hover:bg-slate-100">
-                    <span className="flex items-center gap-2">
-                      Start Free Interview
-                      <ArrowRight size={20} />
-                    </span>
-                  </Button>
-                </Link>
-                <Link href="#how-it-works">
-                  <Button variant="outline" size="lg" className="px-8 text-base border-slate-700 text-slate-300 hover:bg-slate-800">
-                    See How It Works
-                  </Button>
-                </Link>
-              </div>
-
-              <div className="mt-10 flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm text-slate-400">
-                <div className="flex items-center gap-2">
-                  <Users size={18} className="text-teal-400" />
-                  <span><strong className="text-white">10,000+</strong> users</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <Star size={18} className="text-teal-400" />
-                  <span><strong className="text-white">4.9/5</strong> rating</span>
-                </div>
-                <div className="flex items-center gap-2">
-                  <CheckCircle size={18} className="text-teal-400" />
-                  <span><strong className="text-white">95%</strong> success rate</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
-
-        <section id="features" className="bg-slate-900/65 py-24">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="mb-16 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-white md:text-4xl">
-                Everything You Need to Succeed
-              </h2>
-              <p className="mx-auto max-w-2xl text-xl text-slate-400">
-                Clean, focused interview practice built for measurable improvement.
-              </p>
-            </div>
-
-            <div className="grid gap-8 md:grid-cols-3">
-              {featureItems.map((feature) => (
-                <div key={feature.title} className="rounded-2xl border border-slate-700 bg-slate-800/45 p-8">
-                  <div className="mb-6 flex h-12 w-12 items-center justify-center rounded-xl bg-teal-500/10">
-                    <feature.icon size={24} className="text-teal-400" />
-                  </div>
-                  <h3 className="mb-3 text-xl font-bold text-white">{feature.title}</h3>
-                  <p className="leading-relaxed text-slate-400">{feature.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section id="how-it-works" className="py-24">
-          <div className="mx-auto w-full max-w-6xl px-6">
-            <div className="mb-16 text-center">
-              <h2 className="mb-4 text-3xl font-bold text-white md:text-4xl">
-              How It Works
-              </h2>
-              <p className="mx-auto max-w-2xl text-xl text-slate-400">
-              Get started in minutes with our simple three-step process
-              </p>
-            </div>
-
-            <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-3">
-              {steps.map((step, index) => (
-                <div key={step.title} className="text-center">
-                  <div className="mx-auto mb-6 flex h-14 w-14 items-center justify-center rounded-full bg-teal-500 text-xl font-bold text-white">
-                    {index + 1}
-                  </div>
-                  <h3 className="mb-3 text-xl font-bold text-white">{step.title}</h3>
-                  <p className="text-slate-400">{step.description}</p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        <section className="bg-slate-900/65 py-24">
-          <div className="mx-auto w-full max-w-4xl px-6 text-center">
-            <h2 className="mb-6 text-3xl font-bold text-white md:text-4xl">
-            Ready to Ace Your Next Interview?
-            </h2>
-            <p className="mx-auto mb-8 max-w-2xl text-xl text-slate-400">
-              Join thousands of candidates improving their confidence and interview performance.
-            </p>
-            <Link href="/interview/setup">
-              <Button size="lg" className="px-12 text-base bg-white text-slate-900 hover:bg-slate-100">
-                <span className="flex items-center gap-2">
-                  Start Free Interview
-                  <ArrowRight size={20} />
-                </span>
-              </Button>
-            </Link>
-            <p className="mt-6 text-sm text-slate-500">
-              No credit card required • Free forever • Start in 2 minutes
-            </p>
-          </div>
-        </section>
-      </main>
-
-      <footer className="border-t border-slate-800 py-12">
-        <div className="mx-auto w-full max-w-6xl px-6">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-            <div className="flex items-center gap-2">
-              <img src="/logo.png" alt="InterviewMe" className="h-6 w-auto object-contain rounded-xl border border-slate-600/80 shadow-sm" />
-              <span className="text-lg font-bold text-transparent bg-clip-text bg-gradient-to-b from-white via-slate-100 to-slate-300 drop-shadow-[0_0_10px_rgba(255,255,255,0.14)]">
-                InterviewMe
-              </span>
-            </div>
-            <div className="flex gap-8 text-sm text-slate-400">
-              <a href="#" className="hover:text-white transition-colors">Privacy</a>
-              <a href="#" className="hover:text-white transition-colors">Terms</a>
-              <a href="#" className="hover:text-white transition-colors">Contact</a>
-            </div>
-            <div className="flex flex-col items-center md:items-end gap-2">
-              <p className="text-sm text-slate-400">© {new Date().getFullYear()} InterviewMe. All rights reserved.</p>
-              <p className="text-sm text-slate-500">
-                Designed and built by{' '}
-                <a 
-                  href="https://github.com/ispastro" 
-                  target="_blank" 
-                  rel="noopener noreferrer"
-                  className="text-teal-400 hover:text-teal-300 font-medium transition-colors"
+        <main id="main">
+          {/* Hero */}
+          <section aria-labelledby="hero-title" className="relative">
+            <Container className="pb-20 pt-16 text-center sm:pt-28">
+              <Reveal>
+                <a
+                  href="#how-it-works"
+                  className={`group inline-flex items-center gap-2 rounded-full border border-brand-line bg-white/80 py-1 pl-1 pr-3 text-[13px] text-slate-600 backdrop-blur transition hover:border-brand/40 ${focusRing}`}
                 >
-                  Haile (ispastro)
+                  <span className="rounded-full bg-brand-ink px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-white">
+                    Beta
+                  </span>
+                  Interview plans built from your job and culture
+                  <ArrowRight className="h-3.5 w-3.5 text-slate-400 transition group-hover:translate-x-0.5 group-hover:text-brand-text" aria-hidden />
                 </a>
+              </Reveal>
+              <Reveal delay={0.05}>
+                <h1
+                  id="hero-title"
+                  className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-brand-ink sm:text-7xl lg:text-[5.5rem]"
+                >
+                  Interview everyone.
+                  <br />
+                  <GradientText>Hire on evidence.</GradientText>
+                </h1>
+              </Reveal>
+              <Reveal delay={0.1}>
+                <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500 [text-wrap:balance] sm:text-xl">
+                  An AI interviewer that runs structured conversations tailored to your job and culture, and shows you the
+                  words behind every score.
+                </p>
+              </Reveal>
+              <Reveal delay={0.15}>
+                <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
+                  <PrimaryButton href="/register">Start for free</PrimaryButton>
+                  <SecondaryButton href="#platform">See it in action</SecondaryButton>
+                </div>
+              </Reveal>
+              <Reveal delay={0.2}>
+                <ul className="mx-auto mt-8 flex flex-wrap justify-center gap-x-5 gap-y-2 font-mono text-[11.5px] uppercase tracking-wider text-slate-400">
+                  {trustPoints.map(({ label }) => (
+                    <li key={label} className="inline-flex items-center gap-1.5">
+                      <Check className="h-3.5 w-3.5 text-brand" aria-hidden /> {label}
+                    </li>
+                  ))}
+                </ul>
+              </Reveal>
+            </Container>
+
+            {/* Product showcase: dashboard floating on a white-to-teal band with fine diagonal lines */}
+            <div id="platform" className="relative scroll-mt-24 overflow-hidden">
+              <div aria-hidden className="pointer-events-none absolute inset-0">
+                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0)_28%,#CFF2EF_52%,#6FD3CC_74%,#21A79F_92%,#138A84_100%)]" />
+                <div
+                  className="absolute inset-0 [mask-image:linear-gradient(180deg,transparent_30%,black_75%)]"
+                  style={{
+                    backgroundImage:
+                      'repeating-linear-gradient(118deg, rgba(255,255,255,0.55) 0 1px, transparent 1px 13px)',
+                  }}
+                />
+                <div className="absolute -left-[10%] bottom-[-30%] h-[70%] w-[60%] rotate-[-12deg] rounded-[100%] bg-white/25 blur-3xl" />
+                <div className="absolute -right-[5%] bottom-[-20%] h-[60%] w-[45%] rounded-[100%] bg-[#0E4F5C]/30 blur-3xl" />
+              </div>
+              <Container className="relative pb-24 sm:pb-32">
+                <TiltIn>
+                  <div className="mx-auto max-w-5xl">
+                    <DashboardMockup />
+                  </div>
+                </TiltIn>
+              </Container>
+            </div>
+          </section>
+
+          {/* Guarantees */}
+          <section aria-label="Product guarantees" className="pb-8 pt-20">
+            <Container>
+              <dl className="grid grid-cols-2 gap-px overflow-hidden rounded-2xl bg-brand-line ring-1 ring-brand-line lg:grid-cols-4">
+                {guarantees.map((g, i) => (
+                  <Reveal key={g.unit} delay={i * 0.05} className="bg-white p-5 sm:p-6">
+                    <dt className="text-sm font-medium text-slate-500">
+                      <span className="block text-4xl font-extrabold tracking-tight tabular-nums text-brand-ink">
+                        <GradientText>{g.value}</GradientText>
+                      </span>
+                      <span className="mt-2 block font-mono text-[11px] font-medium uppercase tracking-[0.18em] text-slate-400">{g.unit}</span>
+                    </dt>
+                    <dd className="mt-1 text-sm leading-relaxed text-slate-600">{g.text}</dd>
+                  </Reveal>
+                ))}
+              </dl>
+            </Container>
+          </section>
+
+          {/* Conversational interviews */}
+          <section aria-labelledby="platform-title" className="py-24 sm:py-32">
+            <Container>
+              <Reveal>
+                <SectionHeading
+                  id="platform-title"
+                  pill="Platform"
+                  note="01"
+                  highlight="Human-like"
+                  rest="interviews for every candidate"
+                  description="The AI interviewer listens, adapts and follows up on what each candidate says, like your best interviewer on their best day."
+                />
+              </Reveal>
+              <Reveal delay={0.1} className="mt-14">
+                <PlatformBento />
+              </Reveal>
+            </Container>
+          </section>
+
+          {/* Insights */}
+          <section aria-labelledby="insights-title" className="pb-24 sm:pb-28">
+            <Container>
+              <div className="grid items-center gap-16 lg:grid-cols-2">
+                <Reveal>
+                  <SectionHeading
+                    id="insights-title"
+                    pill="Hiring intelligence"
+                    note="02"
+                    title="From conversation"
+                    highlight="to clear evidence"
+                    description="After every interview your team gets a scorecard per competency, the quotes behind each score, and a clear recommendation, or a flag for human review when the AI isn't sure."
+                  />
+                  <ul className="mt-9 divide-y divide-brand-line border-y border-brand-line">
+                    {insightPoints.map(({ icon: Icon, title, text }) => (
+                      <li key={title} className="flex gap-4 py-5">
+                        <Icon className="mt-0.5 h-5 w-5 shrink-0 text-brand-text" aria-hidden />
+                        <div>
+                          <h3 className="text-base font-semibold text-brand-ink">{title}</h3>
+                          <p className="mt-1 text-[15px] leading-relaxed text-slate-500">{text}</p>
+                        </div>
+                      </li>
+                    ))}
+                  </ul>
+                </Reveal>
+                <Reveal delay={0.1}>
+                  <ScorecardMockup />
+                </Reveal>
+              </div>
+            </Container>
+          </section>
+
+          {/* How it works */}
+          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-24 sm:py-32">
+            <Container>
+              <Reveal>
+                <SectionHeading
+                  id="how-title"
+                  pill="How it works"
+                  note="03"
+                  title="Tailored to"
+                  highlight="your job and culture"
+                  description="No generic question banks. Every interview is planned around the role you're hiring for and the way your team works."
+                />
+              </Reveal>
+              <Reveal delay={0.1} className="mt-16">
+                <HowItWorks />
+              </Reveal>
+            </Container>
+          </section>
+
+          {/* Comparison */}
+          <section aria-labelledby="compare-title" className="py-24 sm:py-32">
+            <Container className="grid items-center gap-14 lg:grid-cols-[0.85fr_1.15fr]">
+              <Reveal>
+                <SectionHeading
+                  id="compare-title"
+                  pill="Compared"
+                  note="04"
+                  title="Better than a"
+                  highlight="phone screen"
+                  description="Keep the human judgement. Lose the inconsistency, the scheduling and the notes written from memory."
+                />
+              </Reveal>
+              <Reveal delay={0.1}>
+                <div className="overflow-hidden rounded-3xl bg-white ring-1 ring-brand-line shadow-[0_24px_60px_-40px_rgba(8,54,64,0.5)]">
+                  <table className="w-full text-left">
+                    <caption className="sr-only">Phone screens compared with InterviewMe</caption>
+                    <thead>
+                      <tr className="border-b border-brand-line text-sm">
+                        <th scope="col" className="px-5 py-4 font-semibold text-slate-500">
+                          <span className="sr-only">Capability</span>
+                        </th>
+                        <th scope="col" className="w-32 whitespace-nowrap px-3 py-4 text-center font-semibold text-slate-500">
+                          Phone screen
+                        </th>
+                        <th scope="col" className="w-36 whitespace-nowrap bg-brand-deep px-3 py-4 text-center font-bold text-white">
+                          InterviewMe
+                        </th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-brand-line/70">
+                      {comparison.map((row) => (
+                        <tr key={row.label}>
+                          <th scope="row" className="px-5 py-4 text-[15px] font-medium text-brand-ink">
+                            {row.label}
+                          </th>
+                          <td className="px-3 py-4 text-center">
+                            <Cell value={row.phone} />
+                          </td>
+                          <td className="bg-brand-mist/60 px-3 py-4 text-center">
+                            <Cell value={row.us} />
+                          </td>
+                        </tr>
+                      ))}
+                    </tbody>
+                  </table>
+                </div>
+              </Reveal>
+            </Container>
+          </section>
+
+          {/* Why organizations choose us */}
+          <section id="why" aria-labelledby="why-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-24 sm:py-32">
+            <Container>
+              <Reveal>
+                <SectionHeading
+                  id="why-title"
+                  pill="For hiring teams"
+                  note="05"
+                  title="Why organizations choose"
+                  highlight="InterviewMe"
+                />
+              </Reveal>
+              <Reveal delay={0.1} className="mt-12">
+                <WhyChoose />
+              </Reveal>
+            </Container>
+          </section>
+
+          {/* FAQ */}
+          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-24 sm:py-32">
+            <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+              <Reveal>
+                <SectionHeading
+                  id="faq-title"
+                  pill="FAQ"
+                  note="06"
+                  title="Questions hiring teams"
+                  highlight="ask us"
+                  description="Fairness, privacy and control matter more than features. Here is how we handle them."
+                />
+              </Reveal>
+              <Reveal delay={0.1}>
+                <Faq />
+              </Reveal>
+            </Container>
+          </section>
+
+          {/* Call to action */}
+          <section aria-labelledby="cta-title" className="pb-24">
+            <Container>
+              <Reveal>
+                <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep via-[#0B4652] to-brand-deeper px-6 py-16 text-center sm:px-16 sm:py-20">
+                  <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-brand-bright/25 blur-3xl" />
+                  <div
+                    aria-hidden
+                    className="pointer-events-none absolute inset-0 opacity-[0.07]"
+                    style={{
+                      backgroundImage:
+                        'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
+                      backgroundSize: '44px 44px',
+                    }}
+                  />
+                  <div className="relative">
+                    <div className="flex justify-center"><Eyebrow light>Free while in beta</Eyebrow></div>
+                    <h2 id="cta-title" className="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[2.75rem] sm:leading-[1.1]">
+                      Your next great hire is one conversation away
+                    </h2>
+                    <p className="mx-auto mt-4 max-w-xl text-base leading-relaxed text-white/75">
+                      Set up your first role, invite candidates, and review evidence-backed scorecards without adding
+                      hours to your team&rsquo;s week.
+                    </p>
+                    <div className="mt-9 flex flex-wrap justify-center gap-3">
+                      <Link
+                        href="/register"
+                        className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
+                      >
+                        Create your first role
+                        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-deep">
+                          <ArrowRight className="h-4 w-4 text-white transition duration-200 group-hover:translate-x-0.5" />
+                        </span>
+                      </Link>
+                      <Link
+                        href="/login"
+                        className={`inline-flex min-h-[44px] items-center rounded-xl border border-white/20 px-5 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 ${focusRing} focus-visible:ring-offset-brand-deep`}
+                      >
+                        Log in
+                      </Link>
+                    </div>
+                  </div>
+                </div>
+              </Reveal>
+            </Container>
+          </section>
+        </main>
+
+        <footer className="border-t border-brand-line bg-brand-surface">
+          <Container className="grid gap-10 py-14 sm:grid-cols-2 lg:grid-cols-[1.4fr_1fr_1fr_1fr]">
+            <div>
+              <Logo />
+              <p className="mt-4 max-w-xs text-sm leading-relaxed text-slate-600">
+                AI-assisted interviews for hiring teams, tailored to every job, with a human in the loop.
               </p>
             </div>
+            {[
+              {
+                title: 'Product',
+                links: [
+                  ['Platform', '#platform'],
+                  ['How it works', '#how-it-works'],
+                  ['Why us', '#why'],
+                ],
+              },
+              {
+                title: 'Trust',
+                links: [
+                  ['Fairness', '#why'],
+                  ['Privacy', '#faq'],
+                  ['FAQ', '#faq'],
+                ],
+              },
+              {
+                title: 'Account',
+                links: [
+                  ['Log in', '/login'],
+                  ['Get started', '/register'],
+                  ['GitHub', 'https://github.com/ispastro/InterviewAI'],
+                ],
+              },
+            ].map((col) => (
+              <nav key={col.title} aria-label={col.title}>
+                <h3 className="text-sm font-semibold text-brand-ink">{col.title}</h3>
+                <ul className="mt-4 space-y-2.5">
+                  {col.links.map(([label, href]) => (
+                    <li key={label}>
+                      <a
+                        href={href}
+                        {...(href.startsWith('http') ? { target: '_blank', rel: 'noopener noreferrer' } : {})}
+                        className={`rounded text-sm text-slate-600 transition hover:text-brand-deep ${focusRing}`}
+                      >
+                        <span className="inline-flex items-center gap-1.5">
+                          {label === 'GitHub' && <GitHubMark className="h-3.5 w-3.5" />}
+                          {label}
+                        </span>
+                      </a>
+                    </li>
+                  ))}
+                </ul>
+              </nav>
+            ))}
+          </Container>
+          <Container className="pointer-events-none select-none overflow-hidden">
+            <p aria-hidden className="translate-y-[18%] bg-gradient-to-b from-brand-deep/[0.13] to-brand-deep/0 bg-clip-text text-center text-[17vw] font-extrabold leading-[0.8] tracking-[-0.06em] text-transparent lg:text-[188px]">
+              InterviewMe
+            </p>
+          </Container>
+          <div className="border-t border-brand-line">
+            <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">
+              <p>&copy; {new Date().getFullYear()} InterviewMe. All rights reserved.</p>
+              <p className="inline-flex items-center gap-1.5">
+                <ScrollText className="h-3.5 w-3.5" aria-hidden /> Every action audit-logged
+              </p>
+            </Container>
           </div>
-        </div>
-      </footer>
+        </footer>
+      </div>
+      </MotionProvider>
     </div>
   );
 }
