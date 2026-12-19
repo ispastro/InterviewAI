@@ -1,4 +1,3 @@
-
 from typing import Dict, List, Any, Optional, Tuple
 from datetime import datetime
 from dataclasses import dataclass, field
@@ -307,35 +306,6 @@ class ConversationMemory:
         covered_count = len(self.covered_topics & self.required_topics)
         return (covered_count / len(self.required_topics)) * 100
     
-    def get_performance_summary(self) -> str:
-        perf = self.performance
-        
-        summary_parts = [
-            f"Average Score: {perf.average_score:.1f}/10",
-            f"Trend: {perf.score_trend}",
-            f"Technical Depth: {perf.technical_depth_avg:.1f}/10",
-            f"Communication: {perf.communication_clarity_avg:.1f}/10",
-            f"Confidence: {perf.confidence_level}"
-        ]
-        
-        # Add pattern summary
-        if self.detected_patterns["strengths"]:
-            summary_parts.append(
-                f"Key Strengths: {', '.join(self.detected_patterns['strengths'][:3])}"
-            )
-        
-        if self.detected_patterns["weaknesses"]:
-            summary_parts.append(
-                f"Areas for Improvement: {', '.join(self.detected_patterns['weaknesses'][:3])}"
-            )
-        
-        if self.detected_patterns["red_flags"]:
-            summary_parts.append(
-                f"⚠️ Red Flags: {len(self.detected_patterns['red_flags'])} detected"
-            )
-        
-        return "\n".join(summary_parts)
-    
     def should_probe_deeper(self, last_turn: Dict[str, Any]) -> Tuple[bool, str]:
         evaluation = last_turn.get("evaluation", {})
         response = last_turn.get("response", "")
@@ -416,23 +386,3 @@ class ConversationMemory:
             "detected_patterns": self.detected_patterns,
             "topic_coverage_percentage": self._calculate_coverage_percentage()
         }
-    
-    @classmethod
-    def from_dict(cls, data: Dict[str, Any], cv_analysis: Dict[str, Any], jd_analysis: Dict[str, Any]) -> "ConversationMemory":
-        memory = cls(cv_analysis, jd_analysis)
-        memory.full_history = data.get("full_history", [])
-        memory.covered_topics = set(data.get("covered_topics", []))
-        memory.detected_patterns = data.get("detected_patterns", {
-            "strengths": [],
-            "weaknesses": [],
-            "red_flags": [],
-            "contradictions": []
-        })
-        
-        # Restore performance metrics
-        perf_data = data.get("performance", {})
-        memory.performance.average_score = perf_data.get("average_score", 0.0)
-        memory.performance.score_trend = perf_data.get("score_trend", "stable")
-        memory.performance.recent_scores = perf_data.get("recent_scores", [])
-        
-        return memory

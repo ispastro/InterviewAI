@@ -1,15 +1,12 @@
-
-from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends, HTTPException, Query
-from fastapi.security import HTTPBearer
-from typing import Dict, Any, Optional
+from fastapi import APIRouter, WebSocket, WebSocketDisconnect, Depends, Query
+from typing import Dict, Any
 import json
 from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from ...database import get_db
 from ...modules.auth.dependencies import get_current_user_websocket
-from ...models.user import User
-from .connection_manager import connection_manager, MessageType, SessionStatus
+from .connection_manager import connection_manager, MessageType
 from .interview_conductor import interview_conductor
 from .interview_engine import InterviewEngine
 
@@ -194,7 +191,6 @@ async def handle_websocket_message(session_id: str, message: Dict[str, Any], db:
             )
         except Exception:
             print(f"Failed to send validation error to session {session_id}")
-            pass
     except Exception as e:
         print(f"Error handling message type {message_type} for session {session_id}: {e}")
         import traceback
@@ -208,7 +204,6 @@ async def handle_websocket_message(session_id: str, message: Dict[str, Any], db:
             )
         except Exception:
             print(f"Failed to send internal error to session {session_id}")
-            pass
 
 # Health check endpoint
 @router.get("/health")

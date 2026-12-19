@@ -37,23 +37,7 @@ async def lifespan(app: FastAPI):
                 print("⚠️ App will work without caching")
         else:
             print("ℹ️ Redis caching disabled (REDIS_ENABLED=false)")
-        
-        # Initialize QStash
-        if settings.QSTASH_ENABLED:
-            try:
-                from app.integrations.upstash import get_qstash
-                qstash = get_qstash()
-                
-                if qstash.enabled:
-                    print(f"✅ QStash initialized (async jobs enabled)")
-                else:
-                    print("⚠️ QStash not configured - async jobs disabled")
-            except Exception as e:
-                print(f"⚠️ QStash initialization failed: {e}")
-                print("⚠️ App will work without async jobs")
-        else:
-            print("ℹ️ QStash disabled (QSTASH_ENABLED=false)")
-        
+
         print(f"InterviewMe API started — env: {settings.ENVIRONMENT}")
     except Exception as e:
         print(f"Failed to start: {e}")

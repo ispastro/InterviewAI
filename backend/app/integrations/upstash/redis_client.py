@@ -9,7 +9,6 @@ Production-ready wrapper with:
 - Graceful degradation
 """
 
-import json
 import logging
 from typing import Optional, Any, Dict, List
 
@@ -297,11 +296,6 @@ class UpstashRedisClient:
             "errors": self._metrics["errors"]
         }
     
-    def reset_metrics(self):
-        """Reset metrics."""
-        self._metrics = {"hits": 0, "misses": 0, "errors": 0, "sets": 0, "deletes": 0}
-
-
 # Singleton
 redis_client: Optional[UpstashRedisClient] = None
 

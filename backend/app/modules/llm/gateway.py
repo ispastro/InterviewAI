@@ -1,9 +1,8 @@
 import json
 import logging
 import time
-from typing import Dict, Any, Optional, List, AsyncIterator
-from dataclasses import dataclass, field
-from datetime import datetime
+from typing import Dict, Any, Optional, AsyncIterator
+from dataclasses import dataclass
 
 from .client import llm_client
 from app.core.cache import get_llm_cache
@@ -225,144 +224,6 @@ class LLMGateway:
             logger.error(f"Gateway JSON parse error: {content[:200]}")
             raise AIServiceError(f"Invalid JSON response: {str(e)}")
     
-    async def batch_completion(
-        self,
-        requests: List[Dict[str, Any]],
-        use_cache: bool = True
-    ) -> List[str]:
-        """
-        Process multiple completion requests efficiently.
-        
-        Args:
-            requests: List of request dicts with keys: prompt, system_prompt, temperature, max_tokens
-            use_cache: Whether to use cache (default: True)
-            
-        Returns:
-            List of completion texts in same order as requests
-            
-        Example:
-            requests = [
-                {"prompt": "What is Python?"},
-                {"prompt": "What is JavaScript?", "temperature": 0.5},
-                {"prompt": "What is Rust?"}
-            ]
-            responses = await gateway.batch_completion(requests)
-        """
-        import asyncio
-        
-        tasks = []
-        for req in requests:
-            task = self.completion(
-                prompt=req.get("prompt"),
-                system_prompt=req.get("system_prompt"),
-                temperature=req.get("temperature"),
-                max_tokens=req.get("max_tokens"),
-                use_cache=use_cache,
-                cache_ttl=req.get("cache_ttl")
-            )
-            tasks.append(task)
-        
-        # Execute all requests concurrently
-        results = await asyncio.gather(*tasks, return_exceptions=True)
-        
-        # Convert exceptions to error strings
-        responses = []
-        for result in results:
-            if isinstance(result, Exception):
-                logger.error(f"Batch request failed: {str(result)}")
-                responses.append(f"ERROR: {str(result)}")
-            else:
-                responses.append(result)
-        
-        return responses
-    
-    async def warm_cache(
-        self,
-        prompts: List[Dict[str, Any]],
-        cache_ttl: Optional[int] = None
-    ) -> Dict[str, Any]:
-        """
-        Pre-populate cache with common queries.
-        
-        Useful for:
-        - Warming cache after deployment
-        - Pre-caching common job descriptions
-        - Preparing for high-traffic periods
-        
-        Args:
-            prompts: List of prompt dicts to cache
-            cache_ttl: Custom TTL for cached items
-            
-        Returns:
-            Dictionary with warming results
-            
-        Example:
-            prompts = [
-                {"prompt": "Analyze CV for Python Developer role"},
-                {"prompt": "Analyze CV for Frontend Developer role"}
-            ]
-            result = await gateway.warm_cache(prompts)
-        """
-        logger.info(f"Cache warming started: {len(prompts)} prompts")
-        start_time = time.time()
-        
-        # Process all prompts
-        responses = await self.batch_completion(prompts, use_cache=True)
-        
-        # Count successes and failures
-        successes = sum(1 for r in responses if not r.startswith("ERROR:"))
-        failures = len(responses) - successes
-        
-        elapsed = time.time() - start_time
-        
-        result = {
-            "total": len(prompts),
-            "successes": successes,
-            "failures": failures,
-            "elapsed_seconds": round(elapsed, 2)
-        }
-        
-        logger.info(f"Cache warming completed: {result}")
-        return result
-    
-    async def invalidate_cache(
-        self,
-        prompt: str,
-        system_prompt: Optional[str] = None,
-        temperature: Optional[float] = None,
-        max_tokens: Optional[int] = None
-    ) -> bool:
-        """
-        Invalidate a specific cache entry.
-        
-        Args:
-            prompt: The user prompt
-            system_prompt: Optional system prompt
-            temperature: Temperature setting
-            max_tokens: Max tokens setting
-            
-        Returns:
-            True if invalidated successfully
-        """
-        cache = get_llm_cache()
-        return await cache.delete(
-            prompt=prompt,
-            system_prompt=system_prompt,
-            temperature=temperature,
-            max_tokens=max_tokens,
-            model=llm_client.model
-        )
-    
-    async def clear_all_cache(self) -> int:
-        """
-        Clear all cached responses.
-        
-        Returns:
-            Number of keys deleted
-        """
-        cache = get_llm_cache()
-        return await cache.clear_all()
-    
     def get_metrics(self) -> Dict[str, Any]:
         """
         Get gateway performance metrics.
@@ -371,33 +232,6 @@ class LLMGateway:
             Dictionary with metrics
         """
         return self.metrics.to_dict()
-    
-    def reset_metrics(self):
-        """Reset all metrics to zero."""
-        self.metrics = GatewayMetrics()
-        logger.info("Gateway metrics reset")
-    
-    async def get_health(self) -> Dict[str, Any]:
-        """
-        Get health status of gateway and dependencies.
-        
-        Returns:
-            Dictionary with health information
-        """
-        cache = get_llm_cache()
-        cache_stats = await cache.get_stats()
-        
-        return {
-            "status": "healthy",
-            "timestamp": datetime.utcnow().isoformat(),
-            "cache": cache_stats,
-            "client": {
-                "model": llm_client.model,
-                "max_tokens": llm_client.default_max_tokens,
-                "temperature": llm_client.default_temperature
-            },
-            "metrics": self.get_metrics()
-        }
     
     async def completion_stream(
         self,

@@ -74,18 +74,6 @@ async def authenticate_token(db: AsyncSession, token: str) -> User:
     return user
 
 
-async def get_current_user_optional(
-    credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
-    db: AsyncSession = Depends(get_db),
-) -> Optional[User]:
-    if not credentials:
-        return None
-    try:
-        return await authenticate_token(db, credentials.credentials)
-    except AuthError:
-        return None
-
-
 async def get_current_user(
     credentials: Optional[HTTPAuthorizationCredentials] = Depends(security),
     db: AsyncSession = Depends(get_db),

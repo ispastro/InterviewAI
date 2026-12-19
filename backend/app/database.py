@@ -105,18 +105,6 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             await session.close()
 
 
-async def create_tables():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-
-async def drop_tables():
-    if settings.is_production:
-        raise RuntimeError("Cannot drop tables in production!")
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
-
-
 async def check_database_connection():
     try:
         from sqlalchemy import text

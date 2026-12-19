@@ -1,10 +1,8 @@
-
-from typing import Dict, List, Optional, Any
-from fastapi import WebSocket, WebSocketDisconnect
+from typing import Dict, Optional, Any
+from fastapi import WebSocket
 import json
 import uuid
 from datetime import datetime
-import asyncio
 from enum import Enum
 
 class SessionStatus(str, Enum):
@@ -132,11 +130,6 @@ class ConnectionManager:
             print(f"Error sending message to session {session_id}: {e}")
             await self.disconnect(session_id)
                 
-    async def broadcast_to_user(self, user_id: str, message: Dict[str, Any]):
-        if user_id in self.user_sessions:
-            session_id = self.user_sessions[user_id]
-            await self.send_message(session_id, message)
-            
     async def send_error(self, session_id: str, error_message: str, error_code: str = "GENERAL_ERROR"):
         # Only attempt to send if session exists and connection is active
         if session_id not in self.active_connections:
@@ -159,12 +152,6 @@ class ConnectionManager:
     def get_session(self, session_id: str) -> Optional[InterviewSession]:
         return self.active_sessions.get(session_id)
         
-    def get_user_session(self, user_id: str) -> Optional[InterviewSession]:
-        if user_id in self.user_sessions:
-            session_id = self.user_sessions[user_id]
-            return self.active_sessions.get(session_id)
-        return None
-        
     def update_session_status(self, session_id: str, status: SessionStatus):
         if session_id in self.active_sessions:
             session = self.active_sessions[session_id]
@@ -177,9 +164,6 @@ class ConnectionManager:
             session.context.update(context_update)
             session.update_activity()
             
-    def get_active_sessions_count(self) -> int:
-        return len(self.active_sessions)
-        
     def get_session_stats(self) -> Dict[str, Any]:
         status_counts = {}
         for session in self.active_sessions.values():
