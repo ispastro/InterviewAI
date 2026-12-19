@@ -218,6 +218,7 @@ def test_messages_are_normalized_for_strict_chat_templates():
         ("text-embedding-3-small", False), ("whisper-large-v3", False), ("tts-1", False),
         ("dall-e-3", False), ("omni-moderation-latest", False), ("meta-llama/llama-guard-4-12b", False),
         ("gpt-4o-realtime-preview", False), ("babbage-002", False), ("imagen-3.0", False),
+        ("canopylabs/orpheus-v1-english", False), ("playai-tts", False),
     ],
 )
 def test_only_models_that_can_hold_a_conversation_are_offered(model_id, chat):
@@ -260,6 +261,13 @@ def test_model_is_never_guessed_from_a_long_list():
     # A key that cannot list models: the user's choice is trusted, the probe decides.
     assert require_model(groq, "llama3", None) == "llama3"
     assert suggest_model(groq, None) is None
+
+
+def test_groq_preselects_a_strong_chat_model_not_the_first_listed():
+    groq = get_provider_spec("groq")
+    listed = [ModelOption("allam-2-7b"), ModelOption("llama-3.3-70b-versatile"), ModelOption("openai/gpt-oss-120b")]
+    assert suggest_model(groq, listed) == "openai/gpt-oss-120b"
+    assert suggest_model(groq, listed[:2]) == "llama-3.3-70b-versatile"
 
 
 async def test_keys_that_may_chat_but_not_list_are_not_rejected():

@@ -145,7 +145,7 @@ def normalize_messages(messages: Sequence[ChatMessage]) -> list[ChatMessage]:
 # Models that cannot hold a text conversation: embeddings, speech, images,
 # moderation and legacy completion models.
 _NON_CHAT = re.compile(
-    r"embed|whisper|tts|speech|transcribe|audio|realtime|dall-e|image|imagen|veo|"
+    r"embed|whisper|tts|speech|transcribe|audio|realtime|dall-e|image|imagen|veo|orpheus|playai|"
     r"moderation|guard|rerank|babbage|davinci|aqa",
     re.IGNORECASE,
 )
