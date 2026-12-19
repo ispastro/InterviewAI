@@ -32,9 +32,9 @@ interface AuthProviderProps {
 export function AuthProvider({ children }: AuthProviderProps) {
   const userStore = useUserStore();
 
-  // Try to auto-login in development (non-blocking)
+  // In development, sign in as a test user, but never over a real session.
   useEffect(() => {
-    if (authService.isDevelopment()) {
+    if (authService.isDevelopment() && !authService.getToken()) {
       authService.devLogin()
         .then(user => {
           if (user) userStore.login(user);

@@ -35,6 +35,16 @@ class Settings(BaseSettings):
     # This API's public address, for URLs that point back to it.
     API_BASE_URL: str = "http://localhost:8000"
 
+    # Sign in with GitHub (an OAuth App, free). Create one at
+    # https://github.com/settings/developers with the callback URL
+    #   {API_BASE_URL}/api/auth/github/callback
+    GITHUB_CLIENT_ID: str = ""
+    GITHUB_CLIENT_SECRET: str = ""
+    # Where the frontend lives, so sign-in can send people back to it.
+    FRONTEND_URL: str = "http://localhost:3000"
+    # How long a session lasts before signing in again.
+    SESSION_TTL_DAYS: int = 7
+
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:3001"]
     ENVIRONMENT: str = "development"
     APP_DEBUG: bool = False
@@ -55,6 +65,14 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT.lower() == "production"
+
+    @property
+    def github_sign_in_enabled(self) -> bool:
+        return bool(self.GITHUB_CLIENT_ID and self.GITHUB_CLIENT_SECRET)
+
+    @property
+    def github_callback_url(self) -> str:
+        return f"{self.API_BASE_URL.rstrip('/')}/api/auth/github/callback"
 
     @property
     def database_echo(self) -> bool:
