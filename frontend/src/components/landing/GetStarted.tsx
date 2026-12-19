@@ -8,7 +8,7 @@ export function GetStarted({ size }: { size?: 'sm' | 'md' }) {
   const signedIn = Boolean(useSessionToken());
   return (
     <PrimaryButton href={signedIn ? '/dashboard' : '/register'} size={size}>
-      {signedIn ? 'Open dashboard' : 'Get started'}
+      {signedIn ? 'Dashboard' : 'Get started'}
     </PrimaryButton>
   );
 }
