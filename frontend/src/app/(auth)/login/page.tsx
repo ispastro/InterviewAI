@@ -5,6 +5,7 @@ import { useSearchParams } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { AuthCard, Notice } from '@/components/auth/AuthCard';
 import { EarlyAccess } from '@/components/auth/EarlyAccess';
+import { SignedInRedirect } from '@/components/auth/SignedInRedirect';
 import { GitHubPrivacyNote, GitHubSignInButton, signInErrorMessage } from '@/components/auth/GitHubSignIn';
 import { config } from '@/lib/config';
 
@@ -13,11 +14,13 @@ function SignIn() {
   const error = signInErrorMessage(params.get('error'));
 
   return (
-    <AuthCard title="Sign in" subtitle="Use your GitHub account to start practising.">
-      {error && <Notice tone="error">{error}</Notice>}
-      <GitHubSignInButton next={params.get('next')} />
-      <GitHubPrivacyNote />
-    </AuthCard>
+    <SignedInRedirect next={params.get('next')}>
+      <AuthCard title="Sign in" subtitle="Use your GitHub account to start practising.">
+        {error && <Notice tone="error">{error}</Notice>}
+        <GitHubSignInButton next={params.get('next')} />
+        <GitHubPrivacyNote />
+      </AuthCard>
+    </SignedInRedirect>
   );
 }
 

@@ -1,5 +1,6 @@
 import { AuthCard } from '@/components/auth/AuthCard';
 import { EarlyAccess } from '@/components/auth/EarlyAccess';
+import { SignedInRedirect } from '@/components/auth/SignedInRedirect';
 import { GitHubPrivacyNote, GitHubSignInButton } from '@/components/auth/GitHubSignIn';
 import { config } from '@/lib/config';
 
@@ -7,9 +8,11 @@ import { config } from '@/lib/config';
 export default function RegisterPage() {
   if (!config.ACCOUNTS_OPEN) return <EarlyAccess />;
   return (
-    <AuthCard title="Create your account" subtitle="One click with GitHub. No password to remember.">
-      <GitHubSignInButton />
-      <GitHubPrivacyNote />
-    </AuthCard>
+    <SignedInRedirect>
+      <AuthCard title="Create your account" subtitle="One click with GitHub. No password to remember.">
+        <GitHubSignInButton />
+        <GitHubPrivacyNote />
+      </AuthCard>
+    </SignedInRedirect>
   );
 }

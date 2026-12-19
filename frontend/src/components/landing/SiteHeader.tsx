@@ -7,7 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { GITHUB_URL } from '@/lib/github';
 import { GitHubMark } from './icons';
 import { GitHubStars } from './StarCount';
-import { Logo, PrimaryButton, focusRing } from './ui';
+import { GetStarted } from './GetStarted';
+import { Logo, focusRing } from './ui';
 
 const links = [
   { label: 'How it works', href: '#how-it-works' },
@@ -113,9 +114,7 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
             <GitHubStars initial={stars} />
           </a>
           <div className="hidden sm:block">
-            <PrimaryButton href="/register" size="sm">
-              Get started
-            </PrimaryButton>
+            <GetStarted size="sm" />
           </div>
           <button
             type="button"
@@ -167,9 +166,7 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
                 <GitHubMark className="h-4 w-4" />
                 GitHub
               </a>
-              <PrimaryButton href="/register" size="sm">
-                Get started
-              </PrimaryButton>
+              <GetStarted size="sm" />
             </div>
           </motion.nav>
         )}

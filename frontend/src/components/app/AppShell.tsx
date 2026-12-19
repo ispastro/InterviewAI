@@ -1,13 +1,13 @@
 'use client';
 
-import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, type ReactNode } from 'react';
 import Link from 'next/link';
 import { usePathname, useRouter } from 'next/navigation';
 import { useQuery } from '@tanstack/react-query';
 import { KeyRound, LogOut, ScrollText } from 'lucide-react';
 import { useAuth } from '@/contexts/AuthContext';
 import { authService } from '@/services/auth.service';
-import { config } from '@/lib/config';
+import { useSessionToken } from '@/lib/session';
 import { BrandMark } from '@/components/landing/icons';
 import { Spinner, focusRing } from './ui';
 
@@ -16,17 +16,10 @@ const NAV = [
   { href: '/keys', label: 'AI key', icon: KeyRound, match: (p: string) => p.startsWith('/keys') },
 ];
 
-// The session token lives in localStorage, which only exists in the browser.
-const subscribe = (onChange: () => void) => {
-  window.addEventListener('storage', onChange);
-  return () => window.removeEventListener('storage', onChange);
-};
-const readToken = () => localStorage.getItem(config.JWT_STORAGE_KEY);
-
 export function AppShell({ children }: { children: ReactNode }) {
   const router = useRouter();
   const pathname = usePathname();
-  const token = useSyncExternalStore(subscribe, readToken, () => undefined);
+  const token = useSessionToken();
 
   // undefined = still on the server render; null = signed out.
   useEffect(() => {
