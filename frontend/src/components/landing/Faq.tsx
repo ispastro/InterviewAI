@@ -3,15 +3,15 @@ import { focusRing } from './ui';
 const faqs = [
   {
     q: 'Is my API key safe?',
-    a: 'It is encrypted before it is stored, never shown again, and only used for your own interviews. You can delete it at any time.',
+    a: 'Encrypted, never shown again, used only for your interviews. Delete it any time.',
   },
   {
     q: 'Which AI providers work?',
-    a: 'OpenAI, Anthropic, Groq, Google Gemini, OpenRouter, or any OpenAI-compatible endpoint.',
+    a: 'OpenAI, Anthropic, Groq, Gemini, OpenRouter, or any OpenAI-compatible API.',
   },
   {
     q: 'What does it cost?',
-    a: 'InterviewMe is free. Your provider bills you for what you use, and Groq and Gemini have free tiers.',
+    a: 'Free. You pay your provider; Groq and Gemini have free tiers.',
   },
   {
     q: 'Is it open source?',

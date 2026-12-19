@@ -3,20 +3,20 @@ import type { ReactNode } from 'react';
 
 /** Three steps, each shown as the product rather than an icon. */
 const steps: { title: string; text: string; artifact: ReactNode }[] = [
-  { title: 'Add your AI key', text: 'Any major provider. Checked, then stored encrypted.', artifact: <KeyCard /> },
-  { title: 'Paste the job', text: 'The interview is built from what the posting asks for.', artifact: <JobCard /> },
-  { title: 'Practise', text: 'Answer, get follow-ups, see your scores.', artifact: <PracticeCard /> },
+  { title: 'Add your AI key', text: 'Any major provider.', artifact: <KeyCard /> },
+  { title: 'Paste the job', text: 'Questions match the role.', artifact: <JobCard /> },
+  { title: 'Practise', text: 'Answer out loud. Get scored.', artifact: <PracticeCard /> },
 ];
 
 export function HowItWorks() {
   return (
     <ol className="grid gap-10 md:grid-cols-3 md:gap-6">
       {steps.map((step, i) => (
-        <li key={step.title}>
-          <div aria-hidden className="h-[188px] overflow-hidden rounded-xl bg-white p-4 ring-1 ring-brand-ink/[0.08]">
+        <li key={step.title} className="group">
+          <div aria-hidden className="h-[188px] overflow-hidden rounded-xl bg-white p-4 ring-1 ring-brand-ink/[0.08] transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-24px_rgba(8,54,64,0.45)] group-hover:ring-brand/40 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
             {step.artifact}
           </div>
-          <p className="mt-6 font-mono text-[11px] font-medium tracking-[0.2em] text-slate-400">
+          <p className="mt-6 font-mono text-[11px] font-medium tracking-[0.2em] text-slate-400 transition-colors group-hover:text-brand-text">
             {String(i + 1).padStart(2, '0')}
           </p>
           <h3 className="mt-2 text-lg font-semibold tracking-tight text-brand-ink">{step.title}</h3>

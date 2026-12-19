@@ -9,6 +9,7 @@ import { InterviewCall } from '@/components/landing/InterviewCall';
 import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
 import { Reveal, TiltIn } from '@/components/landing/Reveal';
+import { Scribble } from '@/components/landing/Scribble';
 import { SiteHeader } from '@/components/landing/SiteHeader';
 import {
   Container,
@@ -57,11 +58,8 @@ export default function LandingPage() {
           <section aria-labelledby="hero-title" className="relative">
             <Container className="pb-16 pt-16 text-center sm:pt-28">
               <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white/80 py-1 pl-1 pr-3 text-[13px] text-slate-600 backdrop-blur">
-                  <span className="rounded-full bg-brand-ink px-2 py-0.5 font-mono text-[10.5px] font-medium uppercase tracking-wider text-white">
-                    Beta
-                  </span>
-                  Bring your own AI key
+                <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white/80 px-3.5 py-1 text-[13px] text-slate-600 backdrop-blur">
+                  Interview prep for developers
                 </span>
               </Reveal>
               <Reveal delay={0.05}>
@@ -69,19 +67,22 @@ export default function LandingPage() {
                   id="hero-title"
                   className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-brand-ink sm:text-7xl lg:text-[5.5rem]"
                 >
-                  Practise for the job
+                  Mock interviews for
                   <br />
-                  <GradientText>you actually want.</GradientText>
+                  <span className="relative inline-block">
+                    <GradientText>the job you want.</GradientText>
+                    <Scribble className="text-brand-bright" />
+                  </span>
                 </h1>
               </Reveal>
               <Reveal delay={0.1}>
                 <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500 [text-wrap:balance] sm:text-xl">
-                  Paste any job description. Your AI interviewer is ready in seconds.
+                  Paste a job post. Practise until you nail it.
                 </p>
               </Reveal>
               <Reveal delay={0.15}>
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                  <PrimaryButton href="/register">Get early access</PrimaryButton>
+                  <PrimaryButton href="/register">Get started</PrimaryButton>
                   <SecondaryButton href="#how-it-works">See how it works</SecondaryButton>
                 </div>
               </Reveal>
@@ -111,7 +112,7 @@ export default function LandingPage() {
           <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 py-16 sm:py-28">
             <Container>
               <Reveal>
-                <SectionHeading id="how-title" pill="How it works" title="Ready in" highlight="three steps" />
+                <SectionHeading id="how-title" pill="How it works" title="Three steps to" highlight="your first mock" />
               </Reveal>
               <Reveal delay={0.1} className="mt-14">
                 <HowItWorks />
@@ -127,9 +128,9 @@ export default function LandingPage() {
                   <SectionHeading
                     id="feedback-title"
                     pill="Feedback"
-                    title="Know exactly"
-                    highlight="what to work on"
-                    description="Every skill the job asks for gets a score, backed by what you actually said."
+                    title="See your"
+                    highlight="weak spots"
+                    description="A score per skill, so you know what to practise next."
                   />
                 </Reveal>
                 <Reveal delay={0.1}>
@@ -169,14 +170,14 @@ export default function LandingPage() {
                   <div className="relative">
                     <div className="flex justify-center"><Eyebrow light>Free · Open source</Eyebrow></div>
                     <h2 id="cta-title" className="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[2.75rem] sm:leading-[1.1]">
-                      Walk into your next interview prepared
+                      Walk into your next interview ready
                     </h2>
                     <div className="mt-9 flex flex-wrap justify-center gap-3">
                       <Link
                         href="/register"
                         className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
                       >
-                        Get early access
+                        Get started
                         <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-deep">
                           <ArrowRight className="h-4 w-4 text-white transition duration-200 group-hover:translate-x-0.5" />
                         </span>
