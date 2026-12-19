@@ -4,6 +4,9 @@ import Link from 'next/link';
 import { useEffect, useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
+import { GITHUB_URL } from '@/lib/github';
+import { GitHubMark } from './icons';
+import { GitHubStars } from './StarCount';
 import { Logo, PrimaryButton, focusRing } from './ui';
 
 const links = [
@@ -12,7 +15,8 @@ const links = [
   { label: 'FAQ', href: '#faq' },
 ];
 
-export function SiteHeader() {
+/** stars: the star count rendered on the server; the header keeps it live from there. */
+export function SiteHeader({ stars = null }: { stars?: number | null }) {
   const [scrolled, setScrolled] = useState(false);
   const [open, setOpen] = useState(false);
   const [active, setActive] = useState<string | null>(null);
@@ -99,12 +103,15 @@ export function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2 sm:gap-4">
-          <Link
-            href="/login"
-            className={`hidden rounded-lg px-2 py-2 text-sm font-semibold text-brand-ink transition hover:text-brand-deep sm:block ${focusRing}`}
+          <a
+            href={GITHUB_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className={`group mr-1 hidden h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:text-brand-deep sm:flex ${focusRing}`}
           >
-            Log in
-          </Link>
+            <span className="sr-only">Star InterviewMe on GitHub: </span>
+            <GitHubStars initial={stars} />
+          </a>
           <div className="hidden sm:block">
             <PrimaryButton href="/register" size="sm">
               Get started
@@ -151,12 +158,15 @@ export function SiteHeader() {
               ))}
             </ul>
             <div className="mt-4 flex items-center gap-3 border-t border-brand-line pt-4">
-              <Link
-                href="/login"
-                className={`flex min-h-[44px] flex-1 items-center justify-center rounded-xl border border-slate-200 text-sm font-semibold ${focusRing}`}
+              <a
+                href={GITHUB_URL}
+                target="_blank"
+                rel="noopener noreferrer"
+                className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold ${focusRing}`}
               >
-                Log in
-              </Link>
+                <GitHubMark className="h-4 w-4" />
+                GitHub
+              </a>
               <PrimaryButton href="/register" size="sm">
                 Get started
               </PrimaryButton>
