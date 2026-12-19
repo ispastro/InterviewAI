@@ -8,11 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from app.config import settings
+from app.core.db_url import normalize_database_url
 
-# Heroku sets DATABASE_URL with postgres:// prefix, convert to postgresql+asyncpg://
-db_url = settings.DATABASE_URL
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql+asyncpg://", 1)
+db_url = normalize_database_url(settings.DATABASE_URL)
 
 is_sqlite = db_url.startswith("sqlite")
 

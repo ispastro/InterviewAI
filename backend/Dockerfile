@@ -42,6 +42,7 @@ EXPOSE 8000
 HEALTHCHECK --interval=30s --timeout=10s --start-period=40s --retries=3 \
     CMD curl -f http://localhost:8000/health || exit 1
 
-# One worker: interview session state is still held in process memory.
-# Raise this only after session state moves to a shared store (Valkey).
-CMD ["uvicorn", "app.main:app", "--host", "0.0.0.0", "--port", "8000", "--workers", "1"]
+# Bring the schema up to date (as the owner role, MIGRATION_DATABASE_URL), then
+# serve. One worker: sign-in codes and interview state live in process memory.
+# Raise it only after that state moves to a shared store (Valkey).
+CMD ["sh", "-c", "alembic upgrade head && exec uvicorn app.main:app --host 0.0.0.0 --port 8000 --workers 1 --proxy-headers --forwarded-allow-ips='*'"]
