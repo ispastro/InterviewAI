@@ -2,13 +2,13 @@ import { Manrope } from 'next/font/google';
 
 import { Faq } from '@/components/landing/Faq';
 import { HowItWorks } from '@/components/landing/HowItWorks';
-import { GitHubMark } from '@/components/landing/icons';
 import { InterviewCall } from '@/components/landing/InterviewCall';
 import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
 import { Reveal, TiltIn } from '@/components/landing/Reveal';
 import { Scribble } from '@/components/landing/Scribble';
 import { SiteHeader } from '@/components/landing/SiteHeader';
+import { getStarCount } from '@/lib/github';
 import {
   Container,
   GradientText,
@@ -22,9 +22,9 @@ import {
 
 const manrope = Manrope({ subsets: ['latin'], display: 'swap', variable: '--font-manrope' });
 
-const GITHUB_URL = 'https://github.com/ispastro/InterviewAI';
+export default async function LandingPage() {
+  const stars = await getStarCount();
 
-export default function LandingPage() {
   return (
     <div id="top" className={`landing ${manrope.variable} min-h-screen bg-white font-display text-brand-ink antialiased`}>
       <a
@@ -49,7 +49,7 @@ export default function LandingPage() {
           <div className="absolute left-1/2 top-[520px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(61,214,208,0.28),transparent)] blur-2xl" />
         </div>
 
-        <SiteHeader />
+        <SiteHeader stars={stars} />
 
         <main id="main">
           {/* Hero */}
@@ -170,17 +170,6 @@ export default function LandingPage() {
                     <h2 id="cta-title" className="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[2.75rem] sm:leading-[1.1]">
                       Walk into your next interview ready
                     </h2>
-                    <div className="mt-9 flex flex-wrap justify-center gap-3">
-                      <a
-                        href={GITHUB_URL}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
-                      >
-                        <GitHubMark className="h-4 w-4" />
-                        Star on GitHub
-                      </a>
-                    </div>
                   </div>
                 </div>
               </Reveal>
@@ -189,47 +178,17 @@ export default function LandingPage() {
         </main>
 
         <footer className="border-t border-brand-line bg-brand-surface">
-          <Container className="flex flex-col items-center justify-between gap-6 py-10 sm:flex-row">
-            <a href="#top" aria-label="Back to top" className={`inline-flex rounded-lg ${focusRing}`}>
-              <Logo />
+          <Container className="flex items-center justify-between gap-4 py-6">
+            <a href="#top" aria-label="InterviewMe, back to top" className={`inline-flex rounded-lg ${focusRing}`}>
+              <Logo markOnly />
             </a>
-            <nav aria-label="Footer">
-              <ul className="flex flex-wrap items-center justify-center gap-x-7 gap-y-3 text-sm text-slate-600">
-                {[
-                  ['How it works', '#how-it-works'],
-                  ['Feedback', '#feedback'],
-                  ['FAQ', '#faq'],
-                ].map(([label, href]) => (
-                  <li key={label}>
-                    <a href={href} className={`rounded transition hover:text-brand-deep ${focusRing}`}>
-                      {label}
-                    </a>
-                  </li>
-                ))}
-                <li>
-                  <a
-                    href={GITHUB_URL}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    aria-label="InterviewMe on GitHub"
-                    className={`flex h-9 w-9 items-center justify-center rounded-lg text-slate-500 transition hover:bg-white hover:text-brand-deep ${focusRing}`}
-                  >
-                    <GitHubMark className="h-[18px] w-[18px]" />
-                  </a>
-                </li>
-              </ul>
-            </nav>
+            <p className="text-xs text-slate-500">&copy; {new Date().getFullYear()} InterviewMe</p>
           </Container>
           <Container className="pointer-events-none select-none overflow-hidden">
-            <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] pt-4 text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">
+            <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">
               InterviewMe
             </p>
           </Container>
-          <div className="border-t border-brand-line">
-            <Container className="flex flex-col items-center justify-between gap-3 py-6 text-xs text-slate-500 sm:flex-row">
-              <p>&copy; {new Date().getFullYear()} InterviewMe</p>
-            </Container>
-          </div>
         </footer>
       </div>
       </MotionProvider>
