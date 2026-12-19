@@ -1,10 +1,26 @@
 {
   "name": "InterviewMe",
   "short_name": "InterviewMe",
-  "description": "AI-Powered Mock Interview Platform",
+  "description": "Mock interviews for developers, built from any job post",
   "start_url": "/",
   "display": "standalone",
   "background_color": "#ffffff",
-  "theme_color": "#3b82f6",
-  "icons": []
+  "theme_color": "#0E4F5C",
+  "icons": [
+    {
+      "src": "/icon-192.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    },
+    {
+      "src": "/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    }
+  ]
 }

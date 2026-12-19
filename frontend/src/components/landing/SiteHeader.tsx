@@ -7,9 +7,8 @@ import { AnimatePresence, motion } from 'framer-motion';
 import { Logo, PrimaryButton, focusRing } from './ui';
 
 const links = [
-  { label: 'Platform', href: '#platform' },
   { label: 'How it works', href: '#how-it-works' },
-  { label: 'Why us', href: '#why' },
+  { label: 'Feedback', href: '#feedback' },
   { label: 'FAQ', href: '#faq' },
 ];
 
