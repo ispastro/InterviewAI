@@ -9,7 +9,6 @@ from app.models import User
 from app.modules.auth.dependencies import get_current_user
 from app.modules.interviews import service as interview_service
 from app.schemas.interview import (
-    InterviewSummaryResponse,
     InterviewDetailResponse,
     InterviewListResponse,
     InterviewStatsResponse,

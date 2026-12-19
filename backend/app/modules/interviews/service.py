@@ -5,7 +5,7 @@ from sqlalchemy import select, and_
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy.orm import selectinload
 
-from app.models import User, Interview, Turn, Feedback, InterviewStatus, InterviewPhase
+from app.models import User, Interview, Feedback, InterviewStatus, InterviewPhase
 from app.modules.ai.cv_processor import analyze_cv_with_ai
 from app.modules.ai.jd_processor import analyze_jd_with_ai, compare_cv_to_jd, generate_interview_strategy
 from app.core.exceptions import NotFoundError, ValidationError, InterviewStateError, AIServiceError

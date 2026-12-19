@@ -32,22 +32,14 @@ class Settings(BaseSettings):
     REDIS_ENABLED: bool = False
     CACHE_TTL_SECONDS: int = 3600  # 1 hour default
 
-    # Upstash QStash (async job queue)
-    QSTASH_TOKEN: str = ""
-    QSTASH_CURRENT_SIGNING_KEY: str = ""
-    QSTASH_NEXT_SIGNING_KEY: str = ""
-    QSTASH_ENABLED: bool = False
-    API_BASE_URL: str = "http://localhost:8000"  # For QStash webhooks
+    # This API's public address, for URLs that point back to it.
+    API_BASE_URL: str = "http://localhost:8000"
 
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:3001"]
     ENVIRONMENT: str = "development"
     APP_DEBUG: bool = False
 
-    MAX_INTERVIEWS_PER_USER_PER_DAY: int = 10
-    MAX_WEBSOCKET_CONNECTIONS_PER_USER: int = 3
-
     MAX_FILE_SIZE_MB: int = 5
-    ALLOWED_FILE_TYPES: List[str] = ["pdf", "docx", "txt"]
 
     model_config = SettingsConfigDict(
         env_file=".env",

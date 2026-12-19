@@ -12,8 +12,7 @@ Features:
 """
 
 import json
-import re
-from typing import Dict, Any, List, Optional, Tuple
+from typing import Dict, Any, List, Optional
 from dataclasses import dataclass, field
 from datetime import datetime, timezone
 
@@ -488,12 +487,6 @@ class PromptCompressor:
             "recent_compressions": self.metrics.compression_history[-10:]  # Last 10
         }
     
-    def reset_metrics(self):
-        """Reset compression metrics"""
-        if self.enable_metrics:
-            self.metrics = CompressionMetrics()
-
-
 # Singleton instance
 _compressor_instance = None
 

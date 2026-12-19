@@ -31,18 +31,8 @@ cryptography==51.0.1
 # Retry logic for API calls
 tenacity==8.2.3
 
-# Redis for caching
-redis[hiredis]==5.0.1
-
 # Upstash Redis (serverless caching)
 upstash-redis==0.15.0
 
-# Upstash QStash (serverless job queue)
-qstash==2.0.3
-
-# HTTP client for QStash
+# HTTP client (OpenAI-compatible providers, tests)
 httpx==0.27.0
-
-# Logging
-structlog==24.4.0
-

@@ -1,15 +1,14 @@
-
 import uuid
-from typing import Dict, List, Any, Optional
+from typing import Dict, Any
 from datetime import datetime
 from sqlalchemy.ext.asyncio import AsyncSession
 from sqlalchemy import select
-from ...models.interview import Interview, Turn, InterviewPhase
+from ...models.interview import Turn, InterviewPhase
 from ...models import InterviewStatus
 from ...models.feedback import Feedback
 from ...models.user import User
 from ..interviews import service as interview_service
-from .connection_manager import ConnectionManager, SessionStatus, MessageType, InterviewSession
+from .connection_manager import ConnectionManager, SessionStatus, MessageType
 from .interview_conductor import InterviewConductor
 from .conversation_memory import ConversationMemory
 import json

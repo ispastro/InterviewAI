@@ -11,7 +11,7 @@ Provides intelligent caching for LLM responses with:
 import hashlib
 import json
 import logging
-from typing import Optional, Dict, Any
+from typing import Optional
 
 from app.integrations.upstash import get_redis
 from app.config import settings
@@ -200,53 +200,6 @@ class LLMCacheManager:
         result = await self.redis.delete(cache_key)
         return result > 0
     
-    async def clear_all(self) -> int:
-        """
-        Clear all LLM cache entries.
-        
-        Returns:
-            Number of keys deleted
-        """
-        if not self.redis.enabled:
-            return 0
-        
-        # Find all cache keys
-        keys = await self.redis.keys(f"{self.namespace}:*")
-        
-        if keys:
-            deleted = await self.redis.delete(*keys)
-            logger.info(f"LLM Cache CLEAR: deleted {deleted} keys")
-            return deleted
-        
-        return 0
-    
-    async def get_stats(self) -> Dict[str, Any]:
-        """
-        Get cache statistics.
-        
-        Returns:
-            Dict with cache stats
-        """
-        if not self.redis.enabled:
-            return {
-                "enabled": False,
-                "message": "Cache is disabled"
-            }
-        
-        # Get Redis metrics
-        redis_metrics = await self.redis.get_metrics()
-        
-        # Count LLM cache keys
-        keys = await self.redis.keys(f"{self.namespace}:*")
-        
-        return {
-            "enabled": True,
-            "llm_cache_keys": len(keys),
-            "default_ttl_seconds": self.default_ttl,
-            **redis_metrics
-        }
-
-
 # Singleton
 _llm_cache: Optional[LLMCacheManager] = None
 
