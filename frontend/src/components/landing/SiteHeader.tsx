@@ -5,7 +5,6 @@ import { useEffect, useState, type MouseEvent } from 'react';
 import { Menu, X } from 'lucide-react';
 import { AnimatePresence, motion } from 'framer-motion';
 import { GITHUB_URL } from '@/lib/github';
-import { GitHubMark } from './icons';
 import { GitHubStars } from './StarCount';
 import { GetStarted } from './GetStarted';
 import { Logo, focusRing } from './ui';
@@ -108,7 +107,7 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group mr-1 hidden h-10 w-10 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:text-brand-deep sm:flex ${focusRing}`}
+            className={`group flex h-11 w-11 items-center justify-center rounded-lg text-slate-600 transition-colors duration-200 hover:text-brand-deep sm:mr-1 sm:h-10 sm:w-10 ${focusRing}`}
           >
             <span className="sr-only">Star InterviewMe on GitHub: </span>
             <GitHubStars initial={stars} />
@@ -156,17 +155,8 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
                 </li>
               ))}
             </ul>
-            <div className="mt-4 flex items-center gap-3 border-t border-brand-line pt-4">
-              <a
-                href={GITHUB_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                className={`flex min-h-[44px] flex-1 items-center justify-center gap-2 rounded-xl border border-slate-200 text-sm font-semibold ${focusRing}`}
-              >
-                <GitHubMark className="h-4 w-4" />
-                GitHub
-              </a>
-              <GetStarted size="sm" />
+            <div className="mt-4 border-t border-brand-line pt-4 sm:hidden [&>a]:w-full">
+              <GetStarted />
             </div>
           </motion.nav>
         )}
