@@ -7,17 +7,6 @@ export interface AuthResponse {
   user: User;
 }
 
-export interface LoginRequest {
-  email: string;
-  password: string;
-}
-
-export interface RegisterRequest {
-  name: string;
-  email: string;
-  password: string;
-}
-
 export interface TokenValidationResponse {
   valid: boolean;
   user?: User;
@@ -25,8 +14,7 @@ export interface TokenValidationResponse {
 }
 
 class AuthService {
-  // Note: The backend uses NextAuth.js for authentication
-  // These methods are for direct API authentication if needed
+  // Signing in happens with GitHub (see the note further down).
   
   async validateToken(): Promise<TokenValidationResponse> {
     try {
@@ -121,26 +109,8 @@ class AuthService {
     }
   }
 
-  // Login method (for development/testing)
-  async login(email: string, password: string): Promise<User> {
-    // TODO: Implement actual login when backend auth is ready
-    // For now, use dev login with the provided email
-    if (this.isDevelopment()) {
-      // Extract name from email for display
-      const name = email.split('@')[0].replace(/[._-]/g, ' ').replace(/\b\w/g, l => l.toUpperCase());
-      return this.devLogin(email, name);
-    }
-    throw new Error('Login not implemented - use NextAuth.js');
-  }
-
-  // Register method (for development/testing)
-  async register(name: string, email: string, password: string): Promise<User> {
-    // TODO: Implement actual registration when backend auth is ready
-    if (this.isDevelopment()) {
-      return this.devLogin(email, name);
-    }
-    throw new Error('Registration not implemented - use NextAuth.js');
-  }
+  // Sign-in is "Continue with GitHub": see /api/auth/github on the backend
+  // and the /auth/callback page, which hands the session to AuthContext.login.
 
   // Check if running in development mode
   isDevelopment(): boolean {

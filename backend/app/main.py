@@ -6,12 +6,14 @@ from app.config import settings, validate_configuration
 from app.database import startup_database, shutdown_database, check_database_connection
 from app.core.error_handlers import register_exception_handlers
 from app.modules.auth.router import router as auth_router
+from app.modules.auth.github import router as github_auth_router
 from app.modules.interviews.router import router as interviews_router
 from app.modules.organizations.router import router as organizations_router
 from app.modules.jobs.router import router as jobs_router
 from app.modules.candidates.router import router as candidates_router
 from app.modules.interview_plans.router import router as interview_plans_router
 from app.modules.ai_providers.router import router as ai_providers_router
+from app.modules.practice_plans.router import router as practice_plans_router
 from app.modules.websocket.routes import router as websocket_router
 
 
@@ -85,12 +87,14 @@ app.add_middleware(
 register_exception_handlers(app)
 
 app.include_router(auth_router)
+app.include_router(github_auth_router)
 app.include_router(interviews_router)
 app.include_router(organizations_router)
 app.include_router(jobs_router)
 app.include_router(candidates_router)
 app.include_router(interview_plans_router)
 app.include_router(ai_providers_router)
+app.include_router(practice_plans_router)
 app.include_router(websocket_router)
 
 
