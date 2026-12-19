@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useUserStore } from '@/stores';
+import React, { createContext, useContext, useEffect } from 'react';
+import { useUserStore } from '@/stores/userStore';
 import { authService } from '@/services/auth.service';
 import type { User } from '@/types/backend';
 
