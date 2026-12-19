@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import Link from 'next/link';
 import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
 import { Captions, CaptionsOff, Mic, MicOff, Phone, PhoneOff, Target, Volume2 } from 'lucide-react';
 import { focusRing } from './ui';
@@ -138,16 +137,10 @@ export function InterviewCall() {
                 <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brand-bright">Mock finished</p>
                 <p className="mt-3 text-xl font-bold tracking-tight text-white">That was the demo.</p>
                 <p className="mt-2 text-[13px] text-white/70">Next time, it&rsquo;s your job post.</p>
-                <Link
-                  href="/register"
-                  className={`mt-7 inline-flex min-h-[44px] items-center rounded-xl bg-white px-5 text-sm font-semibold text-brand-deep transition hover:bg-brand-mist ${focusRing} focus-visible:ring-offset-brand-deep`}
-                >
-                  Get started
-                </Link>
                 <button
                   type="button"
                   onClick={restart}
-                  className={`mt-3 inline-flex min-h-[44px] items-center gap-2 rounded-xl px-4 text-sm font-medium text-white/80 transition hover:text-white ${focusRing} focus-visible:ring-offset-brand-deep`}
+                  className={`mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-brand-deep transition hover:bg-brand-mist ${focusRing} focus-visible:ring-offset-brand-deep`}
                 >
                   <Phone className="h-4 w-4" aria-hidden /> Restart
                 </button>

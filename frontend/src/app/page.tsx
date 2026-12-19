@@ -1,6 +1,4 @@
-import Link from 'next/link';
 import { Manrope } from 'next/font/google';
-import { ArrowRight } from 'lucide-react';
 
 import { Faq } from '@/components/landing/Faq';
 import { HowItWorks } from '@/components/landing/HowItWorks';
@@ -173,20 +171,11 @@ export default function LandingPage() {
                       Walk into your next interview ready
                     </h2>
                     <div className="mt-9 flex flex-wrap justify-center gap-3">
-                      <Link
-                        href="/register"
-                        className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-white py-1.5 pl-5 pr-1.5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
-                      >
-                        Get started
-                        <span aria-hidden className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-deep">
-                          <ArrowRight className="h-4 w-4 text-white transition duration-200 group-hover:translate-x-0.5" />
-                        </span>
-                      </Link>
                       <a
                         href={GITHUB_URL}
                         target="_blank"
                         rel="noopener noreferrer"
-                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl border border-white/20 px-5 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 ${focusRing} focus-visible:ring-offset-brand-deep`}
+                        className={`inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-brand-deep shadow-[0_10px_30px_-10px_rgba(0,0,0,0.5)] transition duration-200 hover:bg-brand-mist active:scale-[0.98] ${focusRing} focus-visible:ring-offset-brand-deep`}
                       >
                         <GitHubMark className="h-4 w-4" />
                         Star on GitHub
