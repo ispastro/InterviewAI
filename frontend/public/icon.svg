@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1024 1024">
+  <defs>
+    <linearGradient id="g" gradientUnits="userSpaceOnUse" x1="380" y1="790" x2="1200" y2="250">
+      <stop offset="0" stop-color="#0B4B55"/>
+      <stop offset="0.55" stop-color="#14A69E"/>
+      <stop offset="1" stop-color="#3FE0D2"/>
+    </linearGradient>
+    <radialGradient id="glow" cx="0.5" cy="0.5" r="0.5">
+      <stop offset="0" stop-color="#1FB5AD" stop-opacity="0.35"/>
+      <stop offset="1" stop-color="#1FB5AD" stop-opacity="0"/>
+    </radialGradient>
+  </defs>
+  <rect width="1024" height="1024" rx="224" fill="#061416"/>
+  <ellipse cx="512" cy="512" rx="430" ry="360" fill="url(#glow)"/>
+  <g transform="translate(-123.6 115) scale(0.81)">
+    <circle cx="573" cy="297" r="97" fill="url(#g)"/>
+    <polygon points="960,610 960,555 1155,360 1155,610" fill="url(#g)"/>
+    <rect x="965" y="540" width="240" height="240" rx="48" fill="url(#g)"/>
+    <path d="M425 775V540C425 470 500 455 545 500L690 645C720 675 765 675 795 645L1085 355C1115 325 1145 330 1145 400V700" fill="none" stroke="url(#g)" stroke-width="120" stroke-linejoin="round"/>
+  </g>
+</svg>
