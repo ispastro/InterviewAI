@@ -7,6 +7,7 @@ import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
 import { Reveal, TiltIn } from '@/components/landing/Reveal';
 import { Scribble } from '@/components/landing/Scribble';
+import { GetStarted } from '@/components/landing/GetStarted';
 import { SiteHeader } from '@/components/landing/SiteHeader';
 import { getStarCount } from '@/lib/github';
 import {
@@ -14,7 +15,6 @@ import {
   GradientText,
   Logo,
   Eyebrow,
-  PrimaryButton,
   SecondaryButton,
   SectionHeading,
   focusRing,
@@ -80,7 +80,7 @@ export default async function LandingPage() {
               </Reveal>
               <Reveal delay={0.15}>
                 <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                  <PrimaryButton href="/register">Get started</PrimaryButton>
+                  <GetStarted />
                   <SecondaryButton href="#how-it-works">See how it works</SecondaryButton>
                 </div>
               </Reveal>

@@ -3,7 +3,7 @@ name: CI/CD
 # Branch model: feature branches -> dev -> main (release).
 # Tests run for dev and main. The frontend is deployed by Vercel's Git integration
 # (production from main, a preview for each pull request).
-# The backend is not deployed from CI.
+# The backend is deployed to a Hugging Face Space after its tests pass on main.
 on:
   push:
     branches: [main, dev]
@@ -107,3 +107,37 @@ jobs:
       run: |
         cd frontend
         npm run build
+
+  # A release to main deploys backend/ to the Hugging Face Space named in the
+  # HF_SPACE repository variable (owner/space-name), with the HF_TOKEN secret
+  # (a Hugging Face token with write access). Skipped until HF_SPACE is set.
+  # The Space runs `alembic upgrade head` and then the API on every start.
+  deploy-backend:
+    name: Deploy Backend
+    needs: test-backend
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && vars.HF_SPACE != ''
+    runs-on: ubuntu-latest
+    concurrency:
+      group: deploy-backend
+      cancel-in-progress: false
+
+    steps:
+    - name: Checkout code
+      uses: actions/checkout@v4
+
+    - name: Push the backend to the Space
+      env:
+        HF_TOKEN: ${{ secrets.HF_TOKEN }}
+        HF_SPACE: ${{ vars.HF_SPACE }}
+      run: |
+        set -eu
+        out="$(mktemp -d)"
+        rsync -a --exclude tests --exclude '__pycache__' --exclude '.env*' backend/ "$out/"
+        cp deploy/huggingface/README.md "$out/README.md"
+        cd "$out"
+        git init -q -b main
+        git config user.name "github-actions[bot]"
+        git config user.email "github-actions[bot]@users.noreply.github.com"
+        git add -A
+        git commit -q -m "Deploy ${GITHUB_SHA::7}"
+        git push --force "https://deploy:${HF_TOKEN}@huggingface.co/spaces/${HF_SPACE}" main

@@ -10,6 +10,7 @@ the exceptions below. Each one tells the engine what to do next:
     ProviderRateLimited       throttled: retried briefly, then pause and resume
     ProviderModelError        model gone or not allowed: pick another model
     ProviderContextTooLarge   input too long for the model or plan: shorten it
+    ProviderOutputLimit       asked for a longer reply than the model allows: ask for less
     ProviderUnavailable       provider down or unreachable: retry or fail over
     ProviderRefusal           the model declined: rephrase, never retry blindly
 
@@ -90,6 +91,10 @@ class ProviderContextTooLarge(ValidationError):
     pass
 
 
+class ProviderOutputLimit(ValidationError):
+    pass
+
+
 class ProviderListingUnavailable(ValidationError):
     """The endpoint has no model list; the key may still be able to chat."""
 
@@ -109,8 +114,11 @@ class ChatProvider(Protocol):
     async def list_models(self) -> list[ModelOption]:
         """Chat models this key can use. Costs no tokens."""
 
-    async def complete(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> ChatResult:
-        """The model's full reply."""
+    async def complete(
+        self, messages: Sequence[ChatMessage], *, max_tokens: int, json_output: bool = False
+    ) -> ChatResult:
+        """The model's full reply. json_output asks for a JSON object where the provider
+        supports it; callers still parse and validate the text."""
 
     def stream(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> AsyncIterator[StreamEvent]:
         """The reply as it is generated; the last event carries finish_reason and usage."""
@@ -137,7 +145,7 @@ def normalize_messages(messages: Sequence[ChatMessage]) -> list[ChatMessage]:
 # Models that cannot hold a text conversation: embeddings, speech, images,
 # moderation and legacy completion models.
 _NON_CHAT = re.compile(
-    r"embed|whisper|tts|speech|transcribe|audio|realtime|dall-e|image|imagen|veo|"
+    r"embed|whisper|tts|speech|transcribe|audio|realtime|dall-e|image|imagen|veo|orpheus|playai|"
     r"moderation|guard|rerank|babbage|davinci|aqa",
     re.IGNORECASE,
 )
@@ -160,6 +168,14 @@ _CONTEXT = (
 def looks_like_quota(text: str) -> bool:
     lowered = text.lower()
     return any(marker in lowered for marker in _QUOTA)
+
+
+_OUTPUT_LIMIT = ("max_tokens", "max_completion_tokens", "output tokens", "max_output_tokens")
+
+
+def looks_like_output_limit(text: str) -> bool:
+    lowered = text.lower()
+    return any(marker in lowered for marker in _OUTPUT_LIMIT)
 
 
 def looks_like_context(text: str) -> bool:
