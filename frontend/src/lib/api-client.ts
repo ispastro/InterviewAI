@@ -1,74 +1,58 @@
 import { config } from './config';
 import { ApiError } from './errors';
 
+type ErrorBody = { message?: unknown; detail?: unknown } | string | null;
+
+/** Pull a readable message out of the backend's error JSON ({error, message, detail?}). */
+function extractErrorMessage(error: ErrorBody): string {
+  if (!error) return 'Request failed';
+  if (typeof error === 'string') return error;
+  if (typeof error.message === 'string') return error.message;
+  if (typeof error.detail === 'string') return error.detail;
+  if (Array.isArray(error.detail)) {
+    return error.detail.map((item: { msg?: string }) => item?.msg || JSON.stringify(item)).join('; ');
+  }
+  return 'Request failed';
+}
+
 class ApiClient {
-  private baseURL: string;
   private token: string | null = null;
 
-  constructor(baseURL: string) {
-    this.baseURL = baseURL;
-    this.loadToken();
-  }
-
-  private loadToken() {
+  constructor(private baseURL: string) {
     if (typeof window !== 'undefined') {
       this.token = localStorage.getItem(config.JWT_STORAGE_KEY);
     }
   }
 
-  private async request<T>(
-    endpoint: string,
-    options: RequestInit = {}
-  ): Promise<T> {
-    const url = `${this.baseURL}${endpoint}`;
-    const headers: HeadersInit = {
-      'Content-Type': 'application/json',
-      ...options.headers,
-    };
+  private async send<T>(endpoint: string, init: RequestInit, json: boolean): Promise<T> {
+    const headers: Record<string, string> = json ? { 'Content-Type': 'application/json' } : {};
+    if (this.token) headers.Authorization = `Bearer ${this.token}`;
 
-    if (this.token) {
-      (headers as any).Authorization = `Bearer ${this.token}`;
-    }
-
-    const response = await fetch(url, {
-      ...options,
-      headers,
-    });
+    const response = await fetch(`${this.baseURL}${endpoint}`, { ...init, headers });
 
     if (response.status === 401) {
       this.clearToken();
       if (typeof window !== 'undefined') {
-        window.location.href = '/login';
+        window.location.href = `/login?next=${encodeURIComponent(window.location.pathname)}`;
       }
-      throw new ApiError(401, 'Unauthorized');
+      throw new ApiError(401, 'Your session has ended. Please sign in again.');
     }
-
     if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new ApiError(response.status, this.extractErrorMessage(error), error);
+      const error = await response.json().catch(() => null);
+      throw new ApiError(response.status, extractErrorMessage(error), error);
     }
-
+    // 204 No Content (e.g. after a delete) has no body to parse.
+    if (response.status === 204) return undefined as T;
     return response.json();
   }
 
-  private extractErrorMessage(error: any): string {
-    if (!error) return 'Request failed';
-    if (typeof error === 'string') return error;
-    if (typeof error.message === 'string') return error.message;
-    if (typeof error.detail === 'string') return error.detail;
-    if (Array.isArray(error.detail)) {
-      return error.detail
-        .map((item: any) => item?.msg || JSON.stringify(item))
-        .join('; ');
-    }
-    return 'Request failed';
+  private sendJson<T>(method: string, endpoint: string, data?: unknown): Promise<T> {
+    return this.send<T>(endpoint, { method, body: data === undefined ? undefined : JSON.stringify(data) }, true);
   }
 
   setToken(token: string) {
     this.token = token;
-    if (typeof window !== 'undefined') {
-      localStorage.setItem(config.JWT_STORAGE_KEY, token);
-    }
+    if (typeof window !== 'undefined') localStorage.setItem(config.JWT_STORAGE_KEY, token);
   }
 
   clearToken() {
@@ -79,95 +63,30 @@ class ApiClient {
     }
   }
 
-  getBaseURL(): string {
-    return this.baseURL;
-  }
-
   getToken(): string | null {
     return this.token;
   }
 
-  // HTTP methods
   get<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'GET' });
+    return this.sendJson<T>('GET', endpoint);
   }
 
-  post<T>(endpoint: string, data?: any): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: 'POST',
-      body: data ? JSON.stringify(data) : undefined,
-    });
+  post<T>(endpoint: string, data?: unknown): Promise<T> {
+    return this.sendJson<T>('POST', endpoint, data);
   }
 
-  put<T>(endpoint: string, data?: any): Promise<T> {
-    return this.request<T>(endpoint, {
-      method: 'PUT',
-      body: data ? JSON.stringify(data) : undefined,
-    });
+  patch<T>(endpoint: string, data?: unknown): Promise<T> {
+    return this.sendJson<T>('PATCH', endpoint, data);
   }
 
   delete<T>(endpoint: string): Promise<T> {
-    return this.request<T>(endpoint, { method: 'DELETE' });
+    return this.sendJson<T>('DELETE', endpoint);
   }
 
-  // File upload method
-  async uploadFile<T>(endpoint: string, file: File): Promise<T> {
-    const formData = new FormData();
-    formData.append('file', file);
-
-    const headers: HeadersInit = {};
-    if (this.token) {
-      (headers as any).Authorization = `Bearer ${this.token}`;
-    }
-
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
-    if (response.status === 401) {
-      this.clearToken();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
-      }
-      throw new ApiError(401, 'Unauthorized');
-    }
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new ApiError(response.status, this.extractErrorMessage(error), error);
-    }
-
-    return response.json();
-  }
-
-  async postForm<T>(endpoint: string, formData: FormData): Promise<T> {
-    const headers: HeadersInit = {};
-    if (this.token) {
-      (headers as any).Authorization = `Bearer ${this.token}`;
-    }
-
-    const response = await fetch(`${this.baseURL}${endpoint}`, {
-      method: 'POST',
-      headers,
-      body: formData,
-    });
-
-    if (response.status === 401) {
-      this.clearToken();
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
-      }
-      throw new ApiError(401, 'Unauthorized');
-    }
-
-    if (!response.ok) {
-      const error = await response.json().catch(() => ({}));
-      throw new ApiError(response.status, this.extractErrorMessage(error), error);
-    }
-
-    return response.json();
+  uploadFile<T>(endpoint: string, file: File): Promise<T> {
+    const body = new FormData();
+    body.append('file', file);
+    return this.send<T>(endpoint, { method: 'POST', body }, false);
   }
 }
 

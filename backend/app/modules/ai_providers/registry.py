@@ -65,6 +65,8 @@ PROVIDERS: dict[str, ProviderSpec] = {
             key_url="https://console.groq.com/keys",
             key_prefix="gsk_",
             json_mode=True,
+            # Strongest free chat models first; the first one the key offers is preselected.
+            suggested_models=("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"),
         ),
         ProviderSpec(
             id="gemini",
