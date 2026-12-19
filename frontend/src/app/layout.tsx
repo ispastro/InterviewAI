@@ -17,7 +17,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "InterviewMe | AI-Powered Mock Interviews",
-  description: "Practice your interview skills with our AI-powered mock interview simulator. Get real-time feedback, improve your communication, and land your dream job.",
+  description: "Paste any job description, bring your own AI key, and practise with an interviewer built for that job.",
   keywords: [
     "interview practice", 
     "mock interview", 
@@ -70,8 +70,8 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <head>
-        <link rel="icon" href="/favicon.ico" />
-        <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
+        <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" sizes="any" />
+        <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
         <link rel="manifest" href="/manifest.json" />
       </head>
       <body

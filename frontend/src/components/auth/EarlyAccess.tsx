@@ -9,7 +9,7 @@ export function EarlyAccess() {
   return (
     <AuthCard
       title="Opening soon"
-      subtitle="InterviewMe is in early access. Accounts open shortly; until then, follow along on GitHub."
+      subtitle="Accounts open shortly. Until then, follow along on GitHub."
     >
       <div className="flex flex-col gap-3">
         <a

@@ -1,33 +1,29 @@
 import { useId } from 'react';
 
 /**
- * InterviewMe mark: a conversation bubble with a check inside.
- * The interview, and the evidence-backed verdict it produces.
+ * InterviewMe mark: a person (the dot of the "i") whose body ribbons into an "M".
+ * Drawn on one continuous teal gradient so it reads on light and dark backgrounds.
  */
 export function BrandMark({ className = 'h-8 w-8' }: { className?: string }) {
   const id = useId();
+  const fill = `url(#${id}-g)`;
   return (
-    <svg viewBox="0 0 32 32" className={className} aria-hidden focusable="false">
+    <svg viewBox="335 40 900 900" className={className} aria-hidden focusable="false">
       <defs>
-        <linearGradient id={`${id}-bg`} x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#1FB5AD" />
-          <stop offset="1" stopColor="#0E4F5C" />
+        <linearGradient id={`${id}-g`} gradientUnits="userSpaceOnUse" x1="380" y1="790" x2="1200" y2="250">
+          <stop offset="0" stopColor="#0B4B55" />
+          <stop offset="0.55" stopColor="#14A69E" />
+          <stop offset="1" stopColor="#3FE0D2" />
         </linearGradient>
       </defs>
-      <rect width="32" height="32" rx="9" fill={`url(#${id}-bg)`} />
+      <circle cx="573" cy="297" r="97" fill={fill} />
+      <polygon points="960,610 960,555 1155,360 1155,610" fill={fill} />
+      <rect x="965" y="540" width="240" height="240" rx="48" fill={fill} />
       <path
-        d="M11 8.5h10a3 3 0 0 1 3 3v5.5a3 3 0 0 1-3 3h-4.6l-4.4 3.5V20H11a3 3 0 0 1-3-3v-5.5a3 3 0 0 1 3-3Z"
+        d="M425 775V540C425 470 500 455 545 500L690 645C720 675 765 675 795 645L1085 355C1115 325 1145 330 1145 400V700"
         fill="none"
-        stroke="#fff"
-        strokeWidth="1.9"
-        strokeLinejoin="round"
-      />
-      <path
-        d="m12.6 14.3 2.1 2.1 4.6-4.6"
-        fill="none"
-        stroke="#3DD6D0"
-        strokeWidth="2.1"
-        strokeLinecap="round"
+        stroke={fill}
+        strokeWidth="120"
         strokeLinejoin="round"
       />
     </svg>

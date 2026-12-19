@@ -1,183 +1,99 @@
-import { Check, Copy, Link2 } from 'lucide-react';
+import { Check, KeyRound, Sparkles } from 'lucide-react';
 import type { ReactNode } from 'react';
 
-/**
- * How it works, shown as the product at each step rather than icons:
- * the job form, the generated plan, the invite link and the shortlist.
- */
+/** Three steps, each shown as the product rather than an icon. */
 const steps: { title: string; text: string; artifact: ReactNode }[] = [
-  {
-    title: 'Describe the role',
-    text: 'Paste the job. Add the skills and values that matter.',
-    artifact: <RoleForm />,
-  },
-  {
-    title: 'Approve the plan',
-    text: 'Review the drafted questions and rubrics. Edit, then approve.',
-    artifact: <PlanReview />,
-  },
-  {
-    title: 'Share one link',
-    text: 'Candidates interview when it suits them. No scheduling.',
-    artifact: <InviteLink />,
-  },
-  {
-    title: 'Decide on evidence',
-    text: 'A ranked shortlist, with quotes behind every score.',
-    artifact: <Shortlist />,
-  },
+  { title: 'Add your AI key', text: 'Any major provider.', artifact: <KeyCard /> },
+  { title: 'Paste the job', text: 'Questions match the role.', artifact: <JobCard /> },
+  { title: 'Practise', text: 'Answer out loud. Get scored.', artifact: <PracticeCard /> },
 ];
 
 export function HowItWorks() {
   return (
-    <ol className="relative grid gap-x-6 gap-y-8 sm:gap-y-14 md:grid-cols-2 lg:grid-cols-4">
-      {/* The flow line connecting the steps */}
-      <span aria-hidden className="absolute left-0 right-0 top-[7px] hidden h-px bg-brand-line lg:block" />
-      <span
-        aria-hidden
-        className="absolute left-0 top-[7px] hidden h-px w-3/4 bg-gradient-to-r from-brand via-brand to-transparent lg:block"
-      />
+    <ol className="grid gap-10 md:grid-cols-3 md:gap-6">
       {steps.map((step, i) => (
-        <li key={step.title} className="relative">
-          <div className="flex items-center gap-1">
-            <span
-              aria-hidden
-              className={`relative z-10 h-[15px] w-[15px] rounded-full border-[3px] ${
-                i < 3 ? 'border-brand bg-white' : 'border-brand-line bg-white'
-              }`}
-            />
-            <span className="relative z-10 bg-[#F9FBFB] px-2 font-mono text-[11px] font-medium tracking-[0.2em] text-slate-400">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-          </div>
-
-          <div aria-hidden className="mt-6 hidden h-[188px] overflow-hidden rounded-xl sm:block bg-white p-4 ring-1 ring-brand-ink/[0.08]">
+        <li key={step.title} className="group">
+          <div aria-hidden className="h-[188px] overflow-hidden rounded-xl bg-white p-4 ring-1 ring-brand-ink/[0.08] transition duration-300 ease-out group-hover:-translate-y-1 group-hover:shadow-[0_24px_40px_-24px_rgba(8,54,64,0.45)] group-hover:ring-brand/40 motion-reduce:transition-none motion-reduce:group-hover:translate-y-0">
             {step.artifact}
           </div>
-
-          <h3 className="mt-3 text-lg font-semibold tracking-tight text-brand-ink sm:mt-6">{step.title}</h3>
-          <p className="mt-2 text-[15px] leading-relaxed text-slate-500">{step.text}</p>
+          <p className="mt-6 font-mono text-[11px] font-medium tracking-[0.2em] text-slate-400 transition-colors group-hover:text-brand-text">
+            {String(i + 1).padStart(2, '0')}
+          </p>
+          <h3 className="mt-2 text-lg font-semibold tracking-tight text-brand-ink">{step.title}</h3>
+          <p className="mt-1.5 text-[15px] leading-relaxed text-slate-500">{step.text}</p>
         </li>
       ))}
     </ol>
   );
 }
 
-function Field({ label, children }: { label: string; children: ReactNode }) {
-  return (
-    <div>
-      <p className="text-[10px] font-medium text-slate-400">{label}</p>
-      <div className="mt-1">{children}</div>
-    </div>
-  );
-}
-
-function RoleForm() {
-  return (
-    <div className="space-y-3">
-      <Field label="Job title">
-        <div className="rounded-md px-2.5 py-1.5 text-[12px] font-medium text-brand-ink ring-1 ring-slate-200">
-          Senior Backend Engineer
-          <span className="ml-0.5 inline-block h-3 w-px translate-y-0.5 animate-pulse bg-brand-ink motion-reduce:animate-none" />
-        </div>
-      </Field>
-      <Field label="Must-have skills">
-        <div className="flex flex-wrap gap-1">
-          {['Python', 'PostgreSQL', 'Event queues'].map((t) => (
-            <span key={t} className="rounded px-1.5 py-0.5 text-[10.5px] text-slate-600 ring-1 ring-slate-200">
-              {t}
-            </span>
-          ))}
-        </div>
-      </Field>
-      <Field label="Culture values">
-        <div className="flex flex-wrap gap-1">
-          {['Ownership', 'Candour'].map((t) => (
-            <span key={t} className="rounded bg-brand-mist px-1.5 py-0.5 text-[10.5px] font-medium text-brand-text">
-              {t}
-            </span>
-          ))}
-        </div>
-      </Field>
-    </div>
-  );
-}
-
-function PlanReview() {
-  const items = [
-    ['Distributed systems', 3],
-    ['Data modelling', 2],
-    ['Incident ownership', 2],
-    ['Candour in feedback', 2],
-  ] as const;
+function KeyCard() {
+  const providers = ['OpenAI', 'Anthropic', 'Groq', 'Gemini', 'OpenRouter'];
   return (
     <div className="flex h-full flex-col">
-      <p className="text-[11px] font-semibold text-brand-ink">Interview plan · 9 questions</p>
-      <ul className="mt-2 flex-1 divide-y divide-slate-100">
-        {items.map(([name, count]) => (
-          <li key={name} className="flex items-center justify-between py-1.5 text-[11px]">
-            <span className="flex items-center gap-1.5 text-slate-600">
-              <Check className="h-3 w-3 text-brand" /> {name}
-            </span>
-            <span className="tabular-nums text-slate-400">{count}q</span>
-          </li>
+      <div className="flex flex-wrap gap-1">
+        {providers.map((p) => (
+          <span
+            key={p}
+            className={`rounded px-1.5 py-0.5 text-[10.5px] ${
+              p === 'Anthropic' ? 'bg-brand-ink font-semibold text-white' : 'text-slate-600 ring-1 ring-slate-200'
+            }`}
+          >
+            {p}
+          </span>
         ))}
-      </ul>
-      <div className="flex justify-end">
-        <span className="rounded-md bg-brand-ink px-2.5 py-1 text-[10.5px] font-semibold text-white">Approve plan</span>
+      </div>
+      <div className="mt-3 flex items-center gap-2 rounded-md px-2.5 py-2 ring-1 ring-slate-200">
+        <KeyRound className="h-3.5 w-3.5 text-slate-400" />
+        <span className="font-mono text-[11px] tracking-wider text-slate-500">sk-ant-••••••••••3f9a</span>
+      </div>
+      <p className="mt-auto flex items-center gap-1.5 text-[11px] font-medium text-emerald-700">
+        <Check className="h-3.5 w-3.5" /> Key works · claude-sonnet-5-5
+      </p>
+    </div>
+  );
+}
+
+function JobCard() {
+  return (
+    <div className="flex h-full flex-col">
+      <div className="space-y-1.5 rounded-md bg-slate-50 p-2.5 ring-1 ring-slate-200">
+        <span className="block h-1.5 w-11/12 rounded-full bg-slate-200" />
+        <span className="block h-1.5 w-4/5 rounded-full bg-slate-200" />
+        <span className="block h-1.5 w-2/3 rounded-full bg-slate-200" />
+      </div>
+      <p className="mt-3 flex items-center gap-1 text-[10.5px] font-medium text-slate-400">
+        <Sparkles className="h-3 w-3 text-brand" /> Found in the posting
+      </p>
+      <div className="mt-1.5 flex flex-wrap gap-1">
+        {['Python', 'PostgreSQL', 'REST APIs', 'Kubernetes', 'Ownership'].map((t) => (
+          <span key={t} className="rounded bg-brand-mist px-1.5 py-0.5 text-[10.5px] font-medium text-brand-text">
+            {t}
+          </span>
+        ))}
       </div>
     </div>
   );
 }
 
-function InviteLink() {
+function PracticeCard() {
   return (
     <div className="flex h-full flex-col">
-      <p className="text-[11px] font-semibold text-brand-ink">Candidate link</p>
-      <div className="mt-2 flex items-center gap-2 rounded-md bg-slate-50 px-2.5 py-2 ring-1 ring-slate-200">
-        <Link2 className="h-3.5 w-3.5 text-slate-400" />
-        <span className="flex-1 truncate font-mono text-[10.5px] text-slate-600">interviewme.ai/i/acme-sbe</span>
-        <Copy className="h-3.5 w-3.5 text-slate-400" />
-      </div>
+      <p className="text-[10.5px] font-medium text-slate-400">Question 3 of 8</p>
+      <p className="mt-1.5 text-[12px] leading-snug text-brand-ink">
+        &ldquo;How did you find the slow query, and how did you know the fix worked?&rdquo;
+      </p>
       <div className="mt-auto space-y-1.5">
         <div className="flex justify-between text-[10.5px]">
-          <span className="text-slate-500">14 invited</span>
-          <span className="font-semibold tabular-nums text-brand-ink">9 completed</span>
+          <span className="text-slate-500">PostgreSQL</span>
+          <span className="font-semibold tabular-nums text-brand-ink">3 / 4</span>
         </div>
-        <div className="h-1.5 rounded-full bg-slate-100">
-          <div className="h-1.5 w-[64%] rounded-full bg-brand" />
+        <div className="flex gap-1">
+          {[0, 1, 2, 3].map((i) => (
+            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < 3 ? 'bg-brand' : 'bg-slate-100'}`} />
+          ))}
         </div>
-        <p className="text-[10px] text-slate-400">Last interview finished 12 min ago</p>
       </div>
-    </div>
-  );
-}
-
-function Shortlist() {
-  const rows = [
-    ['Amara O.', '4.4', 'Advance'],
-    ['Priya N.', '4.1', 'Advance'],
-    ['Daniel M.', '3.1', 'Review'],
-    ['Sofia R.', '2.6', 'Decline'],
-  ] as const;
-  const tone: Record<string, string> = {
-    Advance: 'text-emerald-700',
-    Review: 'text-amber-700',
-    Decline: 'text-slate-400',
-  };
-  return (
-    <div>
-      <p className="text-[11px] font-semibold text-brand-ink">Shortlist · ranked by rubric</p>
-      <ul className="mt-2 divide-y divide-slate-100">
-        {rows.map(([name, score, status], i) => (
-          <li key={name} className="flex items-center gap-2 py-1.5 text-[11px]">
-            <span className="w-3 tabular-nums text-slate-400">{i + 1}</span>
-            <span className="flex-1 font-medium text-slate-700">{name}</span>
-            <span className="w-7 text-right font-semibold tabular-nums text-brand-ink">{score}</span>
-            <span className={`w-14 text-right text-[10.5px] font-semibold ${tone[status]}`}>{status}</span>
-          </li>
-        ))}
-      </ul>
     </div>
   );
 }

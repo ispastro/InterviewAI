@@ -12,9 +12,6 @@ export function AuthCard({ title, subtitle, children }: { title: string; subtitl
         <p className="mt-2 text-[15px] text-slate-600">{subtitle}</p>
         <div className="mt-8">{children}</div>
       </div>
-      <p className="mt-6 text-center font-mono text-[11px] uppercase tracking-[0.18em] text-brand-deep/70">
-        Free while in beta · No credit card
-      </p>
     </div>
   );
 }
