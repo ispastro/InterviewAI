@@ -6,6 +6,7 @@ from app.config import settings, validate_configuration
 from app.database import startup_database, shutdown_database, check_database_connection
 from app.core.error_handlers import register_exception_handlers
 from app.modules.auth.router import router as auth_router
+from app.modules.auth.github import router as github_auth_router
 from app.modules.interviews.router import router as interviews_router
 from app.modules.organizations.router import router as organizations_router
 from app.modules.jobs.router import router as jobs_router
@@ -86,6 +87,7 @@ app.add_middleware(
 register_exception_handlers(app)
 
 app.include_router(auth_router)
+app.include_router(github_auth_router)
 app.include_router(interviews_router)
 app.include_router(organizations_router)
 app.include_router(jobs_router)
