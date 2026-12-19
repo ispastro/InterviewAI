@@ -1,7 +1,7 @@
 'use client';
 
-import React, { createContext, useContext, useEffect, useState } from 'react';
-import { useUserStore } from '@/stores';
+import React, { createContext, useContext } from 'react';
+import { useUserStore } from '@/stores/userStore';
 import { authService } from '@/services/auth.service';
 import type { User } from '@/types/backend';
 
@@ -31,19 +31,6 @@ interface AuthProviderProps {
 
 export function AuthProvider({ children }: AuthProviderProps) {
   const userStore = useUserStore();
-
-  // Try to auto-login in development (non-blocking)
-  useEffect(() => {
-    if (authService.isDevelopment()) {
-      authService.devLogin()
-        .then(user => {
-          if (user) userStore.login(user);
-        })
-        .catch(() => {
-          // Silently fail - user can login manually
-        });
-    }
-  }, []);
 
   const login = async (token: string) => {
     userStore.setLoading(true);
@@ -95,34 +82,4 @@ export function AuthProvider({ children }: AuthProviderProps) {
       {children}
     </AuthContext.Provider>
   );
-}
-
-// Higher-order component for protected routes
-export function withAuth<P extends object>(
-  Component: React.ComponentType<P>
-) {
-  return function AuthenticatedComponent(props: P) {
-    const { isAuthenticated, isLoading } = useAuth();
-
-    if (isLoading) {
-      return (
-        <div className="min-h-screen flex items-center justify-center bg-white">
-          <div className="text-center">
-            <div className="w-12 h-12 border-4 border-[#E5E7EB] border-t-[#0D9488] rounded-full animate-spin mx-auto mb-4" />
-            <p className="text-[#475569] font-[Lexend]">Loading...</p>
-          </div>
-        </div>
-      );
-    }
-
-    if (!isAuthenticated) {
-      // Redirect to login page
-      if (typeof window !== 'undefined') {
-        window.location.href = '/login';
-      }
-      return null;
-    }
-
-    return <Component {...props} />;
-  };
 }
