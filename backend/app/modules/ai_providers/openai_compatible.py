@@ -28,6 +28,7 @@ from app.modules.ai_providers.base import (
     ProviderContextTooLarge,
     ProviderListingUnavailable,
     ProviderModelError,
+    ProviderOutputLimit,
     ProviderPermissionError,
     ProviderQuotaExceeded,
     ProviderRateLimited,
@@ -37,13 +38,15 @@ from app.modules.ai_providers.base import (
     Usage,
     is_chat_model,
     looks_like_context,
+    looks_like_output_limit,
     looks_like_quota,
     normalize_messages,
     scrub,
 )
 from app.modules.ai_providers.registry import ProviderSpec
 
-DEFAULT_TIMEOUT = httpx.Timeout(60.0, connect=10.0)
+# A long reply arrives in one piece after the model finishes, so allow for it.
+DEFAULT_TIMEOUT = httpx.Timeout(180.0, connect=10.0)
 MAX_ATTEMPTS = 3
 MAX_RETRY_WAIT_SECONDS = 8.0
 RETRY_STATUSES = {429, 500, 502, 503, 504, 529}
@@ -143,6 +146,8 @@ class OpenAICompatibleProvider:
             raise ProviderAuthError(f"{name} rejected this API key", detail)
         if status == 403:
             raise ProviderPermissionError(f"This {name} key is not allowed to do that", detail)
+        if status == 400 and looks_like_output_limit(message):
+            raise ProviderOutputLimit(f"This {name} model cannot write a reply that long", detail)
         if status == 413 or looks_like_context(message):
             raise ProviderContextTooLarge(f"The request is too long for this {name} model or plan", detail)
         if status == 429:
@@ -185,21 +190,27 @@ class OpenAICompatibleProvider:
                 )
         return sorted(models.values(), key=lambda m: m.id)
 
-    def _body(self, messages: Sequence[ChatMessage], max_tokens: int, stream: bool) -> dict[str, Any]:
+    def _body(
+        self, messages: Sequence[ChatMessage], max_tokens: int, stream: bool, json_output: bool = False
+    ) -> dict[str, Any]:
         body: dict[str, Any] = {
             "model": self.model,
             "messages": [{"role": m.role, "content": m.content} for m in normalize_messages(messages)],
             self.spec.max_tokens_field: max_tokens,
             "stream": stream,
         }
+        if json_output and self.spec.json_mode:
+            body["response_format"] = {"type": "json_object"}
         if stream and self.spec.stream_usage:
             body["stream_options"] = {"include_usage": True}
         return body
 
-    async def complete(self, messages: Sequence[ChatMessage], *, max_tokens: int) -> ChatResult:
+    async def complete(
+        self, messages: Sequence[ChatMessage], *, max_tokens: int, json_output: bool = False
+    ) -> ChatResult:
         async with self._client() as client:
             response = await self._send(
-                client, "POST", "/chat/completions", during="chat", body=self._body(messages, max_tokens, False)
+                client, "POST", "/chat/completions", during="chat", body=self._body(messages, max_tokens, False, json_output)
             )
             try:
                 data = response.json()

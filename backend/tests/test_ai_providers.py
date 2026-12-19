@@ -26,6 +26,7 @@ from app.modules.ai_providers.base import (
     ProviderContextTooLarge,
     ProviderListingUnavailable,
     ProviderModelError,
+    ProviderOutputLimit,
     ProviderPermissionError,
     ProviderQuotaExceeded,
     ProviderRateLimited,
@@ -217,6 +218,7 @@ def test_messages_are_normalized_for_strict_chat_templates():
         ("text-embedding-3-small", False), ("whisper-large-v3", False), ("tts-1", False),
         ("dall-e-3", False), ("omni-moderation-latest", False), ("meta-llama/llama-guard-4-12b", False),
         ("gpt-4o-realtime-preview", False), ("babbage-002", False), ("imagen-3.0", False),
+        ("canopylabs/orpheus-v1-english", False), ("playai-tts", False),
     ],
 )
 def test_only_models_that_can_hold_a_conversation_are_offered(model_id, chat):
@@ -259,6 +261,13 @@ def test_model_is_never_guessed_from_a_long_list():
     # A key that cannot list models: the user's choice is trusted, the probe decides.
     assert require_model(groq, "llama3", None) == "llama3"
     assert suggest_model(groq, None) is None
+
+
+def test_groq_preselects_a_strong_chat_model_not_the_first_listed():
+    groq = get_provider_spec("groq")
+    listed = [ModelOption("allam-2-7b"), ModelOption("llama-3.3-70b-versatile"), ModelOption("openai/gpt-oss-120b")]
+    assert suggest_model(groq, listed) == "openai/gpt-oss-120b"
+    assert suggest_model(groq, listed[:2]) == "llama-3.3-70b-versatile"
 
 
 async def test_keys_that_may_chat_but_not_list_are_not_rejected():
@@ -711,3 +720,48 @@ async def test_anthropic_refusal_is_raised_not_returned_as_an_answer():
 
     with pytest.raises(ProviderRefusal):
         await anthropic_provider(handler).complete(CHAT, max_tokens=50)
+
+
+# --- JSON replies and output limits ---------------------------------------------
+
+
+@pytest.mark.parametrize("provider_id, json_mode", [("openai", True), ("groq", True), ("openrouter", False)])
+async def test_json_mode_is_requested_only_where_the_provider_supports_it(provider_id, json_mode):
+    bodies = []
+
+    def handler(request):
+        bodies.append(json.loads(request.content))
+        return reply('{"ok": true}')
+
+    await openai_provider(provider_id, handler).complete(CHAT, max_tokens=100, json_output=True)
+    await openai_provider(provider_id, handler).complete(CHAT, max_tokens=100)
+    assert ("response_format" in bodies[0]) is json_mode
+    if json_mode:
+        assert bodies[0]["response_format"] == {"type": "json_object"}
+    assert "response_format" not in bodies[1]
+
+
+@pytest.mark.parametrize("message", [
+    "max_tokens is too large: 20000. This model supports at most 8192 completion tokens",
+    "Invalid 'max_completion_tokens': integer above maximum value",
+])
+async def test_asking_for_a_longer_reply_than_the_model_allows_is_its_own_error(message):
+    def handler(request):
+        return httpx.Response(400, json={"error": {"message": message}})
+
+    with pytest.raises(ProviderOutputLimit):
+        await openai_provider("openai", handler).complete(CHAT, max_tokens=20000)
+
+
+async def test_anthropic_output_limit_is_its_own_error():
+    response = anthropic_error(
+        400, "invalid_request_error",
+        "max_tokens: 200000 > 128000, which is the maximum allowed number of output tokens")
+    with pytest.raises(ProviderOutputLimit):
+        await anthropic_provider(lambda request: response).complete(CHAT, max_tokens=200000)
+
+
+async def test_anthropic_accepts_the_json_hint_and_answers_normally():
+    result = await anthropic_provider(lambda r: message_stream(['{"a": 1}'])).complete(
+        CHAT, max_tokens=100, json_output=True)
+    assert result.text == '{"a": 1}'

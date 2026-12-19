@@ -37,10 +37,6 @@ class User(Base):
     def display_name(self) -> str:
         return self.name or self.email.split("@")[0]
 
-    @property
-    def is_oauth_user(self) -> bool:
-        return self.oauth_provider is not None
-
     def to_dict(self) -> dict:
         return {
             "id": str(self.id),

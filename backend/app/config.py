@@ -32,22 +32,24 @@ class Settings(BaseSettings):
     REDIS_ENABLED: bool = False
     CACHE_TTL_SECONDS: int = 3600  # 1 hour default
 
-    # Upstash QStash (async job queue)
-    QSTASH_TOKEN: str = ""
-    QSTASH_CURRENT_SIGNING_KEY: str = ""
-    QSTASH_NEXT_SIGNING_KEY: str = ""
-    QSTASH_ENABLED: bool = False
-    API_BASE_URL: str = "http://localhost:8000"  # For QStash webhooks
+    # This API's public address, for URLs that point back to it.
+    API_BASE_URL: str = "http://localhost:8000"
+
+    # Sign in with GitHub (an OAuth App, free). Create one at
+    # https://github.com/settings/developers with the callback URL
+    #   {API_BASE_URL}/api/auth/github/callback
+    GITHUB_CLIENT_ID: str = ""
+    GITHUB_CLIENT_SECRET: str = ""
+    # Where the frontend lives, so sign-in can send people back to it.
+    FRONTEND_URL: str = "http://localhost:3000"
+    # How long a session lasts before signing in again.
+    SESSION_TTL_DAYS: int = 7
 
     CORS_ORIGINS: List[str] = ["http://localhost:3000", "http://localhost:3001"]
     ENVIRONMENT: str = "development"
     APP_DEBUG: bool = False
 
-    MAX_INTERVIEWS_PER_USER_PER_DAY: int = 10
-    MAX_WEBSOCKET_CONNECTIONS_PER_USER: int = 3
-
     MAX_FILE_SIZE_MB: int = 5
-    ALLOWED_FILE_TYPES: List[str] = ["pdf", "docx", "txt"]
 
     model_config = SettingsConfigDict(
         env_file=".env",
@@ -63,6 +65,14 @@ class Settings(BaseSettings):
     @property
     def is_production(self) -> bool:
         return self.ENVIRONMENT.lower() == "production"
+
+    @property
+    def github_sign_in_enabled(self) -> bool:
+        return bool(self.GITHUB_CLIENT_ID and self.GITHUB_CLIENT_SECRET)
+
+    @property
+    def github_callback_url(self) -> str:
+        return f"{self.API_BASE_URL.rstrip('/')}/api/auth/github/callback"
 
     @property
     def database_echo(self) -> bool:

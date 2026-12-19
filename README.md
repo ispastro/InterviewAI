@@ -24,6 +24,7 @@ You pay nothing to InterviewMe. The AI calls run on your own key, so you stay in
 | Job description to interview plan | Done (backend), waiting for review |
 | Live interview with your key | In progress |
 | Scorecard after the interview | Planned |
+| Sign in with GitHub | Done, waiting for review |
 | Sign-up on the live site | Opens when the backend is hosted |
 
 ## Run it on your computer

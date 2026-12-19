@@ -213,6 +213,7 @@ async def get_provider_for_user(
     user_id: uuid.UUID,
     role: ModelRole = "conversation",
     credential_id: Optional[uuid.UUID] = None,
+    factory: ProviderFactory = build_provider,
 ) -> ChatProvider:
     """A provider for the user's chosen key (their default unless one is named)."""
     if credential_id is not None:
@@ -224,4 +225,4 @@ async def get_provider_for_user(
         credential = result.scalar_one_or_none()
         if credential is None:
             raise NotFoundError("Add an AI provider key to start interviewing")
-    return provider_for(credential, role)
+    return provider_for(credential, role, factory)

@@ -1,9 +1,6 @@
 from datetime import datetime
 from typing import Dict, Any, List, Optional
 from pydantic import BaseModel, Field, validator
-import uuid
-
-from app.models.interview import InterviewStatus, InterviewPhase
 
 
 def _enum_or_str(value: Any) -> Any:
@@ -15,25 +12,6 @@ def _loaded_attr(obj: Any, attr_name: str) -> Any:
     return state_dict.get(attr_name) if attr_name in state_dict else None
 
 
-class CreateInterviewRequest(BaseModel):
-    jd_text: str = Field(..., min_length=100, max_length=10000)
-    target_company: Optional[str] = Field(None, max_length=255)
-
-    @validator('jd_text')
-    def validate_jd_text(cls, v):
-        if not v.strip():
-            raise ValueError("Job description cannot be empty")
-        return v.strip()
-
-    @validator('target_company')
-    def validate_target_company(cls, v):
-        if v is not None:
-            v = v.strip()
-            if not v:
-                return None
-        return v
-
-
 class UpdateInterviewRequest(BaseModel):
     target_company: Optional[str] = Field(None, max_length=255)
 
@@ -43,17 +21,6 @@ class UpdateInterviewRequest(BaseModel):
             v = v.strip()
             if not v:
                 return None
-        return v
-
-
-class InterviewActionRequest(BaseModel):
-    action: str = Field(...)
-    metadata: Optional[Dict[str, Any]] = None
-
-    @validator('action')
-    def validate_action(cls, v):
-        if v not in ['start', 'complete', 'pause']:
-            raise ValueError("Action must be one of: start, complete, pause")
         return v
 
 
@@ -202,14 +169,6 @@ class FileInfoResponse(BaseModel):
     is_supported: bool
     max_allowed_size_mb: int
     estimated_processing_time_seconds: Optional[float] = None
-
-
-class InterviewErrorResponse(BaseModel):
-    error: str
-    message: str
-    interview_id: Optional[str] = None
-    current_status: Optional[str] = None
-    allowed_actions: List[str] = Field(default_factory=list)
 
 
 def create_interview_summary_response(interview) -> InterviewSummaryResponse:

@@ -8,11 +8,9 @@ from sqlalchemy.ext.asyncio import AsyncEngine, AsyncSession, async_sessionmaker
 from sqlalchemy.orm import DeclarativeBase, Mapped, Session, mapped_column
 
 from app.config import settings
+from app.core.db_url import normalize_database_url
 
-# Heroku sets DATABASE_URL with postgres:// prefix, convert to postgresql+asyncpg://
-db_url = settings.DATABASE_URL
-if db_url.startswith("postgres://"):
-    db_url = db_url.replace("postgres://", "postgresql+asyncpg://", 1)
+db_url = normalize_database_url(settings.DATABASE_URL)
 
 is_sqlite = db_url.startswith("sqlite")
 
@@ -103,18 +101,6 @@ async def get_db() -> AsyncGenerator[AsyncSession, None]:
             raise
         finally:
             await session.close()
-
-
-async def create_tables():
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.create_all)
-
-
-async def drop_tables():
-    if settings.is_production:
-        raise RuntimeError("Cannot drop tables in production!")
-    async with engine.begin() as conn:
-        await conn.run_sync(Base.metadata.drop_all)
 
 
 async def check_database_connection():

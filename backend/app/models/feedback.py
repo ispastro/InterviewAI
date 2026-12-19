@@ -1,7 +1,7 @@
 import uuid
 from typing import Dict, Any, List, Optional
 
-from sqlalchemy import String, Text, Float, ForeignKey, Index
+from sqlalchemy import Text, Float, ForeignKey, Index
 from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy import JSON
 from sqlalchemy.orm import Mapped, mapped_column, relationship
@@ -75,14 +75,6 @@ class Feedback(Base):
         high = [s.get("action", "") for s in self.suggestions if s.get("priority", "").lower() == "high"]
         return high if high else [s.get("action", "") for s in self.suggestions[:3]]
 
-    def get_phase_score(self, phase: str) -> Optional[float]:
-        return self.phase_scores.get(phase)
-
-    def get_skill_score(self, skill: str) -> Optional[float]:
-        if not self.skill_assessment:
-            return None
-        return self.skill_assessment.get(skill, {}).get("score")
-
     def to_dict(self, include_detailed: bool = True) -> Dict[str, Any]:
         data = {
             "id": str(self.id),
@@ -106,30 +98,3 @@ class Feedback(Base):
                 "generation_metadata": self.generation_metadata,
             })
         return data
-
-    @classmethod
-    def create_from_analysis(
-        cls,
-        interview_id: uuid.UUID,
-        overall_score: float,
-        strengths: List[Dict[str, Any]],
-        weaknesses: List[Dict[str, Any]],
-        suggestions: List[Dict[str, Any]],
-        phase_scores: Dict[str, float],
-        summary: str = None,
-        detailed_analysis: str = None,
-        skill_assessment: Dict[str, Any] = None,
-        generation_metadata: Dict[str, Any] = None,
-    ) -> "Feedback":
-        return cls(
-            interview_id=interview_id,
-            overall_score=overall_score,
-            summary=summary,
-            strengths=strengths,
-            weaknesses=weaknesses,
-            suggestions=suggestions,
-            phase_scores=phase_scores,
-            skill_assessment=skill_assessment,
-            detailed_analysis=detailed_analysis,
-            generation_metadata=generation_metadata,
-        )

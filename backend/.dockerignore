@@ -52,18 +52,6 @@ test_*.py
 *_test.py
 tests/
 
-# Development scripts
-ai_debug.py
-ai_demo.py
-debug_*.py
-comprehensive_test.py
-cv_processor_test.py
-detailed_debug.py
-fresh_cv_test.py
-json_parser_util.py
-production_validation.py
-websocket_demo.py
-
 # Git
 .git/
 .gitignore

@@ -30,6 +30,8 @@ class ProviderSpec:
     max_tokens_field: str = "max_tokens"
     # Sends stream_options.include_usage, which some compatible servers reject.
     stream_usage: bool = False
+    # Accepts response_format {"type": "json_object"}.
+    json_mode: bool = False
 
 
 PROVIDERS: dict[str, ProviderSpec] = {
@@ -43,6 +45,7 @@ PROVIDERS: dict[str, ProviderSpec] = {
             key_url="https://platform.openai.com/api-keys",
             key_prefix="sk-",
             max_tokens_field="max_completion_tokens",
+            json_mode=True,
             stream_usage=True,
         ),
         ProviderSpec(
@@ -61,6 +64,9 @@ PROVIDERS: dict[str, ProviderSpec] = {
             default_base_url="https://api.groq.com/openai/v1",
             key_url="https://console.groq.com/keys",
             key_prefix="gsk_",
+            json_mode=True,
+            # Strongest free chat models first; the first one the key offers is preselected.
+            suggested_models=("openai/gpt-oss-120b", "llama-3.3-70b-versatile", "openai/gpt-oss-20b"),
         ),
         ProviderSpec(
             id="gemini",

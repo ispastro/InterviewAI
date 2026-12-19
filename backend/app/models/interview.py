@@ -105,10 +105,6 @@ class Interview(Base):
         return f"<Interview(id={self.id}, user_id={self.user_id}, status={self.status}, role={self.target_role})>"
 
     @property
-    def is_ready_to_start(self) -> bool:
-        return self.status == InterviewStatus.READY
-
-    @property
     def is_in_progress(self) -> bool:
         return self.status == InterviewStatus.IN_PROGRESS
 
