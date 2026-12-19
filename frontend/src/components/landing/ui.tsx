@@ -63,7 +63,7 @@ export function PrimaryButton({
   return (
     <Link
       href={href}
-      className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-brand-deep font-semibold text-white shadow-[0_10px_24px_-10px_rgba(14,79,92,0.7),inset_0_1px_0_rgba(255,255,255,0.12)] transition duration-200 hover:bg-brand-deeper active:scale-[0.98] ${focusRing} ${
+      className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-brand-deep font-semibold text-white transition duration-200 hover:bg-brand-deeper active:scale-[0.98] ${focusRing} ${
         small ? 'py-1.5 pl-4 pr-1.5 text-[13px]' : 'py-1.5 pl-5 pr-1.5 text-sm'
       }`}
     >
@@ -145,13 +145,16 @@ export function SectionHeading({
   );
 }
 
-export function Logo({ light = false }: { light?: boolean }) {
+/** The mark, with the "InterviewMe" name beside it unless markOnly is set. */
+export function Logo({ markOnly = false }: { markOnly?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
-      <BrandMark className="h-8 w-8 drop-shadow-[0_2px_6px_rgba(14,79,92,0.25)]" />
-      <span className={`text-[17px] font-bold tracking-tight ${light ? 'text-white' : 'text-brand-ink'}`}>
-        Interview<span className={light ? 'text-brand-bright' : 'text-brand-text'}>Me</span>
-      </span>
+      <BrandMark className={`${markOnly ? 'h-9 w-9' : 'h-8 w-8'} drop-shadow-[0_2px_6px_rgba(14,79,92,0.25)]`} />
+      {!markOnly && (
+        <span className="text-[17px] font-bold tracking-tight text-brand-ink">
+          Interview<span className="text-brand-text">Me</span>
+        </span>
+      )}
     </span>
   );
 }

@@ -79,6 +79,20 @@ module.exports = {
           '0%': { transform: 'scale(0.9)', opacity: '0.7' },
           '100%': { transform: 'scale(1.35)', opacity: '0' },
         },
+        // GitHub star badge: each number rolls up into place, then a gleam sweeps across.
+        'star-tick': {
+          '0%': { transform: 'translateY(90%)', opacity: '0' },
+          '100%': { transform: 'translateY(0)', opacity: '1' },
+        },
+        'star-shine': {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(200%)' },
+        },
+        // Same sweep under another name, so hovering restarts it.
+        'star-shine-hover': {
+          '0%': { transform: 'translateX(0)' },
+          '100%': { transform: 'translateX(200%)' },
+        },
         "accordion-down": {
           from: { height: 0 },
           to: { height: "var(--radix-accordion-content-height)" },
@@ -92,6 +106,9 @@ module.exports = {
         wave: 'wave 1.1s ease-in-out infinite',
         float: 'float 6s ease-in-out infinite',
         'pulse-ring': 'pulse-ring 2.4s cubic-bezier(0.22, 1, 0.36, 1) infinite',
+        'star-tick': 'star-tick 0.22s cubic-bezier(0.22, 1, 0.36, 1)',
+        'star-shine': 'star-shine 0.9s ease-out 0.15s both',
+        'star-shine-hover': 'star-shine-hover 0.7s ease-out both',
         "accordion-down": "accordion-down 0.2s ease-out",
         "accordion-up": "accordion-up 0.2s ease-out",
       },
