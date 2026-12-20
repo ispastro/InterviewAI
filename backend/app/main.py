@@ -14,6 +14,7 @@ from app.modules.candidates.router import router as candidates_router
 from app.modules.interview_plans.router import router as interview_plans_router
 from app.modules.ai_providers.router import router as ai_providers_router
 from app.modules.practice_plans.router import router as practice_plans_router
+from app.modules.practice_interviews.router import router as practice_interviews_router
 from app.modules.websocket.routes import router as websocket_router
 
 
@@ -79,6 +80,7 @@ app.include_router(candidates_router)
 app.include_router(interview_plans_router)
 app.include_router(ai_providers_router)
 app.include_router(practice_plans_router)
+app.include_router(practice_interviews_router)
 app.include_router(websocket_router)
 
 

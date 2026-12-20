@@ -142,3 +142,85 @@ export function relativeDate(iso: string): string {
   if (days < 7) return `${days} days ago`;
   return new Date(iso).toLocaleDateString(undefined, { day: 'numeric', month: 'short' });
 }
+
+/* -------------------------------------------------- practice interviews */
+
+export type InterviewStatus = 'in_progress' | 'finished' | 'scored';
+export type TurnKind = 'main' | 'follow_up' | 'clarify' | 'closing';
+
+export interface InterviewTurn {
+  seq: number;
+  kind: TurnKind;
+  question_id: string | null;
+  ai_text: string;
+  answer: string | null;
+  answer_source: 'typed' | 'voice' | null;
+  asked_at: string;
+  answered_at: string | null;
+}
+
+export interface SkillFeedback {
+  id: string;
+  name: string;
+  weight: number;
+  level: number | null;
+  level_label: string | null;
+  quotes: string[];
+  went_well: string;
+  to_improve: string;
+}
+
+export interface InterviewFeedback {
+  summary: string;
+  skills: SkillFeedback[];
+  strengths: string[];
+  next_steps: string[];
+}
+
+export interface InterviewSummary {
+  id: string;
+  plan_id: string | null;
+  role_title: string;
+  company: string | null;
+  duration_minutes: number;
+  status: InterviewStatus;
+  ended_reason: 'completed' | 'time_up' | 'ended_early' | null;
+  overall_score: number | null;
+  created_at: string;
+  finished_at: string | null;
+}
+
+export interface Interview extends InterviewSummary {
+  question_index: number;
+  question_count: number;
+  elapsed_seconds: number;
+  turns: InterviewTurn[];
+  feedback: InterviewFeedback | null;
+  provider: string | null;
+  model: string | null;
+  input_tokens: number;
+  output_tokens: number;
+}
+
+const INTERVIEWS = '/api/me/practice-interviews';
+
+export const interviewsApi = {
+  list: (planId?: string) =>
+    apiClient.get<InterviewSummary[]>(planId ? `${INTERVIEWS}?plan_id=${encodeURIComponent(planId)}` : INTERVIEWS),
+  get: (id: string) => apiClient.get<Interview>(`${INTERVIEWS}/${id}`),
+  start: (planId: string) => apiClient.post<Interview>(INTERVIEWS, { plan_id: planId }),
+  answer: (id: string, text: string, source: 'typed' | 'voice' = 'typed') =>
+    apiClient.post<Interview>(`${INTERVIEWS}/${id}/answers`, { text, source }),
+  end: (id: string) => apiClient.post<Interview>(`${INTERVIEWS}/${id}/end`),
+  feedback: (id: string) => apiClient.post<Interview>(`${INTERVIEWS}/${id}/feedback`),
+  remove: (id: string) => apiClient.delete<void>(`${INTERVIEWS}/${id}`),
+};
+
+/** Average skill level 1–4 as a short label. */
+export function scoreLabel(score: number | null): string {
+  if (score === null) return 'Not enough evidence';
+  if (score >= 3.5) return 'Strong';
+  if (score >= 2.5) return 'Solid';
+  if (score >= 1.5) return 'Developing';
+  return 'Early';
+}
