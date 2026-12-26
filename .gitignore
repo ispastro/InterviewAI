@@ -89,10 +89,13 @@ tmp/
 # Alembic
 alembic/versions/*.pyc
 
-# Documentation files (keep local only)
-docs/**/*.md
-backend/docs/**/*.md
-*.md
-!README.md
+# Private notes (everything else, docs included, is tracked)
+notes/
+*.local.md
 backend/COMMIT_MESSAGE_*.txt
 COMMIT_MESSAGE_*.txt
+
+# Local research output and Claude Code settings
+research_notes/
+reports/
+.claude/settings.local.json
