@@ -3,8 +3,18 @@
 import { useState } from 'react';
 import { useParams, useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
-import { ChevronDown, Clock, Mic, RefreshCw, Trash2 } from 'lucide-react';
-import { plansApi, type Competency, type Plan, type PlanQuestion } from '@/lib/practice-api';
+import Link from 'next/link';
+import { ChevronDown, ChevronRight, Clock, Mic, RefreshCw, Trash2 } from 'lucide-react';
+import {
+  interviewsApi,
+  plansApi,
+  relativeDate,
+  scoreLabel,
+  type Competency,
+  type InterviewSummary,
+  type Plan,
+  type PlanQuestion,
+} from '@/lib/practice-api';
 import { Badge, Button, Card, ErrorNote, PageHeader, Spinner, errorMessage, focusRing } from '@/components/app/ui';
 
 const KIND_LABEL: Record<PlanQuestion['kind'], string> = {
@@ -27,6 +37,13 @@ export default function PlanPage() {
       queryClient.invalidateQueries({ queryKey: ['plans'] });
     },
   });
+  const start = useMutation({
+    mutationFn: () => interviewsApi.start(id),
+    onSuccess: (interview) => {
+      queryClient.setQueryData(['interview', interview.id], interview);
+      router.push(`/interviews/${interview.id}`);
+    },
+  });
   const remove = useMutation({
     mutationFn: () => plansApi.remove(id),
     onSuccess: () => {
@@ -47,7 +64,7 @@ export default function PlanPage() {
   }
 
   const p = plan.data;
-  const busy = regenerate.isPending || remove.isPending;
+  const busy = regenerate.isPending || remove.isPending || start.isPending;
 
   return (
     <>
@@ -69,29 +86,30 @@ export default function PlanPage() {
         <div>
           <p className="text-lg font-bold tracking-tight">Ready when you are</p>
           <p className="mt-0.5 text-[14.5px] text-white/70">
-            {p.questions.length} questions across {p.competencies.length} skills. Live voice interviews are coming next.
+            {p.questions.length} questions across {p.competencies.length} skills, run on your own AI key.
           </p>
         </div>
         <div className="flex items-center gap-2">
           <button
             type="button"
-            disabled
-            className="inline-flex h-11 cursor-not-allowed items-center gap-2 rounded-xl bg-white/15 px-5 text-sm font-semibold text-white/80"
+            disabled={busy}
+            onClick={() => start.mutate()}
+            className={`inline-flex h-11 items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-brand-deeper transition hover:bg-brand-mist active:scale-[0.98] disabled:cursor-not-allowed disabled:opacity-60 ${focusRing}`}
           >
             <Mic className="h-4 w-4" aria-hidden />
-            Start interview
-            <span className="rounded-full bg-brand-bright/25 px-2 py-0.5 text-[11px] text-brand-bright">Soon</span>
+            {start.isPending ? 'Starting…' : 'Start interview'}
           </button>
         </div>
       </div>
 
-      {(regenerate.isError || remove.isError) && (
+      {(regenerate.isError || remove.isError || start.isError) && (
         <div className="mb-6">
-          <ErrorNote>{errorMessage(regenerate.error ?? remove.error)}</ErrorNote>
+          <ErrorNote>{errorMessage(regenerate.error ?? remove.error ?? start.error)}</ErrorNote>
         </div>
       )}
 
       <div className={`space-y-10 transition-opacity ${regenerate.isPending ? 'pointer-events-none opacity-50' : ''}`}>
+        <PastInterviews planId={p.id} />
         <Skills competencies={p.competencies} />
         <Questions plan={p} />
       </div>
@@ -115,6 +133,41 @@ export default function PlanPage() {
         </div>
       </footer>
     </>
+  );
+}
+
+const STATUS_TEXT: Record<InterviewSummary['status'], string> = {
+  in_progress: 'In progress',
+  finished: 'Awaiting feedback',
+  scored: 'Feedback ready',
+};
+
+function PastInterviews({ planId }: { planId: string }) {
+  const interviews = useQuery({ queryKey: ['interviews', planId], queryFn: () => interviewsApi.list(planId) });
+  if (!interviews.data?.length) return null;
+  return (
+    <section>
+      <h2 className="mb-3 text-[13px] font-semibold uppercase tracking-wider text-slate-500">Your interviews</h2>
+      <Card className="divide-y divide-brand-line">
+        {interviews.data.map((interview) => (
+          <Link
+            key={interview.id}
+            href={`/interviews/${interview.id}`}
+            className={`flex items-center justify-between gap-4 px-5 py-3.5 transition hover:bg-brand-surface ${focusRing}`}
+          >
+            <span className="text-[14.5px] font-medium">{relativeDate(interview.created_at)}</span>
+            <span className="flex items-center gap-3 text-[13px] text-slate-500">
+              {interview.status === 'scored' ? (
+                <Badge tone="brand">{scoreLabel(interview.overall_score)}</Badge>
+              ) : (
+                STATUS_TEXT[interview.status]
+              )}
+              <ChevronRight className="h-4 w-4" aria-hidden />
+            </span>
+          </Link>
+        ))}
+      </Card>
+    </section>
   );
 }
 

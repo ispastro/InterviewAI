@@ -54,23 +54,25 @@ export function PrimaryButton({
   href,
   children,
   size = 'md',
+  light = false,
 }: {
   href: string;
   children: ReactNode;
   size?: 'sm' | 'md';
+  light?: boolean;
 }) {
   const small = size === 'sm';
   return (
     <Link
       href={href}
-      className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl bg-brand-deep font-semibold text-white transition duration-200 hover:bg-brand-deeper active:scale-[0.98] ${focusRing} ${
+      className={`group inline-flex min-h-[44px] items-center gap-3 rounded-xl font-semibold transition duration-200 active:scale-[0.98] ${light ? 'bg-white text-brand-deeper hover:bg-teal-50' : 'bg-brand-deep text-white hover:bg-brand-deeper'} ${focusRing} ${
         small ? 'py-1.5 pl-4 pr-1.5 text-[13px]' : 'py-1.5 pl-5 pr-1.5 text-sm'
       }`}
     >
       {children}
       <span
         aria-hidden
-        className={`flex items-center justify-center rounded-lg bg-brand transition duration-200 group-hover:bg-brand-bright ${
+        className={`flex items-center justify-center rounded-lg transition duration-200 ${light ? 'bg-brand-deep group-hover:bg-brand-deeper' : 'bg-brand group-hover:bg-brand-bright'} ${
           small ? 'h-7 w-7' : 'h-8 w-8'
         }`}
       >
@@ -84,7 +86,7 @@ export function SecondaryButton({ href, children }: { href: string; children: Re
   return (
     <a
       href={href}
-      className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-xl border border-slate-200 bg-white px-5 text-sm font-semibold text-brand-ink transition duration-200 hover:border-brand hover:text-brand-deep active:scale-[0.98] ${focusRing}`}
+      className={`inline-flex min-h-[44px] items-center gap-2.5 rounded-xl px-4 text-sm font-semibold text-white transition duration-200 hover:bg-white/10 active:scale-[0.98] ${focusRing}`}
     >
       <span aria-hidden className="flex h-6 w-6 items-center justify-center rounded-full bg-brand-mist">
         <Play className="ml-0.5 h-3 w-3 fill-brand-text text-brand-text" />
@@ -146,13 +148,13 @@ export function SectionHeading({
 }
 
 /** The mark, with the "InterviewMe" name beside it unless markOnly is set. */
-export function Logo({ markOnly = false }: { markOnly?: boolean }) {
+export function Logo({ markOnly = false, light = false }: { markOnly?: boolean; light?: boolean }) {
   return (
     <span className="flex items-center gap-2.5">
       <BrandMark className={`${markOnly ? 'h-9 w-9' : 'h-8 w-8'} drop-shadow-[0_2px_6px_rgba(14,79,92,0.25)]`} />
       {!markOnly && (
-        <span className="text-[17px] font-bold tracking-tight text-brand-ink">
-          Interview<span className="text-brand-text">Me</span>
+        <span className={`text-[17px] font-bold tracking-tight ${light ? 'text-white' : 'text-brand-ink'}`}>
+          Interview<span className={light ? 'text-teal-200' : 'text-brand-text'}>Me</span>
         </span>
       )}
     </span>

@@ -1,82 +1,102 @@
-import { CheckCircle2, MessageSquareQuote } from 'lucide-react';
+'use client';
 
-const rubric = [
-  { label: 'PostgreSQL', score: 3 },
-  { label: 'Incident ownership', score: 4, cited: true },
-  { label: 'REST API design', score: 3 },
-  { label: 'Communication', score: 2 },
+import { useState } from 'react';
+import { CheckCircle2, ChevronRight, Target } from 'lucide-react';
+import { focusRing } from './ui';
+
+const skills = [
+  {
+    name: 'PostgreSQL',
+    score: 3,
+    quote: 'Adding an index cut response time in half.',
+    strength: 'You quantified the speed improvement.',
+    coaching: 'Name the columns you indexed and explain how they matched the query.',
+  },
+  {
+    name: 'Diagnostics',
+    score: 4,
+    quote: 'Our traces showed it took up most of each request.',
+    strength: 'You used traces to isolate the slow database query.',
+    coaching: 'Share the time spent on the query compared with the whole request.',
+  },
+  {
+    name: 'Monitoring',
+    score: 2,
+    quote: 'We added a load test before releases and an alert for the age of the oldest order.',
+    strength: 'You chose a signal that reflects how long customers wait.',
+    coaching: 'Give the alert threshold and explain what the team does when it fires.',
+  },
 ];
 
-/** A practice report: the job's skills scored 1 to 4, with the answer behind a score. */
 export function ScorecardMockup() {
+  const [selected, setSelected] = useState(skills[0]);
+
   return (
-    <div
-      className="relative"
-      role="img"
-      aria-label="Sample practice report: four skills from the job scored out of four, with a quote from your answer as evidence."
-    >
-      <div aria-hidden className="absolute inset-10 rounded-full bg-[radial-gradient(closest-side,rgba(61,214,208,0.35),transparent)] blur-2xl" />
-      <div aria-hidden className="relative rounded-[2rem] bg-white/60 p-3 ring-1 ring-brand-line backdrop-blur-sm sm:p-4">
-        <div className="rounded-2xl bg-white p-5 shadow-[0_24px_60px_-28px_rgba(8,54,64,0.45)] ring-1 ring-slate-100">
-          <div className="flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <span className="flex h-10 w-10 items-center justify-center rounded-full bg-gradient-to-br from-brand-bright to-brand-deep text-xs font-bold text-white">
-                You
-              </span>
-              <div>
-                <p className="text-sm font-semibold text-brand-ink">Practice report</p>
-                <p className="text-[11px] text-slate-500">Senior Backend Engineer · 28 min</p>
-              </div>
+    <article aria-label="Sample practice report" className="mx-auto max-w-xl overflow-hidden rounded-3xl border border-brand-line bg-white shadow-[0_16px_44px_-30px_rgba(8,54,64,0.28)] lg:grid lg:max-w-5xl lg:grid-cols-[0.95fr_1.05fr]">
+      <div className="p-4 sm:p-8 lg:p-10">
+        <div className="flex items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-semibold text-brand-text">Sample report</p>
+            <h3 className="mt-1 text-lg font-bold tracking-tight sm:text-2xl">Backend engineer</h3>
+          </div>
+          <div role="img" aria-label="Overall score 3 out of 4" className="grid size-16 shrink-0 place-items-center rounded-full bg-[conic-gradient(#0A7B76_75%,#E1ECEA_0)] p-1 sm:size-20">
+            <div className="grid size-full place-items-center rounded-full bg-white">
+              <span className="text-lg font-bold sm:text-xl">3.0<span className="text-xs font-medium text-slate-500">/4</span></span>
             </div>
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-semibold text-emerald-700 ring-1 ring-inset ring-emerald-600/15">
-              <CheckCircle2 className="h-3 w-3" /> Interview ready
-            </span>
-          </div>
-
-          <div className="mt-5 space-y-3">
-            {rubric.map((r) => (
-              <div key={r.label} className="flex items-center gap-3">
-                <span className={`w-36 text-xs ${r.cited ? 'font-semibold text-brand-ink' : 'text-slate-600'}`}>
-                  {r.label}
-                </span>
-                <div className="flex flex-1 gap-1">
-                  {Array.from({ length: 4 }).map((_, i) => (
-                    <span
-                      key={i}
-                      className={`h-2 flex-1 rounded-full ${i < r.score ? 'bg-gradient-to-r from-brand to-brand-bright' : 'bg-slate-100'}`}
-                    />
-                  ))}
-                </div>
-                <span className="w-8 text-right text-xs font-bold tabular-nums text-brand-ink">{r.score}/4</span>
-              </div>
-            ))}
-          </div>
-
-          <div className="relative mt-5 rounded-xl border border-brand-line bg-[#F4FBFA] p-4">
-            <span className="absolute -top-2 left-4 h-4 w-4 rotate-45 border-l border-t border-brand-line bg-[#F4FBFA]" />
-            <p className="flex items-center gap-1.5 text-[11px] font-semibold text-brand-text">
-              <MessageSquareQuote className="h-3.5 w-3.5" /> Evidence for Incident ownership · 4/4
-            </p>
-            <p className="mt-1.5 text-[12.5px] leading-relaxed text-slate-700">
-              &ldquo;I wrote the postmortem the same night, added{' '}
-              <mark className="rounded bg-brand-bright/25 px-0.5 text-brand-ink">back-pressure to the consumer</mark> and a
-              dashboard alert, and walked the on-call team through it the next morning.&rdquo;
-            </p>
-            <p className="mt-2 text-[10.5px] text-slate-500">Your answer to question 7 · 12:31</p>
           </div>
         </div>
-
-        <div className="absolute -bottom-5 -left-4 hidden animate-float rounded-2xl bg-white px-4 py-3 shadow-[0_18px_40px_-16px_rgba(8,54,64,0.4)] ring-1 ring-slate-100 motion-reduce:animate-none sm:block">
-          <p className="text-[10.5px] font-medium text-slate-500">Questions asked</p>
-          <p className="text-xl font-bold tabular-nums text-brand-ink">8</p>
-        </div>
-        <div className="absolute -right-4 -top-5 hidden animate-float rounded-2xl bg-white px-4 py-3 shadow-[0_18px_40px_-16px_rgba(8,54,64,0.4)] ring-1 ring-slate-100 [animation-delay:1.5s] motion-reduce:animate-none sm:block">
-          <p className="text-[10.5px] font-medium text-slate-500">Overall</p>
-          <p className="text-xl font-bold tabular-nums text-brand-ink">
-            3.0<span className="text-xs text-slate-400">/4</span>
-          </p>
+        <div role="group" aria-label="Explore skill ratings" className="mt-5 space-y-1 border-t border-brand-line pt-4">
+          {skills.map((skill) => (
+            <button
+              key={skill.name}
+              type="button"
+              aria-pressed={selected === skill}
+              aria-controls="sample-evidence"
+              onClick={() => setSelected(skill)}
+              className={`grid min-h-12 w-full grid-cols-[1.4fr_1fr_auto_auto] items-center gap-2 rounded-xl px-2 text-left text-[13px] font-semibold transition-colors sm:min-h-14 sm:gap-4 sm:px-4 sm:text-sm ${focusRing} ${
+                selected === skill ? 'bg-brand-mist text-brand-deep' : 'text-slate-600 hover:bg-brand-surface'
+              }`}
+            >
+              {skill.name}
+              <span aria-hidden className="flex gap-1">
+                {[1, 2, 3, 4].map(level => (
+                  <span key={level} className={`h-1.5 flex-1 rounded-full ${level <= skill.score ? 'bg-brand-text' : 'bg-slate-200'}`} />
+                ))}
+              </span>
+              <span className="tabular-nums">{skill.score}/4</span>
+              <ChevronRight aria-hidden size={15} className={selected === skill ? 'rotate-90 lg:rotate-0' : 'opacity-30'} />
+            </button>
+          ))}
         </div>
       </div>
-    </div>
+
+      <div id="sample-evidence" aria-live="polite" aria-atomic="true" className="grid items-center bg-gradient-to-br from-brand-deep to-[#06222d] p-5 text-white sm:p-8 lg:p-10">
+        {/* Share a grid cell so the longest example sets the height at each screen width. */}
+        {skills.map(skill => (
+          <div
+            key={skill.name}
+            aria-hidden={skill !== selected}
+            className={`col-start-1 row-start-1 space-y-5 ${skill !== selected ? 'invisible' : ''}`}
+          >
+            <div>
+              <p className="text-sm font-semibold text-teal-200">{skill.name} · {skill.score}/4</p>
+              <blockquote className="mt-3 text-lg font-semibold leading-snug tracking-tight sm:text-xl">
+                “{skill.quote}”
+              </blockquote>
+            </div>
+            <div className="space-y-4 border-t border-white/15 pt-5 text-sm leading-relaxed text-teal-50">
+              <div className="flex gap-3">
+                <CheckCircle2 size={18} aria-hidden className="mt-0.5 shrink-0 text-brand-bright" />
+                <p><strong className="block text-white">What worked</strong>{skill.strength}</p>
+              </div>
+              <div className="flex gap-3">
+                <Target size={18} aria-hidden className="mt-0.5 shrink-0 text-brand-bright" />
+                <p><strong className="block text-white">Next time</strong>{skill.coaching}</p>
+              </div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </article>
   );
 }

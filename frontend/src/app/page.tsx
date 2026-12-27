@@ -1,21 +1,19 @@
+import { Waveform } from '@/components/landing/Waveform';
+import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react';
 import { Manrope } from 'next/font/google';
 
 import { Faq } from '@/components/landing/Faq';
 import { HowItWorks } from '@/components/landing/HowItWorks';
-import { InterviewCall } from '@/components/landing/InterviewCall';
+import { DemoButton } from '@/components/landing/DemoButton';
 import { ScorecardMockup } from '@/components/landing/Mockups';
 import { MotionProvider } from '@/components/landing/MotionProvider';
-import { Reveal, TiltIn } from '@/components/landing/Reveal';
-import { Scribble } from '@/components/landing/Scribble';
+import { Reveal } from '@/components/landing/Reveal';
 import { GetStarted } from '@/components/landing/GetStarted';
 import { SiteHeader } from '@/components/landing/SiteHeader';
-import { getStarCount } from '@/lib/github';
+import { GITHUB_URL, getStarCount } from '@/lib/github';
 import {
   Container,
-  GradientText,
   Logo,
-  Eyebrow,
-  SecondaryButton,
   SectionHeading,
   focusRing,
 } from '@/components/landing/ui';
@@ -36,115 +34,74 @@ export default async function LandingPage() {
 
       <MotionProvider>
       <div className="relative isolate">
-        {/* Hero backdrop: white canvas, faint grid, one soft glow */}
-        <div aria-hidden className="pointer-events-none absolute inset-x-0 top-0 -z-10 h-[1100px] overflow-hidden">
-          <div
-            className="absolute inset-0 [mask-image:radial-gradient(60%_55%_at_50%_10%,black,transparent)]"
-            style={{
-              backgroundImage:
-                'linear-gradient(to right, rgba(11,26,30,0.045) 1px, transparent 1px), linear-gradient(to bottom, rgba(11,26,30,0.045) 1px, transparent 1px)',
-              backgroundSize: '64px 64px',
-            }}
-          />
-          <div className="absolute left-1/2 top-[520px] h-[520px] w-[900px] -translate-x-1/2 rounded-full bg-[radial-gradient(closest-side,rgba(61,214,208,0.28),transparent)] blur-2xl" />
-        </div>
-
         <SiteHeader stars={stars} />
 
-        <main id="main">
-          {/* Hero */}
-          <section aria-labelledby="hero-title" className="relative">
-            <Container className="pb-16 pt-16 text-center sm:pt-28">
-              <Reveal>
-                <span className="inline-flex items-center gap-2 rounded-full border border-brand-line bg-white/80 px-3.5 py-1 text-[13px] text-slate-600 backdrop-blur">
-                  Interview prep for developers
-                </span>
-              </Reveal>
-              <Reveal delay={0.05}>
-                <h1
-                  id="hero-title"
-                  className="mx-auto mt-8 max-w-4xl text-[2.9rem] font-extrabold leading-[0.98] tracking-[-0.045em] text-brand-ink sm:text-7xl lg:text-[5.5rem]"
-                >
-                  Mock interviews for
-                  <br />
-                  <span className="relative inline-block">
-                    <GradientText>the job you want.</GradientText>
-                    <Scribble className="text-brand-bright" />
-                  </span>
-                </h1>
-              </Reveal>
-              <Reveal delay={0.1}>
-                <p className="mx-auto mt-7 max-w-xl text-lg leading-relaxed text-slate-500 [text-wrap:balance] sm:text-xl">
-                  Paste a job post. Practise until you nail it.
-                </p>
-              </Reveal>
-              <Reveal delay={0.15}>
-                <div className="mt-10 flex flex-wrap items-center justify-center gap-3">
-                  <GetStarted />
-                  <SecondaryButton href="#how-it-works">See how it works</SecondaryButton>
-                </div>
-              </Reveal>
-            </Container>
-
-            {/* The interviewer, on a white-to-teal band with fine diagonal lines */}
-            <div className="relative overflow-hidden">
-              <div aria-hidden className="pointer-events-none absolute inset-0">
-                <div className="absolute inset-0 bg-[linear-gradient(180deg,rgba(255,255,255,0)_0%,rgba(255,255,255,0)_28%,#CFF2EF_52%,#6FD3CC_74%,#21A79F_92%,#138A84_100%)]" />
-                <div
-                  className="absolute inset-0 [mask-image:linear-gradient(180deg,transparent_30%,black_75%)]"
-                  style={{
-                    backgroundImage:
-                      'repeating-linear-gradient(118deg, rgba(255,255,255,0.55) 0 1px, transparent 1px 13px)',
-                  }}
-                />
-              </div>
-              <Container className="relative flex justify-center pb-24 pt-6 sm:pb-32">
-                <TiltIn>
-                  <InterviewCall />
-                </TiltIn>
-              </Container>
+        <main id="main" className="-mt-[72px] sm:-mt-20">
+          <section
+            aria-labelledby="hero-title"
+            className="relative isolate flex min-h-[100svh] flex-col items-center justify-center overflow-hidden bg-gradient-to-br from-brand-deep to-[#06222d] px-5 py-28 text-center text-white"
+          >
+            <Waveform immersive />
+            <h1
+              id="hero-title"
+              className="mx-auto max-w-[11em] text-[clamp(2rem,10vw,6rem)] sm:text-[clamp(3.5rem,7vw,6rem)] font-extrabold leading-[1.06] tracking-[-0.05em] text-white [text-wrap:balance]"
+            >
+              Mock interviews for your role.
+            </h1>
+            <p className="mx-auto mt-5 max-w-lg text-base leading-relaxed text-teal-50 [text-wrap:balance] sm:text-lg">
+              Paste a job post. Practise with your own AI key and get feedback tailored to the role.
+            </p>
+            <div className="mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2">
+              <GetStarted light />
+              <DemoButton />
             </div>
+            <a
+              href="#how-it-works"
+              aria-label="Scroll to how it works"
+              className={`absolute bottom-6 grid size-11 place-items-center rounded-full border border-white/25 text-teal-100 transition-colors hover:bg-white/10 ${focusRing}`}
+            >
+              <ArrowDown size={18} aria-hidden />
+            </a>
           </section>
 
           {/* How it works */}
-          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-16 py-16 sm:py-28">
+          <section id="how-it-works" aria-labelledby="how-title" className="scroll-mt-24 py-16 lg:py-20">
             <Container>
               <Reveal>
-                <SectionHeading id="how-title" pill="How it works" title="Three steps to" highlight="your first mock" />
+                <SectionHeading id="how-title" pill="How it works" align="center" title="Get started in" highlight="three steps" />
               </Reveal>
-              <Reveal delay={0.1} className="mt-14">
+              <Reveal delay={0.1} className="mt-10 sm:mt-14">
                 <HowItWorks />
               </Reveal>
             </Container>
           </section>
 
           {/* Feedback */}
-          <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-16 border-y border-brand-line bg-brand-surface/60 py-16 sm:py-28">
+          <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-24 border-y border-brand-line bg-brand-surface py-16 lg:py-20">
             <Container>
-              <div className="grid items-center gap-16 lg:grid-cols-2">
-                <Reveal>
-                  <SectionHeading
-                    id="feedback-title"
-                    pill="Feedback"
-                    title="See your"
-                    highlight="weak spots"
-                    description="A score per skill, so you know what to practise next."
-                  />
-                </Reveal>
-                <Reveal delay={0.1}>
-                  <ScorecardMockup />
-                </Reveal>
-              </div>
+              <Reveal>
+                <SectionHeading
+                  id="feedback-title"
+                  pill="Feedback"
+                  align="center"
+                  title="Know what to"
+                  highlight="practise next"
+                  description="Select a skill to see what earned the score and how to strengthen your answer."
+                />
+              </Reveal>
+              <Reveal delay={0.1} className="mt-10 sm:mt-14">
+                <ScorecardMockup />
+              </Reveal>
             </Container>
           </section>
 
           {/* FAQ */}
-          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-16 py-16 sm:py-28">
-            <Container className="grid gap-12 lg:grid-cols-[0.8fr_1.2fr]">
+          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 py-16 lg:py-20">
+            <Container>
               <Reveal>
-                <SectionHeading id="faq-title" pill="FAQ" title="Good" highlight="questions" />
+                <SectionHeading id="faq-title" pill="FAQ" align="center" title="Before you" highlight="start" />
               </Reveal>
-              <Reveal delay={0.1}>
+              <Reveal delay={0.1} className="mx-auto mt-10 max-w-3xl sm:mt-14">
                 <Faq />
               </Reveal>
             </Container>
@@ -154,22 +111,17 @@ export default async function LandingPage() {
           <section aria-labelledby="cta-title" className="pb-16 sm:pb-24">
             <Container>
               <Reveal>
-                <div className="relative overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep via-[#0B4652] to-brand-deeper px-6 py-16 text-center sm:px-16 sm:py-20">
-                  <div aria-hidden className="pointer-events-none absolute -top-32 left-1/2 h-72 w-[40rem] -translate-x-1/2 rounded-full bg-brand-bright/25 blur-3xl" />
-                  <div
-                    aria-hidden
-                    className="pointer-events-none absolute inset-0 opacity-[0.07]"
-                    style={{
-                      backgroundImage:
-                        'linear-gradient(to right, white 1px, transparent 1px), linear-gradient(to bottom, white 1px, transparent 1px)',
-                      backgroundSize: '44px 44px',
-                    }}
-                  />
-                  <div className="relative">
-                    <div className="flex justify-center"><Eyebrow light>Free · Open source</Eyebrow></div>
-                    <h2 id="cta-title" className="mx-auto mt-6 max-w-2xl text-3xl font-extrabold tracking-[-0.02em] text-white sm:text-[2.75rem] sm:leading-[1.1]">
-                      Walk into your next interview ready
-                    </h2>
+                <div className="relative isolate overflow-hidden rounded-[2rem] bg-gradient-to-br from-brand-deep to-[#06222d] px-5 py-14 text-center text-white sm:py-20">
+                  <Waveform />
+                  <h2 id="cta-title" className="mx-auto max-w-xl text-3xl font-extrabold leading-tight tracking-tight text-white [text-wrap:balance] sm:text-5xl">
+                    Got a job post in mind?
+                  </h2>
+                  <p className="mx-auto mt-4 max-w-md text-base text-teal-50 [text-wrap:balance] sm:text-lg">
+                    Turn it into a practice interview with your own AI key.
+                  </p>
+                  <div className="mt-8 flex flex-col items-center justify-center gap-3 sm:flex-row sm:gap-6">
+                    <GetStarted light />
+                    <DemoButton />
                   </div>
                 </div>
               </Reveal>
@@ -178,16 +130,30 @@ export default async function LandingPage() {
         </main>
 
         <footer className="border-t border-brand-line bg-brand-surface">
-          <Container className="flex items-center justify-between gap-4 py-6">
-            <a href="#top" aria-label="InterviewMe, back to top" className={`inline-flex rounded-lg ${focusRing}`}>
-              <Logo markOnly />
-            </a>
-            <p className="text-xs text-slate-500">&copy; {new Date().getFullYear()} InterviewMe</p>
-          </Container>
-          <Container className="pointer-events-none select-none overflow-hidden">
-            <p aria-hidden className="bg-gradient-to-b from-brand-deep/[0.16] to-brand-deep/[0.04] bg-clip-text pb-[0.12em] text-center text-[16vw] font-extrabold leading-[1.05] tracking-[-0.055em] text-transparent lg:text-[176px]">
-              InterviewMe
-            </p>
+          <Container className="py-8">
+            <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
+              <a href="#top" aria-label="InterviewMe, back to top" className={`rounded-lg ${focusRing}`}>
+                <Logo />
+              </a>
+              <nav aria-label="Footer" className="grid w-full grid-cols-2 items-center gap-x-5 text-sm font-semibold text-slate-600 sm:flex sm:w-auto sm:gap-x-8">
+                {[
+                  ['How it works', '#how-it-works'],
+                  ['Feedback', '#feedback'],
+                  ['FAQ', '#faq'],
+                  ['GitHub', GITHUB_URL],
+                ].map(([label, href]) => (
+                  <a key={href} href={href} className={`inline-flex min-h-11 items-center gap-1 rounded-lg hover:text-brand-text ${focusRing}`}>
+                    {label}{href === GITHUB_URL && <ArrowUpRight size={15} aria-hidden />}
+                  </a>
+                ))}
+              </nav>
+            </div>
+            <div className="mt-5 flex items-center justify-between border-t border-brand-line pt-4 text-xs text-slate-600">
+              <p>&copy; {new Date().getFullYear()} InterviewMe</p>
+              <a href="#top" className={`inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold hover:text-brand-text ${focusRing}`}>
+                Back to top <ArrowUp size={15} aria-hidden />
+              </a>
+            </div>
           </Container>
         </footer>
       </div>

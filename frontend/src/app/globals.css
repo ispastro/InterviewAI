@@ -317,3 +317,18 @@ h6 {
 @media (prefers-reduced-motion: reduce) {
   .why-fill { animation: none; }
 }
+
+/* Keep the waveform clear of the hero copy on narrow displays. */
+.hero-waves {
+  mask-image: linear-gradient(to right, black, #0003 24%, #0003 76%, black);
+}
+@media (min-width: 768px) {
+  .hero-waves { mask-image: none; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .hero-waves { animation: wave-drift 12s ease-in-out infinite alternate; }
+}
+@keyframes wave-drift {
+  from { transform: scale(1.05) translateY(-2%); }
+  to { transform: scale(1.05) translateY(2%); }
+}

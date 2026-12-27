@@ -1,259 +1,166 @@
 'use client';
 
-import { useCallback, useEffect, useRef, useState, useSyncExternalStore } from 'react';
-import { AnimatePresence, motion, useReducedMotion } from 'framer-motion';
-import { Captions, CaptionsOff, Mic, MicOff, Phone, PhoneOff, Target, Volume2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
+import { MicOff, Pause, PhoneOff, Play, RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import { focusRing } from './ui';
+import styles from './InterviewCall.module.css';
 
-const exchanges = [
-  {
-    tag: 'Requirement · Distributed systems',
-    question: 'You mentioned the queue backed up during the launch. What did you change so it couldn’t happen again?',
-  },
-  {
-    tag: 'Culture value · Ownership',
-    question: 'Who did you bring in while you were fixing it, and how did you keep them updated?',
-  },
-  {
-    tag: 'Follow-up · Depth check',
-    question: 'Why back-pressure rather than just adding more consumers? Walk me through the trade-off.',
-  },
+const lines = [
+  'Tell me about a time your system struggled under heavy traffic.',
+  'During a launch, orders started backing up. We traced it to a slow database query.',
+  'How did you know the query was the bottleneck?',
+  'Our traces showed it took up most of each request. Adding an index cut response time in half.',
+  'What did you put in place to catch that earlier next time?',
+  'We added a load test before releases and an alert for the age of the oldest order.',
+  'Thanks. That gives me a clear picture of how you handled the incident.',
 ];
 
-const bars = [10, 18, 26, 14, 22, 30, 12, 20, 26, 11, 18, 28, 14, 22, 9, 16, 24, 12, 20, 15];
-const START_SECONDS = 12 * 60 + 48;
-const ROTATE_MS = 6000;
+type Playback = 'ready' | 'playing' | 'paused' | 'ended';
+const control = `grid size-12 place-items-center rounded-full transition-colors ${focusRing} focus-visible:ring-offset-brand-deeper`;
 
-const noop = () => () => {};
-const hasSpeech = () => 'speechSynthesis' in window;
-
-function clock(total: number) {
-  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, '0')}`;
+function VoiceOrb({ active }: { active: boolean }) {
+  return (
+    <div aria-hidden className={styles.orb} data-active={active}>
+      <svg viewBox="0 0 160 160" className={styles.ribbons}>
+        {Array.from({ length: 30 }, (_, i) => (
+          <path key={i} d={`M-10 ${46 + i * 2} C48 ${-30 + i * 6},96 ${192 - i * 5},170 ${54 + i * 2}`}
+            fill="none" stroke="white" strokeWidth=".8" opacity={0.24 + i / 60} />
+        ))}
+      </svg>
+    </div>
+  );
 }
 
-/** A playable mock of the interview screen: the orb speaks, and mic, captions and hang-up all respond. */
 export function InterviewCall() {
-  const reduce = useReducedMotion();
+  const [state, setState] = useState<Playback>('ready');
   const [index, setIndex] = useState(0);
-  const [seconds, setSeconds] = useState(START_SECONDS);
+  const [seconds, setSeconds] = useState(0);
   const [muted, setMuted] = useState(false);
-  const [captions, setCaptions] = useState(true);
-  const [speaking, setSpeaking] = useState(false);
-  const [ended, setEnded] = useState(false);
-  // Browser speech is checked on the client only, so the server render matches.
-  const canSpeak = useSyncExternalStore(noop, hasSpeech, () => false);
-  const speakingRef = useRef(false);
+  const [unavailable, setUnavailable] = useState(false);
+  const [thinking, setThinking] = useState(false);
+  const player = useRef<HTMLButtonElement>(null);
+  const playing = state === 'playing';
+  const ended = state === 'ended';
+  const candidate = index % 2 === 1;
 
   useEffect(() => {
-    return () => {
-      if ('speechSynthesis' in window) window.speechSynthesis.cancel();
-    };
-  }, []);
+    if (!playing) return;
+    const timer = window.setInterval(() => setSeconds(s => s + 1), 1000);
+    return () => window.clearInterval(timer);
+  }, [playing]);
 
-  // Call timer.
+  // Follow speech completion when available. Muted and text-only playback use reading time.
   useEffect(() => {
-    if (ended) return;
-    const timer = setInterval(() => setSeconds((s) => s + 1), 1000);
-    return () => clearInterval(timer);
-  }, [ended]);
-
-  // Move to the next question on its own, unless the interviewer is mid-sentence.
-  useEffect(() => {
-    if (reduce || ended) return;
-    const timer = setInterval(() => {
-      if (!speakingRef.current) setIndex((i) => (i + 1) % exchanges.length);
-    }, ROTATE_MS);
-    return () => clearInterval(timer);
-  }, [reduce, ended]);
-
-  const stopSpeaking = useCallback(() => {
-    if (canSpeak) window.speechSynthesis.cancel();
-    speakingRef.current = false;
-    setSpeaking(false);
-  }, [canSpeak]);
-
-  const speak = useCallback(() => {
-    if (!canSpeak) return;
-    if (speakingRef.current) {
-      stopSpeaking();
-      return;
+    if (!playing) return;
+    if (thinking) {
+      const timer = window.setTimeout(() => {
+        setIndex(i => i + 1);
+        setThinking(false);
+      }, 1200);
+      return () => window.clearTimeout(timer);
     }
-    const synth = window.speechSynthesis;
-    synth.cancel();
-    const utterance = new SpeechSynthesisUtterance(exchanges[index].question.replace('’', "'"));
-    const voice = synth.getVoices().find((v) => v.lang.startsWith('en'));
-    if (voice) utterance.voice = voice;
-    utterance.rate = 1;
-    utterance.onend = utterance.onerror = () => {
-      speakingRef.current = false;
-      setSpeaking(false);
+
+    const line = lines[index];
+    const duration = Math.max(4200, line.split(' ').length * 400);
+    let utterance: SpeechSynthesisUtterance | undefined;
+    let timer: number;
+    let finished = false;
+    function advance() {
+      if (finished) return;
+      finished = true;
+      window.clearTimeout(timer);
+      if (index === lines.length - 1) setState('ended');
+      else if (candidate) setThinking(true);
+      else setIndex(i => i + 1);
+    }
+
+    timer = window.setTimeout(advance, duration);
+    if (!muted && !unavailable) {
+      if (window.speechSynthesis && window.SpeechSynthesisUtterance) {
+        const synth = window.speechSynthesis;
+        utterance = new SpeechSynthesisUtterance(line);
+        const voices = synth.getVoices().filter(v => v.lang.startsWith('en'));
+        utterance.lang = 'en-US';
+        utterance.voice = voices[candidate ? 1 : 0] ?? voices[0] ?? null;
+        utterance.pitch = candidate ? 0.92 : 1.05;
+        utterance.onend = advance;
+        utterance.onerror = () => {
+          if (!finished) setUnavailable(true);
+        };
+        window.clearTimeout(timer);
+        timer = window.setTimeout(advance, duration + 4000);
+        synth.speak(utterance);
+      } else {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(() => setUnavailable(true), 0);
+      }
+    }
+    return () => {
+      finished = true;
+      window.clearTimeout(timer);
+      if (utterance) {
+        utterance.onend = utterance.onerror = null;
+        if (window.speechSynthesis.speaking || window.speechSynthesis.pending) window.speechSynthesis.cancel();
+      }
     };
-    speakingRef.current = true;
-    setSpeaking(true);
-    synth.speak(utterance);
-  }, [canSpeak, index, stopSpeaking]);
+  }, [playing, index, thinking, muted, unavailable, candidate]);
 
-  const hangUp = () => {
-    stopSpeaking();
-    setEnded(true);
-  };
+  function toggle() {
+    if (ended) {
+      setIndex(0);
+      setSeconds(0);
+      setThinking(false);
+    }
+    setState(playing ? 'paused' : 'playing');
+  }
 
-  const restart = () => {
-    setIndex(0);
-    setSeconds(START_SECONDS);
-    setMuted(false);
-    setCaptions(true);
-    setEnded(false);
-  };
-
-  const current = exchanges[index];
-  const ringsOn = speaking && !reduce;
+  const label = ended ? 'Replay demo' : playing ? 'Pause demo' : state === 'paused' ? 'Resume demo' : 'Play demo';
+  const speaker = thinking ? 'Thinking…' : candidate ? 'Candidate' : 'AI interviewer';
 
   return (
-    <div className="relative mx-auto">
-      <div aria-hidden className="absolute -inset-10 rounded-[3rem] bg-[radial-gradient(closest-side,rgba(61,214,208,0.45),transparent)] blur-xl" />
-      <section
-        aria-label="Try the interview screen"
-        className="relative w-[300px] overflow-hidden rounded-[2rem] bg-gradient-to-b from-brand-deep via-[#0A4450] to-brand-deeper p-1.5 shadow-[0_40px_80px_-30px_rgba(8,54,64,0.8)] ring-1 ring-white/10"
-      >
-        <div className="relative h-[492px] rounded-[1.6rem] bg-[radial-gradient(120%_70%_at_50%_0%,rgba(61,214,208,0.22),transparent)]">
-          <div className="flex items-center justify-between px-4 pt-4 text-[10px] font-medium text-white/70">
-            <span className="flex items-center gap-1.5 rounded-full bg-white/10 px-2 py-1">
-              <span className={`h-1.5 w-1.5 rounded-full ${ended ? 'bg-white/40' : 'animate-pulse bg-rose-400'}`} />
-              {ended ? 'Ended' : 'Live'} · <span className="tabular-nums">{clock(seconds)}</span>
-            </span>
-            <span className="tabular-nums">Q {7 + index} / 12</span>
-          </div>
-
-          <AnimatePresence mode="wait" initial={false}>
-            {ended ? (
-              <motion.div
-                key="ended"
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                exit={{ opacity: 0 }}
-                className="flex h-[440px] flex-col items-center justify-center px-6 text-center"
-              >
-                <p className="text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brand-bright">Mock finished</p>
-                <p className="mt-3 text-xl font-bold tracking-tight text-white">That was the demo.</p>
-                <p className="mt-2 text-[13px] text-white/70">Next time, it&rsquo;s your job post.</p>
-                <button
-                  type="button"
-                  onClick={restart}
-                  className={`mt-7 inline-flex min-h-[44px] items-center gap-2 rounded-xl bg-white px-5 text-sm font-semibold text-brand-deep transition hover:bg-brand-mist ${focusRing} focus-visible:ring-offset-brand-deep`}
-                >
-                  <Phone className="h-4 w-4" aria-hidden /> Restart
-                </button>
-              </motion.div>
-            ) : (
-              <motion.div key="live" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}>
-                {/* AI interviewer: tap to hear the question */}
-                <div className="flex flex-col items-center px-6 pt-8">
-                  <button
-                    type="button"
-                    onClick={speak}
-                    disabled={!canSpeak}
-                    aria-pressed={speaking}
-                    aria-label={speaking ? 'Stop the interviewer' : 'Hear the interviewer ask this question'}
-                    className={`group relative flex h-28 w-28 cursor-pointer items-center justify-center rounded-full disabled:cursor-default ${focusRing} focus-visible:ring-offset-brand-deep`}
-                  >
-                    <span className={`absolute inset-0 rounded-full border border-brand-bright/50 ${ringsOn ? 'animate-pulse-ring' : 'opacity-40'}`} />
-                    <span className={`absolute inset-0 rounded-full border border-brand-bright/40 [animation-delay:1.2s] ${ringsOn ? 'animate-pulse-ring' : 'opacity-0'}`} />
-                    <span className="absolute inset-3 rounded-full bg-brand-bright/15 transition group-hover:bg-brand-bright/25" />
-                    <span
-                      className={`relative flex h-16 w-16 items-center justify-center rounded-full bg-[conic-gradient(from_200deg,#3DD6D0,#1FB5AD,#0A7B76,#3DD6D0)] shadow-[0_0_50px_rgba(61,214,208,0.55)] transition duration-300 group-hover:scale-105 ${
-                        speaking && !reduce ? 'animate-pulse' : ''
-                      }`}
-                    >
-                      <span className="absolute inset-[22%] rounded-full bg-white/25 blur-[2px]" />
-                      <Volume2
-                        aria-hidden
-                        className={`relative h-5 w-5 text-white transition-opacity ${speaking ? 'opacity-100' : 'opacity-0 group-hover:opacity-100 group-focus-visible:opacity-100'}`}
-                      />
-                    </span>
-                  </button>
-                  <p className="mt-4 text-[10.5px] font-semibold uppercase tracking-[0.14em] text-brand-bright">
-                    {speaking ? 'Interviewer speaking' : canSpeak ? 'Tap to hear the interviewer' : 'AI interviewer'}
-                  </p>
-                </div>
-
-                <div className="relative h-[124px] px-5 pt-3" aria-live="polite">
-                  <AnimatePresence mode="wait">
-                    <motion.div
-                      key={`${index}-${captions}`}
-                      initial={{ opacity: 0, y: 8 }}
-                      animate={{ opacity: 1, y: 0 }}
-                      exit={{ opacity: 0, y: -6, transition: { duration: 0.18 } }}
-                      transition={{ duration: 0.35, ease: [0.22, 1, 0.36, 1] }}
-                      className="text-center"
-                    >
-                      <span className="inline-flex items-center gap-1 rounded-full bg-white/10 px-2 py-0.5 text-[9.5px] font-medium text-white/75">
-                        <Target className="h-2.5 w-2.5" aria-hidden /> {current.tag}
-                      </span>
-                      {captions ? (
-                        <p className="mt-2.5 text-[13px] leading-relaxed text-white">&ldquo;{current.question}&rdquo;</p>
-                      ) : (
-                        <p className="mt-6 text-[12px] italic text-white/50">Captions off</p>
-                      )}
-                    </motion.div>
-                  </AnimatePresence>
-                </div>
-
-                <div className="mx-3 rounded-2xl bg-white/[0.07] p-3 ring-1 ring-white/10">
-                  <div className="flex items-center justify-between text-[10px] font-medium text-white/60">
-                    <span>{muted ? 'You · muted' : 'You · speaking'}</span>
-                    {muted ? <MicOff className="h-3 w-3" aria-hidden /> : <Mic className="h-3 w-3" aria-hidden />}
-                  </div>
-                  <div aria-hidden className="mt-2 flex h-7 items-center gap-[3px]">
-                    {bars.map((h, i) => (
-                      <span
-                        key={i}
-                        className={`w-1 origin-center rounded-full transition-[height,background-color] duration-300 ${
-                          muted ? 'bg-white/20' : 'animate-wave bg-gradient-to-t from-brand to-brand-bright motion-reduce:animate-none'
-                        }`}
-                        style={{ height: muted ? '3px' : `${h}px`, animationDelay: `${(i % 7) * 120}ms` }}
-                      />
-                    ))}
-                  </div>
-                </div>
-
-                <div className="flex items-center justify-center gap-3 py-4">
-                  <button
-                    type="button"
-                    onClick={() => setCaptions((c) => !c)}
-                    aria-pressed={captions}
-                    aria-label={captions ? 'Turn captions off' : 'Turn captions on'}
-                    className={`flex h-11 w-11 items-center justify-center rounded-full ring-1 transition active:scale-95 ${focusRing} focus-visible:ring-offset-brand-deep ${
-                      captions ? 'bg-white/10 ring-white/15 hover:bg-white/20' : 'bg-white/5 ring-white/10 hover:bg-white/15'
-                    }`}
-                  >
-                    {captions ? <Captions className="h-4 w-4 text-white/80" /> : <CaptionsOff className="h-4 w-4 text-white/50" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setMuted((m) => !m)}
-                    aria-pressed={muted}
-                    aria-label={muted ? 'Unmute microphone' : 'Mute microphone'}
-                    className={`flex h-12 w-12 items-center justify-center rounded-full shadow-lg transition active:scale-95 ${focusRing} focus-visible:ring-offset-brand-deep ${
-                      muted ? 'bg-white/15 ring-1 ring-white/25 hover:bg-white/25' : 'bg-white hover:bg-brand-mist'
-                    }`}
-                  >
-                    {muted ? <MicOff className="h-5 w-5 text-white" /> : <Mic className="h-5 w-5 text-brand-deep" />}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={hangUp}
-                    aria-label="End the interview"
-                    className={`flex h-11 w-11 items-center justify-center rounded-full bg-rose-500/90 transition hover:bg-rose-500 active:scale-95 ${focusRing} focus-visible:ring-offset-brand-deep`}
-                  >
-                    <PhoneOff className="h-4 w-4 text-white" />
-                  </button>
-                </div>
-              </motion.div>
-            )}
-          </AnimatePresence>
+    <section aria-label="Sample interview call" className="w-[min(360px,calc(100vw-2.5rem))] rounded-[2rem] bg-gradient-to-br from-[#32747a] via-[#103d46] to-[#062831] p-1.5 text-white shadow-[0_30px_64px_-24px_rgba(8,54,64,0.6)]">
+      <div className="flex min-h-[520px] flex-col items-center rounded-[1.65rem] bg-[radial-gradient(ellipse_at_50%_28%,#0d5059,#06222d_65%)] px-5 pb-5 pt-4">
+        <div className="flex w-full items-center justify-between text-xs font-semibold text-teal-50">
+          <span className="flex items-center gap-2 rounded-full bg-white/10 px-3 py-1.5">
+            <span className={`size-1.5 rounded-full ${playing ? 'bg-rose-400' : 'bg-teal-300'}`} />
+            {ended ? 'Ended' : playing ? 'Playing' : state === 'paused' ? 'Paused' : 'Voice demo'}
+          </span>
+          <span className="font-mono text-white/75">{String(Math.floor(seconds / 60)).padStart(2, '0')}:{String(seconds % 60).padStart(2, '0')}</span>
         </div>
-      </section>
-    </div>
+        <VoiceOrb active={playing && !candidate && !thinking} />
+        <div aria-live="polite" className="text-center">
+          <p className="text-xs font-semibold tracking-wide text-teal-200">
+            {ended ? 'Demo ended' : playing && candidate && !thinking ? 'Listening · Candidate' : speaker}
+          </p>
+          <p className="mt-2 min-h-[5.5rem] text-base font-medium leading-snug [text-wrap:balance]">
+            {ended ? 'Replay the conversation or practise with your own job post.' : thinking ? '…' : `“${lines[index]}”`}
+          </p>
+        </div>
+        <div aria-hidden className="mt-auto flex h-10 items-center gap-[3px]">
+          {Array.from({ length: 37 }, (_, i) => (
+            <span key={i} className={`w-[3px] rounded-full bg-teal-300 transition-[height] ${playing && !thinking ? 'motion-safe:animate-wave' : ''}`}
+              style={{ height: ended || thinking ? 3 : 4 + Math.sin(i * Math.PI / 36) * (14 + 12 * Math.cos(i * 2)), animationDelay: `-${i * 137}ms` }} />
+          ))}
+        </div>
+        <div className="my-4 flex items-center gap-5">
+          <button type="button" disabled={unavailable} aria-label={unavailable ? 'Audio unavailable' : muted ? 'Unmute audio' : 'Mute audio'}
+            className={`${control} bg-white/10 hover:bg-white/20 disabled:opacity-50`} onClick={() => setMuted(!muted)}>
+            {muted || unavailable ? <VolumeX size={20} /> : <Volume2 size={20} />}
+          </button>
+          <button type="button" ref={player} aria-label={label} onClick={toggle}
+            className={`flex h-12 items-center gap-2 rounded-full bg-white px-4 text-sm font-bold text-brand-deeper hover:bg-teal-50 ${focusRing}`}>
+            {ended ? <RotateCcw size={17} /> : playing ? <Pause size={16} fill="currentColor" /> : <Play size={16} fill="currentColor" />}
+            {label.split(' ')[0]}
+          </button>
+          <button type="button" aria-label="End demo" disabled={ended} className={`${control} bg-rose-500 hover:bg-rose-600 disabled:opacity-40`}
+            onClick={() => { setState('ended'); player.current?.focus(); }}>
+            <PhoneOff size={19} />
+          </button>
+        </div>
+        <p className="flex items-center gap-1.5 text-[11px] text-white/70">
+          <MicOff size={13} aria-hidden /> {unavailable ? 'Captions only · Audio unavailable' : 'Sample call · Microphone off'}
+        </p>
+      </div>
+    </section>
   );
 }
