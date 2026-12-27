@@ -96,12 +96,12 @@ export default async function LandingPage() {
           </section>
 
           {/* FAQ */}
-          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 py-16 sm:py-28">
-            <Container className="grid gap-8 lg:grid-cols-[0.8fr_1.2fr] lg:gap-16">
+          <section id="faq" aria-labelledby="faq-title" className="scroll-mt-24 py-16 lg:py-20">
+            <Container>
               <Reveal>
-                <SectionHeading id="faq-title" pill="FAQ" title="Before you" highlight="start." />
+                <SectionHeading id="faq-title" pill="FAQ" align="center" title="Before you" highlight="start" />
               </Reveal>
-              <Reveal delay={0.1}>
+              <Reveal delay={0.1} className="mx-auto mt-10 max-w-3xl sm:mt-14">
                 <Faq />
               </Reveal>
             </Container>

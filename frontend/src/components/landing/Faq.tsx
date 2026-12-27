@@ -1,25 +1,26 @@
+import { ChevronDown } from 'lucide-react';
 import { focusRing } from './ui';
 
 const faqs = [
   {
     q: 'What does it cost?',
-    a: 'InterviewMe is free to use. Your AI provider may charge for generating plans, running interviews and writing feedback. The sample call on this page uses no API credits.',
+    a: 'InterviewMe is free. Your AI provider may charge for plans, practice interviews and feedback. The demo uses no API credits.',
   },
   {
     q: 'Which AI providers can I use?',
-    a: 'Connect OpenAI, Anthropic, Groq, Google Gemini or OpenRouter. You can also configure a compatible OpenAI API endpoint.',
+    a: 'Choose OpenAI, Anthropic, Groq, Google Gemini or OpenRouter, or connect an OpenAI-compatible endpoint.',
   },
   {
     q: 'How is my API key stored?',
-    a: 'InterviewMe encrypts your key before saving it. You can check or delete it from the Keys page without displaying the full key.',
+    a: 'We encrypt your key before saving it. You can verify or delete it from the Keys page.',
   },
   {
     q: 'Do I need a CV?',
-    a: 'No. Start with the job post. A CV helps tailor questions to your experience, but the skills you practise come from the role.',
+    a: 'No. The job post determines which skills you practise. Add a CV if you want questions tailored to your experience.',
   },
   {
     q: 'How are my answers scored?',
-    a: 'The AI rates each skill from 1 to 4 using the scoring guide in your plan. Each rating needs a quote from your answers. Skills without enough evidence are left out of the overall score.',
+    a: 'The AI uses your plan’s scoring guide to rate each skill from 1 to 4. Only ratings supported by quotes from your answers count towards your overall score.',
   },
 ];
 
@@ -41,19 +42,14 @@ export function Faq() {
           <summary
             className={`flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-left hover:text-brand-text group-open:text-brand-deep ${focusRing}`}
           >
-            <span className="text-base font-bold tracking-tight sm:text-lg">
-              {q}
-            </span>
-            {/* Plus that folds into a minus */}
-            <span
+            <span className="text-base font-semibold tracking-tight sm:text-lg">{q}</span>
+            <ChevronDown
               aria-hidden
-              className="relative flex h-9 w-9 shrink-0 items-center justify-center rounded-full ring-1 ring-brand-line transition-colors duration-300 group-open:bg-brand-deep group-open:ring-brand-deep"
-            >
-              <span className="absolute h-[1.5px] w-3.5 rounded-full bg-brand-deep transition-colors duration-300 group-open:bg-white" />
-              <span className="absolute h-3.5 w-[1.5px] rounded-full bg-brand-deep transition-transform duration-300 group-open:rotate-90 group-open:scale-y-0" />
-            </span>
+              size={20}
+              className="shrink-0 text-brand-text group-open:rotate-180 motion-safe:transition-transform motion-safe:duration-200"
+            />
           </summary>
-          <p className="max-w-xl pb-6 text-[15px] leading-relaxed text-slate-600 sm:pr-12">{a}</p>
+          <p className="max-w-2xl pb-6 text-[15px] leading-relaxed text-slate-600 [text-wrap:pretty] sm:pr-6 sm:text-base">{a}</p>
         </details>
       ))}
     </div>
