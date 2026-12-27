@@ -77,22 +77,21 @@ export default async function LandingPage() {
           </section>
 
           {/* Feedback */}
-          <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-24 border-y border-brand-line bg-brand-surface/60 py-16 sm:py-28">
+          <section id="feedback" aria-labelledby="feedback-title" className="scroll-mt-24 border-y border-brand-line bg-brand-surface py-16 lg:py-20">
             <Container>
-              <div className="grid items-center gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:gap-16">
-                <Reveal>
-                  <SectionHeading
-                    id="feedback-title"
-                    pill="Feedback"
-                    title="See what made"
-                    highlight="your answer work."
-                    description="Each skill rating comes with a quote from your interview and a specific way to improve. Select a skill in the sample report to see why it earned that score."
-                  />
-                </Reveal>
-                <Reveal delay={0.1}>
-                  <ScorecardMockup />
-                </Reveal>
-              </div>
+              <Reveal>
+                <SectionHeading
+                  id="feedback-title"
+                  pill="Feedback"
+                  align="center"
+                  title="Know what to"
+                  highlight="practise next"
+                  description="Select a skill to see what earned the score and how to strengthen your answer."
+                />
+              </Reveal>
+              <Reveal delay={0.1} className="mt-10 sm:mt-14">
+                <ScorecardMockup />
+              </Reveal>
             </Container>
           </section>
 
