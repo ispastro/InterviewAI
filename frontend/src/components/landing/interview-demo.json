@@ -1,0 +1,105 @@
+{
+  "duration": 54.537,
+  "cues": [
+    {
+      "start": 0.0,
+      "speaker": "Interviewer",
+      "text": "You mentioned a rough launch. What happened?"
+    },
+    {
+      "start": 2.479,
+      "speaker": "Candidate",
+      "text": "Yeah, we had a bit of a scare."
+    },
+    {
+      "start": 4.106,
+      "speaker": "Candidate",
+      "text": "Customers were getting charged, but their orders weren’t showing up."
+    },
+    {
+      "start": 7.975,
+      "speaker": "Interviewer",
+      "text": "Oh. Were you losing orders?"
+    },
+    {
+      "start": 9.898,
+      "speaker": "Candidate",
+      "text": "That was my first thought, too. I checked a few payments."
+    },
+    {
+      "start": 13.029,
+      "speaker": "Candidate",
+      "text": "The orders were there, just stuck in the queue."
+    },
+    {
+      "start": 15.811,
+      "speaker": "Interviewer",
+      "text": "So what was holding them up?"
+    },
+    {
+      "start": 17.486,
+      "speaker": "Candidate",
+      "text": "Well, I nearly doubled the number of workers."
+    },
+    {
+      "start": 19.951,
+      "speaker": "Candidate",
+      "text": "Then I looked at a trace."
+    },
+    {
+      "start": 21.745,
+      "speaker": "Candidate",
+      "text": "One database query took almost two seconds."
+    },
+    {
+      "start": 24.499,
+      "speaker": "Candidate",
+      "text": "It was scanning the entire orders table."
+    },
+    {
+      "start": 27.532,
+      "speaker": "Interviewer",
+      "text": "Hang on. Why would more workers have been a problem?"
+    },
+    {
+      "start": 30.356,
+      "speaker": "Candidate",
+      "text": "They’d all be running that same slow query."
+    },
+    {
+      "start": 32.826,
+      "speaker": "Candidate",
+      "text": "We’d have put even more pressure on the database."
+    },
+    {
+      "start": 35.75,
+      "speaker": "Candidate",
+      "text": "Adding an index cut processing time in half."
+    },
+    {
+      "start": 38.471,
+      "speaker": "Candidate",
+      "text": "The queue started to clear."
+    },
+    {
+      "start": 40.676,
+      "speaker": "Interviewer",
+      "text": "And if it happened again, how would you know before a customer called?"
+    },
+    {
+      "start": 44.317,
+      "speaker": "Candidate",
+      "text": "We set an alert for the age of the oldest order."
+    },
+    {
+      "start": 47.078,
+      "speaker": "Candidate",
+      "text": "That tells us how long someone’s actually waiting."
+    },
+    {
+      "start": 50.56,
+      "speaker": "Interviewer",
+      "text": "Right. A big queue might still be moving quickly. That makes sense."
+    }
+  ]
+}
