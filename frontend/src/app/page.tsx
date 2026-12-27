@@ -129,7 +129,7 @@ export default async function LandingPage() {
           </section>
         </main>
 
-        <footer className="bg-[#041219] text-slate-300">
+        <footer className="bg-gradient-to-br from-brand-deep to-[#06222d] text-teal-50">
           <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-10 sm:py-12 lg:px-16">
             <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
               <nav aria-label="Footer" className="grid w-full grid-cols-2 items-center gap-x-5 text-sm font-medium sm:flex sm:w-auto sm:gap-x-8">
@@ -148,10 +148,9 @@ export default async function LandingPage() {
                 Back to top <ArrowUp size={15} aria-hidden />
               </a>
             </div>
-            <div className="py-10 sm:py-16">
+            <div className="pt-10 sm:pt-16">
               <FooterWordmark />
             </div>
-            <p className="text-xs text-slate-400">&copy; {new Date().getFullYear()} InterviewMe</p>
           </div>
         </footer>
       </div>
