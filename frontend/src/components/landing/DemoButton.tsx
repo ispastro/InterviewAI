@@ -5,7 +5,7 @@ import { AudioLines, X } from 'lucide-react';
 import { InterviewCall } from './InterviewCall';
 import { focusRing } from './ui';
 
-export function DemoButton() {
+export function DemoButton({ primary = false }: { primary?: boolean } = {}) {
   const dialog = useRef<HTMLDialogElement>(null);
   const [open, setOpen] = useState(false);
 
@@ -18,7 +18,9 @@ export function DemoButton() {
           setOpen(true);
           dialog.current?.showModal();
         }}
-        className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-semibold text-white hover:text-teal-200 ${focusRing}`}
+        className={`inline-flex items-center justify-center gap-2 text-sm font-semibold text-white transition-colors ${
+          primary ? 'min-h-12 w-full rounded-xl bg-brand-deep hover:bg-brand-deeper' : 'min-h-11 rounded-lg hover:text-teal-200'
+        } ${focusRing}`}
       >
         <AudioLines size={17} aria-hidden /> Hear the demo
       </button>
