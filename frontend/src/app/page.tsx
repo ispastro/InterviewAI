@@ -1,3 +1,4 @@
+import { FooterWordmark } from '@/components/landing/FooterWordmark';
 import { Waveform } from '@/components/landing/Waveform';
 import { ArrowDown, ArrowUp, ArrowUpRight } from 'lucide-react';
 import { Manrope } from 'next/font/google';
@@ -13,7 +14,6 @@ import { SiteHeader } from '@/components/landing/SiteHeader';
 import { GITHUB_URL, getStarCount } from '@/lib/github';
 import {
   Container,
-  Logo,
   SectionHeading,
   focusRing,
 } from '@/components/landing/ui';
@@ -129,32 +129,30 @@ export default async function LandingPage() {
           </section>
         </main>
 
-        <footer className="border-t border-brand-line bg-brand-surface">
-          <Container className="py-8">
-            <div className="flex flex-wrap items-center justify-between gap-x-8 gap-y-4">
-              <a href="#top" aria-label="InterviewMe, back to top" className={`rounded-lg ${focusRing}`}>
-                <Logo />
-              </a>
-              <nav aria-label="Footer" className="grid w-full grid-cols-2 items-center gap-x-5 text-sm font-semibold text-slate-600 sm:flex sm:w-auto sm:gap-x-8">
+        <footer className="bg-[#041219] text-slate-300">
+          <div className="mx-auto max-w-[1600px] px-5 py-8 sm:px-10 sm:py-12 lg:px-16">
+            <div className="flex flex-wrap items-center justify-between gap-4 border-b border-white/10 pb-6">
+              <nav aria-label="Footer" className="grid w-full grid-cols-2 items-center gap-x-5 text-sm font-medium sm:flex sm:w-auto sm:gap-x-8">
                 {[
                   ['How it works', '#how-it-works'],
                   ['Feedback', '#feedback'],
                   ['FAQ', '#faq'],
                   ['GitHub', GITHUB_URL],
                 ].map(([label, href]) => (
-                  <a key={href} href={href} className={`inline-flex min-h-11 items-center gap-1 rounded-lg hover:text-brand-text ${focusRing}`}>
+                  <a key={href} href={href} className={`inline-flex min-h-11 items-center gap-1 rounded-lg hover:text-teal-200 ${focusRing}`}>
                     {label}{href === GITHUB_URL && <ArrowUpRight size={15} aria-hidden />}
                   </a>
                 ))}
               </nav>
-            </div>
-            <div className="mt-5 flex items-center justify-between border-t border-brand-line pt-4 text-xs text-slate-600">
-              <p>&copy; {new Date().getFullYear()} InterviewMe</p>
-              <a href="#top" className={`inline-flex min-h-11 items-center gap-2 rounded-lg font-semibold hover:text-brand-text ${focusRing}`}>
+              <a href="#top" className={`inline-flex min-h-11 items-center gap-2 rounded-lg text-sm font-medium hover:text-teal-200 ${focusRing}`}>
                 Back to top <ArrowUp size={15} aria-hidden />
               </a>
             </div>
-          </Container>
+            <div className="py-10 sm:py-16">
+              <FooterWordmark />
+            </div>
+            <p className="text-xs text-slate-400">&copy; {new Date().getFullYear()} InterviewMe</p>
+          </div>
         </footer>
       </div>
       </MotionProvider>
