@@ -3,7 +3,6 @@
 import Link from 'next/link';
 import { useEffect, useRef, useState, type MouseEvent } from 'react';
 import { ArrowDownRight, Menu, X } from 'lucide-react';
-import { motion } from 'framer-motion';
 import { GITHUB_URL } from '@/lib/github';
 import { GitHubStars } from './StarCount';
 import { GetStarted } from './GetStarted';
@@ -77,15 +76,17 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
     setActive(null);
   };
 
+  const overHero = !scrolled && !open;
+
   return (
     <header ref={header} className="sticky top-0 z-50 mx-auto max-w-6xl px-3 pt-3 sm:px-6 sm:pt-4">
-      <div className={`relative flex h-[60px] items-center justify-between rounded-[20px] border border-brand-ink/10 bg-white/95 pl-4 pr-2 backdrop-blur-xl transition-shadow duration-300 sm:h-16 sm:pl-5 sm:pr-2.5 lg:grid lg:grid-cols-[1fr_auto_1fr] ${
-        scrolled || open
-          ? 'shadow-[0_10px_32px_-10px_rgba(11,26,30,0.2)]'
-          : 'shadow-[0_2px_4px_rgba(11,26,30,0.03),0_8px_28px_rgba(11,26,30,0.05)]'
+      <div className={`relative flex h-[60px] items-center justify-between rounded-[20px] border pl-4 pr-2 transition-[background-color,border-color,box-shadow] duration-300 sm:h-16 sm:pl-5 sm:pr-2.5 lg:grid lg:grid-cols-[1fr_auto_1fr] ${
+        overHero
+          ? 'border-transparent text-white'
+          : 'border-brand-ink/10 bg-white/95 backdrop-blur-xl shadow-[0_10px_32px_-10px_rgba(11,26,30,0.2)]'
       }`}>
         <Link href="/" onClick={goHome} aria-label="InterviewMe home" className={`justify-self-start rounded-lg ${focusRing}`}>
-          <Logo />
+          <Logo light={overHero} />
         </Link>
 
         <nav aria-label="Main" className="hidden items-center gap-1 md:flex">
@@ -96,19 +97,11 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
                 key={link.href}
                 href={link.href}
                 aria-current={isActive ? 'location' : undefined}
-                className={`relative rounded-xl px-3 py-2.5 text-sm font-semibold hover:bg-brand-surface lg:px-4 transition-colors duration-200 hover:text-brand-deep ${
-                  isActive ? 'text-brand-deep' : 'text-slate-600'
+                className={`rounded-xl px-3 py-2.5 text-sm font-medium transition-colors duration-200 lg:px-4 ${
+                  overHero ? 'text-white hover:text-teal-200' : 'text-slate-600 hover:text-brand-deep'
                 } ${focusRing}`}
               >
-                <span className="relative z-10">{link.label}</span>
-                {isActive && (
-                  <motion.span
-                    layoutId="nav-active"
-                    aria-hidden
-                    className="absolute inset-0 rounded-xl bg-brand-mist"
-                    transition={{ type: 'spring', stiffness: 500, damping: 40 }}
-                  />
-                )}
+                {link.label}
               </a>
             );
           })}
@@ -119,13 +112,13 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group flex h-11 min-w-11 items-center justify-center rounded-xl text-slate-600 transition-colors hover:bg-brand-surface hover:text-brand-deep sm:px-2 ${focusRing}`}
+            className={`group flex h-11 min-w-11 items-center justify-center rounded-xl ${overHero ? 'text-white' : 'text-slate-600'} transition-colors hover:bg-brand-surface hover:text-brand-deep sm:px-2 ${focusRing}`}
           >
             <span className="sr-only">Star InterviewMe on GitHub: </span>
             <GitHubStars initial={stars} />
           </a>
           <div className="hidden sm:block">
-            <GetStarted size="sm" />
+            <GetStarted size="sm" light={overHero} />
           </div>
           <button
             ref={toggle}
@@ -134,7 +127,7 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
             aria-expanded={open}
             aria-controls="mobile-menu"
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className={`flex h-11 w-11 items-center justify-center rounded-xl text-brand-ink transition hover:bg-brand-mist md:hidden ${focusRing}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-brand-mist hover:text-brand-ink md:hidden ${focusRing}`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>
@@ -154,9 +147,7 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
                   href={link.href}
                   onClick={() => setOpen(false)}
                   aria-current={active === link.href ? 'location' : undefined}
-                  className={`flex min-h-[48px] items-center justify-between rounded-xl px-3 text-sm font-semibold hover:bg-brand-mist ${
-                    active === link.href ? 'bg-brand-mist text-brand-deep' : 'text-brand-ink'
-                  } ${focusRing}`}
+                  className={`flex min-h-[48px] items-center justify-between rounded-xl px-3 text-sm font-medium text-brand-ink hover:text-brand-text ${focusRing}`}
                 >
                   {link.label}
                   <ArrowDownRight aria-hidden className="h-4 w-4 text-brand-text" />

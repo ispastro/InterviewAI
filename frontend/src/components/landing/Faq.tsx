@@ -2,20 +2,24 @@ import { focusRing } from './ui';
 
 const faqs = [
   {
-    q: 'Is my API key safe?',
-    a: 'Encrypted, never shown again, used only for your interviews. Delete it any time.',
-  },
-  {
-    q: 'Which AI providers work?',
-    a: 'OpenAI, Anthropic, Groq, Gemini, OpenRouter, or any OpenAI-compatible API.',
-  },
-  {
     q: 'What does it cost?',
-    a: 'Free. You pay your provider; Groq and Gemini have free tiers.',
+    a: 'InterviewMe is free to use. Your AI provider may charge for generating plans, running interviews and writing feedback. The sample call on this page uses no API credits.',
   },
   {
-    q: 'Is it open source?',
-    a: 'Yes. The code is public on GitHub.',
+    q: 'Which AI providers can I use?',
+    a: 'Connect OpenAI, Anthropic, Groq, Google Gemini or OpenRouter. You can also configure a compatible OpenAI API endpoint.',
+  },
+  {
+    q: 'How is my API key stored?',
+    a: 'InterviewMe encrypts your key before saving it. You can check or delete it from the Keys page without displaying the full key.',
+  },
+  {
+    q: 'Do I need a CV?',
+    a: 'No. Start with the job post. A CV helps tailor questions to your experience, but the skills you practise come from the role.',
+  },
+  {
+    q: 'How are my answers scored?',
+    a: 'The AI rates each skill from 1 to 4 using the scoring guide in your plan. Each rating needs a quote from your answers. Skills without enough evidence are left out of the overall score.',
   },
 ];
 
@@ -26,21 +30,18 @@ const faqs = [
  */
 export function Faq() {
   return (
-    <div className="space-y-2">
+    <div className="divide-y divide-brand-line border-y border-brand-line">
       {faqs.map(({ q, a }, i) => (
         <details
           key={q}
           name="faq"
           open={i === 0}
-          className="faq group rounded-2xl ring-1 ring-transparent transition-[background-color,box-shadow] duration-300 open:bg-white open:shadow-[0_24px_50px_-30px_rgba(8,54,64,0.35)] open:ring-brand-line [&_summary::-webkit-details-marker]:hidden"
+          className="faq group [&_summary::-webkit-details-marker]:hidden"
         >
           <summary
-            className={`flex min-h-[68px] cursor-pointer list-none items-center gap-5 rounded-2xl px-5 py-5 text-left outline-none transition-colors hover:bg-white/70 group-open:hover:bg-transparent sm:px-6 ${focusRing}`}
+            className={`flex min-h-[72px] cursor-pointer list-none items-center justify-between gap-4 rounded-lg py-4 text-left hover:text-brand-text group-open:text-brand-deep ${focusRing}`}
           >
-            <span className="w-6 shrink-0 font-mono text-xs font-medium tabular-nums text-slate-400 transition-colors group-open:text-brand-text">
-              {String(i + 1).padStart(2, '0')}
-            </span>
-            <span className="flex-1 text-base font-semibold tracking-[-0.01em] text-slate-600 transition-colors group-open:text-brand-ink group-hover:text-brand-ink sm:text-[17px]">
+            <span className="text-base font-bold tracking-tight sm:text-lg">
               {q}
             </span>
             {/* Plus that folds into a minus */}
@@ -52,7 +53,7 @@ export function Faq() {
               <span className="absolute h-3.5 w-[1.5px] rounded-full bg-brand-deep transition-transform duration-300 group-open:rotate-90 group-open:scale-y-0" />
             </span>
           </summary>
-          <p className="pb-6 pl-16 pr-6 text-[15px] leading-relaxed text-slate-600 sm:pl-[4.25rem] sm:pr-16">{a}</p>
+          <p className="max-w-xl pb-6 text-[15px] leading-relaxed text-slate-600 sm:pr-12">{a}</p>
         </details>
       ))}
     </div>
