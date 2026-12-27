@@ -2,16 +2,19 @@
 
 import { useState, type InputHTMLAttributes, type ReactNode } from 'react';
 import { AlertCircle, ArrowRight, CheckCircle2, Eye, EyeOff, Loader2 } from 'lucide-react';
+import { BrandMark } from '@/components/landing/icons';
 import { focusRing } from '@/components/landing/ui';
 
 export function AuthCard({ title, subtitle, children }: { title: string; subtitle: ReactNode; children: ReactNode }) {
   return (
-    <div className="w-full max-w-[440px]">
-      <div className="rounded-[28px] bg-white/85 p-7 shadow-[0_40px_90px_-40px_rgba(8,54,64,0.45)] ring-1 ring-brand-line backdrop-blur-xl sm:p-9">
-        <h1 className="text-[2rem] font-bold leading-tight tracking-[-0.035em] text-brand-ink">{title}</h1>
-        <p className="mt-2 text-[15px] text-slate-600">{subtitle}</p>
-        <div className="mt-8">{children}</div>
+    <div className="w-full max-w-md text-center">
+      <div aria-hidden className="relative mx-auto mb-8 grid h-20 w-20 place-items-center rounded-full bg-white shadow-[0_8px_32px_#0a7b761a] ring-1 ring-brand-line">
+        <div className="absolute -inset-16 -z-10 rounded-full bg-[radial-gradient(closest-side,#bff4ec,transparent)]" />
+        <BrandMark className="h-12 w-12" />
       </div>
+      <h1 className="text-[2rem] font-extrabold leading-tight tracking-[-0.045em] text-brand-ink [text-wrap:balance] sm:text-[2.5rem]">{title}</h1>
+      <p className="mx-auto mt-3 max-w-sm text-base leading-relaxed text-slate-600 [text-wrap:balance]">{subtitle}</p>
+      <div className="mx-auto mt-8 max-w-[360px]">{children}</div>
     </div>
   );
 }

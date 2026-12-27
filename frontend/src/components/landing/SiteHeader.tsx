@@ -112,7 +112,7 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
             href={GITHUB_URL}
             target="_blank"
             rel="noopener noreferrer"
-            className={`group flex h-11 min-w-11 items-center justify-center rounded-xl ${overHero ? 'text-white' : 'text-slate-600'} transition-colors hover:bg-brand-surface hover:text-brand-deep sm:px-2 ${focusRing}`}
+            className={`group flex h-11 min-w-11 items-center justify-center rounded-xl transition-colors focus-visible:outline focus-visible:outline-1 focus-visible:outline-current sm:px-2 ${overHero ? 'text-white hover:text-teal-200' : 'text-slate-600 hover:text-brand-deep'}`}
           >
             <span className="sr-only">Star InterviewMe on GitHub: </span>
             <GitHubStars initial={stars} />

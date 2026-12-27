@@ -25,7 +25,7 @@ export function GitHubSignInButton({ next }: { next?: string | null }) {
   return (
     <a
       href={`${config.API_BASE_URL}/api/auth/github/login${params}`}
-      className={`flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-[#1F2328] text-[15px] font-semibold text-white transition duration-200 hover:bg-black active:scale-[0.99] ${focusRing}`}
+      className={`flex h-12 w-full items-center justify-center gap-3 rounded-xl bg-brand-deep text-[15px] font-semibold text-white transition duration-200 hover:bg-brand-deeper active:scale-[0.99] ${focusRing}`}
     >
       <GitHubMark className="h-5 w-5" />
       Continue with GitHub
@@ -35,7 +35,7 @@ export function GitHubSignInButton({ next }: { next?: string | null }) {
 
 export function GitHubPrivacyNote() {
   return (
-    <p className="mt-4 text-center text-[13px] leading-relaxed text-slate-500">
+    <p className="mt-4 text-center text-[13px] leading-relaxed text-slate-600 [text-wrap:balance]">
       We only read your name and email. No access to your repositories.
     </p>
   );

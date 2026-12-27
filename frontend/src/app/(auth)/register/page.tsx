@@ -9,7 +9,7 @@ export default function RegisterPage() {
   if (!config.ACCOUNTS_OPEN) return <EarlyAccess />;
   return (
     <SignedInRedirect>
-      <AuthCard title="Create your account" subtitle="One click with GitHub. No password to remember.">
+      <AuthCard title="Create your account" subtitle="Use GitHub to set up your first practice interview.">
         <GitHubSignInButton />
         <GitHubPrivacyNote />
       </AuthCard>

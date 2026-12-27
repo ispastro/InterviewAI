@@ -15,7 +15,7 @@ function SignIn() {
 
   return (
     <SignedInRedirect next={params.get('next')}>
-      <AuthCard title="Sign in" subtitle="Use your GitHub account to start practising.">
+      <AuthCard title="Sign in" subtitle="Continue your interview practice with GitHub.">
         {error && <Notice tone="error">{error}</Notice>}
         <GitHubSignInButton next={params.get('next')} />
         <GitHubPrivacyNote />
