@@ -199,3 +199,19 @@ async def test_starting_needs_a_saved_key(client, world):
     response = await client.post(PATH, json={"plan_id": plan["id"]}, headers=_auth(email))
     assert response.status_code == 404
     assert "Add an AI provider key" in response.text
+
+
+async def test_recent_interviews_are_bounded_and_scoped_to_the_owner(client, world):
+    email = _email("recent")
+    plan, first = await _start(client, world, email)
+    headers = _auth(email)
+    second = await client.post(PATH, json={"plan_id": plan["id"]}, headers=headers)
+    assert second.status_code == 201
+    await _start(client, world, _email("another"))
+    recent = (await client.get(PATH, params={"limit": 1}, headers=headers)).json()
+    assert [row["id"] for row in recent] == [second.json()["id"]]
+    assert not {"turns", "questions", "feedback", "competencies"}.intersection(recent[0])
+    history = (await client.get(PATH, headers=headers)).json()
+    assert [row["id"] for row in history] == [second.json()["id"], first["id"]]
+    for value in (0, 101):
+        assert (await client.get(PATH, params={"limit": value}, headers=headers)).status_code == 422

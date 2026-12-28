@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from 'react';
 import { useRouter } from 'next/navigation';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 import { FileUp, KeyRound, Sparkles, X } from 'lucide-react';
-import { keysApi, plansApi, MIN_JOB_POST } from '@/lib/practice-api';
+import { hasActiveDefault, keysApi, plansApi, MIN_JOB_POST } from '@/lib/practice-api';
 import { Button, ButtonLink, Card, ErrorNote, PageHeader, Spinner, errorMessage, focusRing } from '@/components/app/ui';
 
 const DURATIONS = [15, 30, 45];
@@ -33,16 +33,16 @@ export default function NewPlanPage() {
   if (keys.isPending) return <Spinner />;
   if (keys.isError) return <ErrorNote>{errorMessage(keys.error)}</ErrorNote>;
 
-  if (!keys.data.some((k) => k.status === 'active')) {
+  if (!hasActiveDefault(keys.data)) {
     return (
       <>
         <PageHeader title="New practice plan" back={{ href: '/dashboard', label: 'Plans' }} />
         <Card className="flex flex-col items-center px-6 py-14 text-center">
           <KeyRound className="h-8 w-8 text-brand-text" aria-hidden />
-          <p className="mt-4 text-lg font-bold tracking-tight">Add your AI key first</p>
-          <p className="mt-1.5 max-w-sm text-[15px] text-slate-500">Plans are written by the AI you connect. Groq and Gemini have free tiers.</p>
+          <p className="mt-4 text-lg font-bold tracking-tight">Set up your default AI key</p>
+          <p className="mt-1.5 max-w-sm text-[15px] text-slate-500">Choose a working default key to generate your plan.</p>
           <ButtonLink href="/keys" className="mt-6">
-            Add a key
+            Manage keys
           </ButtonLink>
         </Card>
       </>

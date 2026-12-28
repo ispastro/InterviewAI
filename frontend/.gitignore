@@ -73,3 +73,6 @@ temp/
 # Documentation (optional - remove if you want to commit)
 SPEECH_*.md
 WEBSOCKET_*.md
+# Playwright
+/test-results/
+/playwright-report/

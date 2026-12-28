@@ -238,7 +238,9 @@ async def test_a_model_the_key_cannot_use_is_refused(client):
     assert (await _list(client, email))[0]["model"] == "model-a"
 
 
-async def test_custom_endpoints_must_be_public(client):
+async def test_custom_endpoints_must_be_public(client, monkeypatch):
+    # Developers may explicitly allow a local model server in their .env.
+    monkeypatch.setattr(settings, "ALLOW_PRIVATE_AI_ENDPOINTS", False)
     email = _email("dev")
     response = await _save(client, email, provider="openai_compatible", base_url="https://127.0.0.1:8000/v1")
     assert response.status_code == 422

@@ -5,14 +5,9 @@ import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { Loader2 } from 'lucide-react';
 import { AuthCard, Notice, authLink } from '@/components/auth/AuthCard';
-import { useAuth } from '@/contexts/AuthContext';
+import { authService } from '@/services/auth.service';
 import { config } from '@/lib/config';
-
-/** Only same-site paths, so a crafted link can't send people elsewhere after sign-in. */
-function safeNext(value: string | null): string {
-  if (!value || !value.startsWith('/') || value.startsWith('//') || value.includes('\\')) return '/dashboard';
-  return value;
-}
+import { safeNext } from '@/lib/session';
 
 /**
  * GitHub sends people back here (through the backend) with a one-minute,
@@ -21,7 +16,6 @@ function safeNext(value: string | null): string {
  */
 export default function AuthCallbackPage() {
   const router = useRouter();
-  const { login } = useAuth();
   const [error, setError] = useState<string | null>(null);
   const started = useRef(false);
 
@@ -40,20 +34,24 @@ export default function AuthCallbackPage() {
         if (!code) throw new Error('missing');
         const response = await fetch(`${config.API_BASE_URL}/api/auth/github/exchange`, {
           method: 'POST',
+          signal: AbortSignal.timeout(20_000),
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ code }),
         });
-        if (!response.ok) throw new Error('rejected');
+        if (!response.ok) throw new Error(response.status === 401 ? 'rejected' : 'connection');
         const { access_token } = (await response.json()) as { access_token: string };
-        await login(access_token);
+        if (typeof access_token !== 'string' || !access_token) throw new Error('missing token');
+        authService.setToken(access_token);
         router.replace(next);
-      } catch {
-        setError('This sign-in link has expired or was already used. Please sign in again.');
+      } catch (error) {
+        setError(error instanceof Error && ['missing', 'rejected'].includes(error.message)
+          ? 'This sign-in link has expired or was already used. Please sign in again.'
+          : 'We couldn’t complete sign-in. Check your connection and try again.');
       }
     }
 
     void finish();
-  }, [login, router]);
+  }, [router]);
 
   if (error) {
     return (

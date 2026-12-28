@@ -48,7 +48,11 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
 
   useEffect(() => {
     if (!open) return;
-    const onKey = (e: KeyboardEvent) => e.key === 'Escape' && setOpen(false);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== 'Escape') return;
+      setOpen(false);
+      toggle.current?.focus();
+    };
     window.addEventListener('keydown', onKey);
     const dismiss = (event: Event) => {
       if (!header.current?.contains(event.target as Node)) setOpen(false);
@@ -125,9 +129,9 @@ export function SiteHeader({ stars = null }: { stars?: number | null }) {
             type="button"
             onClick={() => setOpen((v) => !v)}
             aria-expanded={open}
-            aria-controls="mobile-menu"
+            aria-controls={open ? 'mobile-menu' : undefined}
             aria-label={open ? 'Close menu' : 'Open menu'}
-            className={`flex h-11 w-11 items-center justify-center rounded-xl transition hover:bg-brand-mist hover:text-brand-ink md:hidden ${focusRing}`}
+            className={`flex h-11 w-11 items-center justify-center rounded-xl transition-colors focus-visible:outline focus-visible:outline-2 focus-visible:outline-current md:hidden ${overHero ? 'text-white hover:text-teal-200' : 'text-brand-ink hover:text-brand-text'}`}
           >
             {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
           </button>

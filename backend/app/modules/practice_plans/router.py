@@ -16,6 +16,7 @@ import uuid
 
 from fastapi import APIRouter, Depends, File, Response, UploadFile, status
 from sqlalchemy import select
+from sqlalchemy.orm import load_only
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import NotFoundError
@@ -104,7 +105,13 @@ async def list_practice_plans(
     db: AsyncSession = Depends(get_db),
 ) -> list[PracticePlan]:
     result = await db.execute(
-        select(PracticePlan).where(PracticePlan.user_id == user.id).order_by(PracticePlan.created_at.desc())
+        select(PracticePlan)
+        .options(load_only(
+            PracticePlan.id, PracticePlan.role_title, PracticePlan.company, PracticePlan.seniority,
+            PracticePlan.duration_minutes, PracticePlan.version, PracticePlan.created_at, PracticePlan.updated_at,
+        ))
+        .where(PracticePlan.user_id == user.id)
+        .order_by(PracticePlan.created_at.desc(), PracticePlan.id.desc())
     )
     return list(result.scalars())
 

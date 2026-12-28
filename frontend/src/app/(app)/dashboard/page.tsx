@@ -1,130 +1,159 @@
 'use client';
 
 import Link from 'next/link';
+import { useState } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { ArrowRight, Check, Clock, KeyRound, Plus } from 'lucide-react';
-import { authService } from '@/services/auth.service';
-import { keysApi, plansApi, relativeDate, type PlanSummary } from '@/lib/practice-api';
-import { Badge, ButtonLink, Card, ErrorNote, PageHeader, Spinner, errorMessage, focusRing } from '@/components/app/ui';
+import { ArrowRight, Check, ChevronRight, Clock, KeyRound, Plus } from 'lucide-react';
+import { useProfile } from '@/components/app/AppShell';
+import { Button, ButtonLink, Card, Spinner, focusRing } from '@/components/app/ui';
+import { Waveform } from '@/components/landing/Waveform';
+import {
+  hasActiveDefault, interviewsApi, keysApi, plansApi, planTitle, relativeDate,
+  type Credential, type InterviewSummary, type PlanSummary,
+} from '@/lib/practice-api';
 
 export default function DashboardPage() {
-  const me = useQuery({ queryKey: ['me'], queryFn: () => authService.getCurrentUser() });
+  const profile = useProfile();
   const keys = useQuery({ queryKey: ['keys'], queryFn: keysApi.list });
   const plans = useQuery({ queryKey: ['plans'], queryFn: plansApi.list });
+  const recent = useQuery({ queryKey: ['interviews', 'recent'], queryFn: interviewsApi.recent, staleTime: 0 });
+  const name = profile.data?.display_name.trim().split(/\s+/)[0];
+  const ready = keys.data && hasActiveDefault(keys.data);
+  const active = recent.data?.find(item => item.status === 'in_progress');
 
-  if (keys.isPending || plans.isPending) return <Spinner />;
-  if (keys.isError || plans.isError) return <ErrorNote>{errorMessage(keys.error ?? plans.error)}</ErrorNote>;
+  return (
+    <div className="space-y-9">
+      <section className="relative isolate overflow-hidden rounded-3xl bg-gradient-to-br from-brand-deep to-[#06222d] px-6 py-9 text-white sm:px-10 sm:py-12">
+        <div className="absolute inset-y-0 right-0 -z-10 w-full opacity-60 [mask-image:linear-gradient(to_right,transparent_25%,black)]">
+          <Waveform />
+        </div>
+        <p className="mb-3 text-xs font-semibold uppercase tracking-[0.16em] text-teal-200">Practice dashboard</p>
+        <h1 className="break-words text-3xl font-extrabold tracking-tight text-white sm:text-4xl">
+          {name ? `Hi, ${name}` : 'Your workspace'}
+        </h1>
+        {keys.data ? (
+          <NextStep keys={keys.data} active={active} />
+        ) : keys.isError ? (
+          <Retry subject="your AI keys" retry={keys.refetch} />
+        ) : <p role="status" className="mt-3">Checking your AI key…</p>}
+      </section>
 
-  const hasKey = keys.data.some((k) => k.status === 'active');
-  const firstName = me.data?.display_name.split(' ')[0];
+      {plans.data?.length === 0 && recent.data?.length === 0 && ready !== undefined && (
+        <Onboarding ready={ready} />
+      )}
+
+      {recent.isPending ? <Spinner label="Loading recent interviews" /> : recent.isError ? (
+        <Retry subject="recent interviews" retry={recent.refetch} />
+      ) : recent.data.length > 0 && <RecentInterviews interviews={recent.data} />}
+
+      {plans.isPending ? <Spinner label="Loading plans" /> : plans.isError ? (
+        <Retry subject="practice plans" retry={plans.refetch} />
+      ) : plans.data.length > 0 && <PlanList plans={plans.data} showCreate={Boolean(active && ready)} />}
+    </div>
+  );
+}
+
+function NextStep({ keys, active }: { keys: Credential[]; active?: InterviewSummary }) {
+  const ready = hasActiveDefault(keys);
+  const action = !ready
+    ? keys.length
+      ? { title: 'Manage keys', href: '/keys', text: 'Check your default AI key or choose another to continue practising.' }
+      : { title: 'Connect AI key', href: '/keys', text: 'Connect your AI provider to practise for a job you want.' }
+    : active
+      ? { title: 'Resume interview', href: `/interviews/${active.id}`, text: `Pick up where you left off with ${planTitle(active)}.` }
+      : { title: 'New practice plan', href: '/plans/new', text: 'Turn a job post into questions tailored to the role.' };
 
   return (
     <>
-      <PageHeader
-        title={firstName ? `Hi, ${firstName}` : 'Your plans'}
-        subtitle="Paste a job post and practise for exactly that role."
-        action={hasKey && plans.data.length > 0 ? <ButtonLink href="/plans/new" icon={Plus}>New plan</ButtonLink> : undefined}
-      />
-
-      {!hasKey ? (
-        <GetStarted hasAnyKey={keys.data.length > 0} />
-      ) : plans.data.length === 0 ? (
-        <FirstPlan />
-      ) : (
-        <PlanList plans={plans.data} />
-      )}
+      <p className="mt-2 max-w-lg break-words text-[15px] leading-relaxed text-teal-50">{action.text}</p>
+      <ButtonLink href={action.href} variant="secondary" className="mt-6" icon={!ready ? KeyRound : active ? ArrowRight : Plus}>
+        {action.title}
+      </ButtonLink>
     </>
   );
 }
 
-function GetStarted({ hasAnyKey }: { hasAnyKey: boolean }) {
+function Retry({ subject, retry }: { subject: string; retry: () => void }) {
+  return (
+    <div role="alert" className="mt-4 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 text-sm text-brand-ink">
+      Couldn’t load {subject}.
+      <Button size="sm" onClick={() => retry()}>Try again</Button>
+    </div>
+  );
+}
+
+function Onboarding({ ready }: { ready: boolean }) {
   const steps = [
-    { title: 'Add your AI key', text: 'OpenAI, Claude, Groq, Gemini or OpenRouter. Groq and Gemini are free.' },
-    { title: 'Paste a job post', text: 'Any role, any company. We pull out what it really asks for.' },
-    { title: 'Practise', text: 'Answer the questions that job would ask, and see where you’re weak.' },
+    ['Connect your AI key', 'We encrypt your key before saving it. Your provider may charge for usage.'],
+    ['Paste a job post', 'Add your CV if you want questions about your own experience.'],
+    ['Practise and review', 'Answer follow-ups and get a skill report with examples from your answers.'],
   ];
   return (
-    <Card className="overflow-hidden">
-      <div className="border-b border-brand-line bg-[radial-gradient(120%_120%_at_0%_0%,#EAF7F5,transparent_60%)] p-6 sm:p-8">
-        <p className="text-lg font-bold tracking-tight">Three steps to your first mock interview</p>
-        <p className="mt-1 text-[15px] text-slate-500">
-          {hasAnyKey ? 'Your saved key isn’t working right now. Check it or add another.' : 'Start by connecting the AI you want to use. It runs on your own key.'}
-        </p>
-      </div>
-      <ol className="divide-y divide-brand-line">
-        {steps.map((step, i) => (
-          <li key={step.title} className="flex items-start gap-4 p-6 sm:px-8">
-            <span
-              className={`flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-sm font-bold ${
-                i === 0 ? 'bg-brand-deep text-white' : 'bg-slate-100 text-slate-400'
-              }`}
-            >
-              {i + 1}
+    <section aria-labelledby="setup">
+      <h2 id="setup" className="text-xl font-bold tracking-tight">Your first interview</h2>
+      <ol className="mt-4 grid gap-6 rounded-2xl border border-brand-line bg-white p-6 md:grid-cols-3">
+        {steps.map(([heading, copy], index) => (
+          <li key={heading}>
+            <span className="mb-3 grid size-8 place-items-center rounded-full bg-brand-mist text-sm font-semibold text-brand-deep">
+              {ready && index === 0 ? <Check size={16} aria-label="Completed" /> : index + 1}
             </span>
-            <div className="min-w-0 flex-1">
-              <p className={`font-semibold ${i === 0 ? 'text-brand-ink' : 'text-slate-400'}`}>{step.title}</p>
-              <p className={`mt-0.5 text-sm ${i === 0 ? 'text-slate-500' : 'text-slate-400'}`}>{step.text}</p>
-            </div>
-            {i === 0 && (
-              <ButtonLink href="/keys" icon={KeyRound} size="sm">
-                {hasAnyKey ? 'Fix key' : 'Add key'}
-              </ButtonLink>
-            )}
+            <h3 className="font-bold">{heading}</h3>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{copy}</p>
           </li>
         ))}
       </ol>
-    </Card>
+    </section>
   );
 }
 
-function FirstPlan() {
+function RecentInterviews({ interviews }: { interviews: InterviewSummary[] }) {
   return (
-    <Card className="flex flex-col items-center px-6 py-16 text-center">
-      <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-600">
-        <Check className="h-6 w-6" aria-hidden />
-      </span>
-      <p className="mt-5 text-lg font-bold tracking-tight">Your key is ready</p>
-      <p className="mt-1.5 max-w-sm text-[15px] text-slate-500">
-        Paste the job post you’re applying for. You’ll get the skills it tests and the questions to expect.
-      </p>
-      <ButtonLink href="/plans/new" icon={Plus} className="mt-7">
-        Paste your first job post
-      </ButtonLink>
-    </Card>
-  );
-}
-
-function PlanList({ plans }: { plans: PlanSummary[] }) {
-  return (
-    <ul className="grid gap-3 sm:grid-cols-2">
-      {plans.map((plan) => (
-        <li key={plan.id}>
-          <Link
-            href={`/plans/${plan.id}`}
-            className={`group flex h-full flex-col rounded-2xl bg-white p-5 ring-1 ring-brand-line transition duration-200 hover:-translate-y-0.5 hover:shadow-[0_18px_40px_-24px_rgba(8,54,64,0.45)] hover:ring-brand/40 ${focusRing}`}
-          >
-            <div className="flex items-start justify-between gap-3">
-              <div className="min-w-0">
-                <p className="truncate text-[17px] font-bold tracking-tight text-brand-ink">{plan.role_title}</p>
-                <p className="mt-0.5 truncate text-sm text-slate-500">
-                  {[plan.company, plan.seniority].filter(Boolean).join(' · ') || 'Company not named'}
-                </p>
-              </div>
-              <ArrowRight
-                className="mt-1 h-4 w-4 shrink-0 text-slate-300 transition group-hover:translate-x-0.5 group-hover:text-brand-text"
-                aria-hidden
-              />
+    <section aria-labelledby="recent">
+      <h2 id="recent" className="mb-4 text-xl font-bold tracking-tight">Recent interviews</h2>
+      <Card className="divide-y divide-brand-line">
+        {interviews.map(item => (
+          <Link key={item.id} href={`/interviews/${item.id}`}
+            className={`flex items-center gap-3 rounded-xl p-4 text-sm hover:bg-brand-mist/50 sm:px-6 ${focusRing}`}>
+            <div className="min-w-0 flex-1">
+              <p className="truncate font-bold">{planTitle(item)}</p>
+              <p className="mt-1 text-xs text-slate-500">{relativeDate(item.created_at)} · {item.duration_minutes} min</p>
             </div>
-            <div className="mt-5 flex items-center gap-2">
-              <Badge tone="brand">
-                <Clock className="h-3 w-3" aria-hidden />
-                {plan.duration_minutes} min
-              </Badge>
-              <span className="text-[12.5px] text-slate-400">{relativeDate(plan.updated_at)}</span>
-            </div>
+            <span className="text-right text-sm font-semibold text-brand-text">
+              {item.status === 'in_progress' ? 'Resume' : item.status === 'finished' ? 'Get feedback' :
+                item.overall_score === null ? 'View report' : `${item.overall_score.toFixed(1)} / 4`}
+            </span>
+            <ChevronRight aria-hidden size={16} className="text-slate-400" />
           </Link>
-        </li>
-      ))}
-    </ul>
+        ))}
+      </Card>
+    </section>
+  );
+}
+
+function PlanList({ plans, showCreate }: { plans: PlanSummary[]; showCreate: boolean }) {
+  const [visible, setVisible] = useState(6);
+  return (
+    <section aria-labelledby="plans">
+      <div className="mb-4 flex items-center justify-between gap-2">
+        <h2 id="plans" className="text-xl font-bold tracking-tight">Practice plans</h2>
+        {showCreate && <ButtonLink href="/plans/new" size="sm" icon={Plus}>New plan</ButtonLink>}
+      </div>
+      <ul className="grid gap-4 sm:grid-cols-2">
+        {plans.slice(0, visible).map(plan => (
+          <li key={plan.id} className="min-w-0">
+            <Link href={`/plans/${plan.id}`} className={`block rounded-2xl border border-brand-line bg-white p-5 transition-colors hover:border-brand sm:p-6 ${focusRing}`}>
+              <div className="flex items-center justify-between gap-3">
+                <h3 className="truncate font-bold">{planTitle(plan)}</h3>
+                <ArrowRight aria-hidden size={17} className="shrink-0 text-brand-text" />
+              </div>
+              <p className="mt-3 flex items-center gap-2 text-xs text-slate-600">
+                <Clock size={14} aria-hidden /> {plan.duration_minutes} min · Updated {relativeDate(plan.updated_at).toLowerCase()}
+              </p>
+            </Link>
+          </li>
+        ))}
+      </ul>
+      {visible < plans.length && <Button className="mt-4" variant="secondary" onClick={() => setVisible(n => n + 6)}>Show more plans</Button>}
+    </section>
   );
 }

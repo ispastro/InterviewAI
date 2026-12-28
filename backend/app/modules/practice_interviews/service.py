@@ -17,6 +17,7 @@ import uuid
 from typing import Any, Dict, List, Optional
 
 from sqlalchemy import select
+from sqlalchemy.orm import defer, raiseload
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.core.exceptions import ConflictError, NotFoundError, ValidationError
@@ -54,12 +55,21 @@ async def get_interview(
 
 
 async def list_interviews(
-    db: AsyncSession, user_id: uuid.UUID, plan_id: Optional[uuid.UUID] = None
+    db: AsyncSession, user_id: uuid.UUID, plan_id: Optional[uuid.UUID] = None, *, limit: Optional[int] = None
 ) -> List[PracticeInterview]:
     query = select(PracticeInterview).where(PracticeInterview.user_id == user_id)
     if plan_id is not None:
         query = query.where(PracticeInterview.plan_id == plan_id)
-    result = await db.execute(query.order_by(PracticeInterview.created_at.desc()))
+    # List responses only need metadata. Do not fetch transcripts or AI payloads.
+    query = query.options(
+        raiseload(PracticeInterview.turns),
+        defer(PracticeInterview.feedback),
+        defer(PracticeInterview.questions),
+        defer(PracticeInterview.competencies),
+    ).order_by(PracticeInterview.created_at.desc(), PracticeInterview.id.desc())
+    if limit is not None:
+        query = query.limit(limit)
+    result = await db.execute(query)
     return list(result.scalars())
 
 
