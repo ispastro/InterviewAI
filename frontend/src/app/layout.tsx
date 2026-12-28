@@ -1,8 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Geist, Geist_Mono } from "next/font/google";
 import "./globals.css";
-import { AuthProvider } from "@/contexts/AuthContext";
-import { QueryProvider } from "@/contexts/QueryProvider";
 import { ToastContainer, ErrorBoundary } from "@/components/ui";
 
 const geistSans = Geist({
@@ -68,7 +66,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="en" suppressHydrationWarning>
+    <html lang="en" data-scroll-behavior="smooth" suppressHydrationWarning>
       <head>
         <link rel="icon" href="/icon.svg?v=2" type="image/svg+xml" sizes="any" />
         <link rel="apple-touch-icon" href="/apple-touch-icon.png?v=2" />
@@ -77,22 +75,18 @@ export default function RootLayout({
       <body
         className={`${geistSans.variable} ${geistMono.variable} antialiased min-h-screen bg-black text-foreground`}
       >
-        <QueryProvider>
-          <AuthProvider>
-            <ErrorBoundary>
-              <div id="root" className="min-h-screen">
-                {children}
-              </div>
-            </ErrorBoundary>
-            
-            <ToastContainer />
-            
-            {/* Portal containers for modals and overlays */}
-            <div id="modal-root" />
-            <div id="tooltip-root" />
-            <div id="notification-root" />
-          </AuthProvider>
-        </QueryProvider>
+        <ErrorBoundary>
+          <div id="root" className="min-h-screen">
+            {children}
+          </div>
+        </ErrorBoundary>
+
+        <ToastContainer />
+
+        {/* Portal containers for modals and overlays */}
+        <div id="modal-root" />
+        <div id="tooltip-root" />
+        <div id="notification-root" />
       </body>
     </html>
   );

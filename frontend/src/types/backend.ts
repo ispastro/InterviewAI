@@ -131,7 +131,7 @@ export interface InterviewConfig {
   focus_areas: string[];
   critical_skills: string[];
   behavioral_context: {
-    company_culture: any;
+    company_culture: unknown;
     key_responsibilities: string[];
   };
   technical_depth: {
@@ -142,10 +142,10 @@ export interface InterviewConfig {
 }
 
 export interface SessionState {
-  current_question?: any;
+  current_question?: unknown;
   conversation_history?: Turn[];
   phase_progress?: Record<string, number>;
-  evaluation_context?: any;
+  evaluation_context?: unknown;
 }
 
 export type InterviewPhase = 'intro' | 'behavioral' | 'technical' | 'deep_dive' | 'closing';
@@ -214,7 +214,7 @@ export interface Feedback {
 // WebSocket message types
 export interface WebSocketMessage {
   type: MessageType;
-  data: any;
+  data: unknown;
 }
 
 export type MessageType = 
@@ -263,7 +263,7 @@ export interface InterviewStatsResponse {
   completion_rate: number;
   average_score: number;
   total_time_minutes: number;
-  most_recent_interview: Record<string, any> | null;
+  most_recent_interview: Record<string, unknown> | null;
   role_distribution: Record<string, number>;
   top_skills: Record<string, number>;
 }

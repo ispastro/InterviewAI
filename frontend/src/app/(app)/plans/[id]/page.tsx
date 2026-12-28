@@ -41,6 +41,7 @@ export default function PlanPage() {
     mutationFn: () => interviewsApi.start(id),
     onSuccess: (interview) => {
       queryClient.setQueryData(['interview', interview.id], interview);
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
       router.push(`/interviews/${interview.id}`);
     },
   });
@@ -49,6 +50,7 @@ export default function PlanPage() {
     onSuccess: () => {
       queryClient.removeQueries({ queryKey: ['plan', id] });
       queryClient.invalidateQueries({ queryKey: ['plans'] });
+      queryClient.invalidateQueries({ queryKey: ['interviews'] });
       router.replace('/dashboard');
     },
   });

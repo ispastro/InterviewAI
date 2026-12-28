@@ -21,7 +21,7 @@ export default function InterviewPage() {
 
   const save = (fresh: Interview) => {
     queryClient.setQueryData(['interview', id], fresh);
-    if (fresh.plan_id) queryClient.invalidateQueries({ queryKey: ['interviews', fresh.plan_id] });
+    queryClient.invalidateQueries({ queryKey: ['interviews'] });
   };
   const feedback = useMutation({ mutationFn: () => interviewsApi.feedback(id), onSuccess: save });
 

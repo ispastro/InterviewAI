@@ -15,7 +15,7 @@ no session lives in server memory and the login token never goes in a URL.
 import uuid
 from typing import List, Optional
 
-from fastapi import APIRouter, Depends, Response, status
+from fastapi import APIRouter, Depends, Query, Response, status
 from sqlalchemy.ext.asyncio import AsyncSession
 
 from app.database import get_db
@@ -62,10 +62,11 @@ async def start_practice_interview(
 @router.get("", response_model=List[PracticeInterviewSummary])
 async def list_practice_interviews(
     plan_id: Optional[uuid.UUID] = None,
+    limit: Optional[int] = Query(None, ge=1, le=100),
     user: User = Depends(get_current_user),
     db: AsyncSession = Depends(get_db),
 ) -> List[PracticeInterview]:
-    return await service.list_interviews(db, user.id, plan_id)
+    return await service.list_interviews(db, user.id, plan_id, limit=limit)
 
 
 @router.get("/{interview_id}", response_model=PracticeInterviewResponse)

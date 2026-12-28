@@ -34,6 +34,11 @@ export interface Credential {
   created_at: string;
 }
 
+// Plan creation uses the default credential when no explicit key is supplied.
+export function hasActiveDefault(keys: Credential[]) {
+  return keys.some(key => key.is_default && key.status === 'active');
+}
+
 export interface ModelDiscovery {
   models: ModelInfo[];
   listing_available: boolean;
@@ -205,6 +210,7 @@ export interface Interview extends InterviewSummary {
 const INTERVIEWS = '/api/me/practice-interviews';
 
 export const interviewsApi = {
+  recent: () => apiClient.get<InterviewSummary[]>(`${INTERVIEWS}?limit=5`),
   list: (planId?: string) =>
     apiClient.get<InterviewSummary[]>(planId ? `${INTERVIEWS}?plan_id=${encodeURIComponent(planId)}` : INTERVIEWS),
   get: (id: string) => apiClient.get<Interview>(`${INTERVIEWS}/${id}`),
